@@ -40,6 +40,7 @@ Backend (Python FastAPI)  ── holds all API keys, never in the APK
 | Backend   | Python FastAPI               | Fast to write, easy to test locally with curl    |
 | Routing   | Straight-line + walk factor  | Good enough for MVP; real routing in phase 4     |
 | Android   | Kotlin + Compose + MapLibre  | Same stack as Sortes; MapLibre fits OSM data     |
+| Map tiles | OpenFreeMap (liberty style)  | Free vector tiles from OSM, no key, no limits    |
 | Hosting   | Local → Cloud Run / Render   | Deploy only when the app needs it from the phone |
 
 Known MVP weakness: OSM has no ratings/reviews, so restaurant picks are "real
@@ -49,7 +50,7 @@ but not curated". Phase 5 may add Foursquare/Google Places if this hurts.
 
 - [x] **Phase 1 — Backend core.** `POST /plan` returns a JSON itinerary. Tested with curl/Swagger.
 - [x] **Phase 2 — Android skeleton.** Compose screen: city, days, interests → call backend → list of days. Demo mode works without a backend.
-- [ ] **Phase 3 — Map.** MapLibre map with numbered markers and a line per day; tap marker → card.
+- [x] **Phase 3 — Map.** MapLibre + OpenFreeMap tiles (free, no key): numbered markers, dashed line per day; tap marker ↔ card.
 - [ ] **Phase 4 — Real walking routes.** OSRM/GraphHopper for paths and times between stops.
 - [ ] **Phase 5 — Polish.** Save trips (Room), offline cache, cost protection (daily cap), deploy, CI APK build.
 - [ ] **Phase 6 — The "feature" (фишка).** To be chosen after using the MVP on a real walk.

@@ -73,4 +73,7 @@ dependencies {
     // 1.6.x is the last line built for Kotlin 1.9
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // Map: 11.x is the line built for Kotlin 1.9 / AGP 8.5 (13.x needs a newer toolchain)
+    implementation("org.maplibre.gl:android-sdk:11.0.0")
 }
