@@ -21,8 +21,9 @@ DAY_RADIUS_WIDE_M = 2000
 MIN_SIGHTS_PER_DAY = 3
 # Anchors of different days must be this far apart, so days cover different areas
 ANCHOR_MIN_SEP_M = 1500
-# Do not send the walker further than this for a coffee or a meal
-MAX_FOOD_DETOUR_M = 1200
+# Max extra distance (straight line) a coffee or a meal may add to the route;
+# ~800 m is about 10 extra minutes on foot
+MAX_FOOD_DETOUR_M = 800
 
 FOOD = ("restaurant", "cafe")
 INTEREST_BOOST = 2.0
@@ -121,14 +122,26 @@ def nearest_neighbour_order(group: list[Place]) -> list[Place]:
     return route
 
 
-def _pick_food(near: Place, food: list[Place], used: set[str], kind: str) -> Place | None:
+def _pick_food(here: Place, nxt: Place | None, food: list[Place], used: set[str],
+               kind: str) -> Place | None:
+    """Food place with the smallest detour on the way from `here` to `nxt`.
+
+    Detour = here->food->next minus here->next. Picking simply the closest place
+    to `here` made the route zigzag back and forth.
+    """
     options = [f for f in food if f.id not in used and f.category == kind]
     if not options:  # e.g. no cafes mapped: any food place will do
         options = [f for f in food if f.id not in used]
     if not options:
         return None
-    best = min(options, key=lambda f: _dist(near, f))
-    return best if _dist(near, best) <= MAX_FOOD_DETOUR_M else None
+
+    def detour(f: Place) -> float:
+        if nxt is None:  # end of day: just close to the last sight
+            return _dist(here, f)
+        return _dist(here, f) + _dist(f, nxt) - _dist(here, nxt)
+
+    best = min(options, key=detour)
+    return best if detour(best) <= MAX_FOOD_DETOUR_M else None
 
 
 def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
@@ -154,7 +167,8 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
             if idx == len(route) - 1:
                 slot = ("restaurant", "dinner")
             if slot:
-                place = _pick_food(sight, food, used, slot[0])
+                nxt = route[idx + 1] if idx + 1 < len(route) else None
+                place = _pick_food(sight, nxt, food, used, slot[0])
                 if place:
                     used.add(place.id)
                     note = text[slot[1]]

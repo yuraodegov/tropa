@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tropa</string>
+
+    <!-- Form -->
+    <string name="city_label">Город</string>
+    <string name="days_label">Дней: %1$d</string>
+    <string name="interests_label">Интересы</string>
+    <string name="interest_history">История</string>
+    <string name="interest_art">Искусство</string>
+    <string name="interest_food">Еда</string>
+    <string name="interest_nature">Природа</string>
+    <string name="interest_views">Виды</string>
+    <string name="build_button">Построить маршрут</string>
+    <string name="demo_button">Демо без сервера</string>
+    <string name="server_hint">Сервер: %1$s</string>
+
+    <!-- Loading / errors -->
+    <string name="loading_title">Строю маршрут…</string>
+    <string name="loading_hint">Первый запрос по городу может идти 1–3 минуты: сервер собирает места из OpenStreetMap. Повторные запросы отвечают сразу.</string>
+    <string name="cancel">Отмена</string>
+    <string name="error_title">Не получилось</string>
+    <string name="error_http">Ошибка сервера %1$d: %2$s</string>
+    <string name="error_network">Нет связи с сервером %1$s. Проверь, что бэкенд запущен и адрес правильный.</string>
+    <string name="error_format">Сервер ответил в неожиданном формате.</string>
+    <string name="retry">Повторить</string>
+    <string name="back">Назад</string>
+
+    <!-- Plan -->
+    <string name="demo_title">%1$s · демо</string>
+    <string name="day_tab">День %1$d</string>
+    <string name="day_summary">Пешком ≈ %1$s км · остановок: %2$d</string>
+    <string name="walk_leg">🚶 %1$d мин · %2$d м</string>
+    <string name="cat_sight">Достопримечательность</string>
+    <string name="cat_museum">Музей</string>
+    <string name="cat_viewpoint">Смотровая точка</string>
+    <string name="cat_park">Парк</string>
+    <string name="cat_restaurant">Ресторан</string>
+    <string name="cat_cafe">Кафе</string>
+</resources>

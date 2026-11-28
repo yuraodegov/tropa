@@ -139,3 +139,14 @@ def test_gemini_planner_quota_error_is_readable():
     planner = GeminiPlanner("k", "m", transport=httpx.MockTransport(handler))
     with pytest.raises(PlannerError, match="HTTP 429.*quota"):
         asyncio.run(planner.plan(PlanRequest(city="Rome", days=1), _rome_like()))
+
+
+def test_food_picked_on_the_way_not_behind():
+    from app.planners.rule import _pick_food
+    here = Place(id="a", name="A", category="sight", lat=41.890, lon=12.490)
+    nxt = Place(id="b", name="B", category="sight", lat=41.899, lon=12.490)   # ~1 km north
+    behind = Place(id="f1", name="Behind", category="cafe", lat=41.888, lon=12.490)  # closest to A
+    on_way = Place(id="f2", name="OnWay", category="cafe", lat=41.8945, lon=12.4905)
+    assert _pick_food(here, nxt, [behind, on_way], set(), "cafe").name == "OnWay"
+    # End of day: no next stop, the closest one wins
+    assert _pick_food(here, None, [behind, on_way], set(), "cafe").name == "Behind"

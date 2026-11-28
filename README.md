@@ -48,7 +48,7 @@ but not curated". Phase 5 may add Foursquare/Google Places if this hurts.
 ## Phases
 
 - [x] **Phase 1 — Backend core.** `POST /plan` returns a JSON itinerary. Tested with curl/Swagger.
-- [ ] **Phase 2 — Android skeleton.** Compose screen: city, days, interests → call backend → list of days.
+- [x] **Phase 2 — Android skeleton.** Compose screen: city, days, interests → call backend → list of days. Demo mode works without a backend.
 - [ ] **Phase 3 — Map.** MapLibre map with numbered markers and a line per day; tap marker → card.
 - [ ] **Phase 4 — Real walking routes.** OSRM/GraphHopper for paths and times between stops.
 - [ ] **Phase 5 — Polish.** Save trips (Room), offline cache, cost protection (daily cap), deploy, CI APK build.
@@ -73,3 +73,20 @@ curl.exe -X POST http://127.0.0.1:8000/plan -H "Content-Type: application/json" 
 ```
 
 Tests: `pytest` (offline, no keys needed).
+
+## Android app (`android/`)
+
+Open the `android` folder (not the repo root) in Android Studio.
+Command line: `cd android; .\gradlew.bat assembleDebug`. Gradle JDK must be 17: Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK.
+
+Backend address is read from `android/local.properties` (not in git):
+
+```
+tropa.backendUrl=http://10.0.2.2:8000        # emulator -> this computer (default)
+tropa.backendUrl=http://192.168.1.20:8000    # real phone on the same Wi-Fi -> laptop IP
+```
+
+For a real phone, start the backend on all interfaces:
+`python -m uvicorn app.main:app --host 0.0.0.0 --port 8000` and allow it in Windows Firewall.
+
+CI: every push to `android/**` builds a debug APK — Actions tab → run → Artifacts → `tropa-debug-apk`.
