@@ -61,7 +61,7 @@ Rules:
 - Use ONLY place ids from the candidate list. Never invent places.
 - Each day: 5-8 stops, geographically clustered, ordered to minimise walking.
 - Put a cafe mid-morning or afternoon and a restaurant around lunch and/or dinner.
-- Match the traveller's interests; skip weak candidates.
+- Match the traveller's interests; prefer famous places (high "pop"), skip weak candidates.
 - Never repeat a place across days.
 - "note": one or two practical sentences (what to see/order, tip). Write titles and notes in language: {lang}.
 - Do not state opening hours or prices unless they are in the candidate tags."""
@@ -74,9 +74,12 @@ def system_prompt(req: PlanRequest) -> str:
 def user_message(req: PlanRequest, places: list[Place]) -> str:
     interests = ", ".join(req.interests) or "general sightseeing"
     # Compact JSON lines: fewer tokens than pretty JSON
+    # "pop" = Wikipedia editions with an article: a cheap fame signal for the LLM.
+    # wikidata ids mean nothing to the model, so they are left out to save tokens.
     rows = [
         {"id": p.id, "name": p.name, "cat": p.category,
-         "lat": round(p.lat, 5), "lon": round(p.lon, 5), **p.tags}
+         "lat": round(p.lat, 5), "lon": round(p.lon, 5), "pop": p.popularity,
+         **{k: v for k, v in p.tags.items() if k != "wikidata"}}
         for p in places
     ]
     candidates = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows)

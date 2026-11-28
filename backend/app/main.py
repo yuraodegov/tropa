@@ -7,18 +7,23 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 
-from .models import PlanRequest, PlanResponse
+from .cache import FOREVER_S, cache_get, cache_put
+from .models import Place, PlanRequest, PlanResponse
 from .places import CityNotFound, PlacesUnavailable, fetch_places, geocode_city
 from .planners import PlannerError, make_planner
 
 load_dotenv()
 
-USER_AGENT = os.getenv("USER_AGENT", "TropaPlanner/0.1")
+# Wikimedia (Wikidata) answers 403 to a User-Agent without contact info,
+# and Nominatim's policy asks for it too: "AppName/version (contact)"
+USER_AGENT = os.getenv("USER_AGENT", "TropaPlanner/0.1 (https://github.com/yuraodegov/tropa)")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("tropa")
 
-app = FastAPI(title="Tropa planner", version="0.2.0")
+app = FastAPI(title="Tropa planner", version="0.3.0")
+# Bump when the places query or ranking changes, so old cache entries are ignored
+PLACES_CACHE_VERSION = "v2"
 
 
 @app.get("/health")
@@ -36,23 +41,27 @@ async def health() -> dict:
 async def plan(req: PlanRequest) -> PlanResponse:
     t0 = time.monotonic()
     try:
-        planner = make_planner()  # per request: .env edits apply after --reload
+        planner = make_planner()  # .env is read at startup: restart the server after editing it
     except PlannerError as e:
         raise HTTPException(e.status, e.message)
 
     async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=20) as http:
-        try:
-            lat, lon, _ = await geocode_city(http, req.city)
-        except CityNotFound:
-            raise HTTPException(404, f"City not found: {req.city}")
-        log.info("geocode %s -> %.4f,%.4f (%.1fs)", req.city, lat, lon, time.monotonic() - t0)
+        geo_key = f"geo_{req.city.strip()}"
+        cached_geo = cache_get(geo_key)
+        if cached_geo:
+            lat, lon = cached_geo
+        else:
+            try:
+                lat, lon, _ = await geocode_city(http, req.city)
+            except CityNotFound:
+                raise HTTPException(404, f"City not found: {req.city}")
+            cache_put(geo_key, [lat, lon])
+        log.info("geocode %s -> %.4f,%.4f%s (%.1fs)", req.city, lat, lon,
+                 " [cache]" if cached_geo else "", time.monotonic() - t0)
 
-        try:
-            places = await fetch_places(http, lat, lon)
-        except (PlacesUnavailable, httpx.HTTPError) as e:
-            # All Overpass mirrors failed; the message lists each one's error
-            raise HTTPException(503, f"Places service unavailable: {e}")
-        log.info("places: %d candidates (%.1fs)", len(places), time.monotonic() - t0)
+        places, source = await load_places(http, req.city, lat, lon)
+        log.info("places: %d candidates [%s] (%.1fs)", len(places), source,
+                 time.monotonic() - t0)
 
     if len(places) < 5:
         raise HTTPException(422, "Too few places found for this city")
@@ -67,3 +76,35 @@ async def plan(req: PlanRequest) -> PlanResponse:
 
     return PlanResponse(city=req.city, center_lat=lat, center_lon=lon,
                         days=days, candidates_count=len(places))
+
+
+async def load_places(http: httpx.AsyncClient, city: str,
+                      lat: float, lon: float) -> tuple[list[Place], str]:
+    """Places for a city center: fresh cache -> live APIs -> stale cache -> 503.
+
+    Returns (places, source) where source is "cache", "live" or "stale cache".
+    """
+    key = f"places_{PLACES_CACHE_VERSION}_{lat:.3f}_{lon:.3f}"
+    cached = cache_get(key)
+    if cached:
+        return [Place(**p) for p in cached], "cache"
+
+    try:
+        places = await fetch_places(http, lat, lon)
+    except (PlacesUnavailable, httpx.HTTPError) as e:
+        # All Overpass mirrors failed. An expired cache is still far better
+        # than an error: a city center does not change in a few weeks.
+        stale = cache_get(key, ttl_s=FOREVER_S)
+        if not stale:
+            # The message lists each mirror's error
+            raise HTTPException(503, f"Places service unavailable: {e}")
+        log.warning("overpass down, using stale cache for %s", city)
+        return [Place(**p) for p in stale], "stale cache"
+
+    # All-zero popularity means Wikidata failed: do not freeze a bad
+    # ranking for a week, try again on the next request instead
+    if any(p.popularity for p in places):
+        cache_put(key, [p.model_dump() for p in places])
+    else:
+        log.warning("places not cached: no popularity data (Wikidata failed?)")
+    return places, "live"

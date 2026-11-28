@@ -17,3 +17,6 @@ local.properties
 # Local test outputs
 plan_*.json
 req_*.json
+
+# Places cache (Overpass/Wikidata answers)
+backend/cache/

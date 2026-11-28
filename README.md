@@ -20,7 +20,8 @@ Android app (Kotlin + Compose + map)
         │  HTTPS, JSON
         ▼
 Backend (Python FastAPI)  ── holds all API keys, never in the APK
-   ├── places.py   Nominatim + Overpass  → candidate POIs
+   ├── places.py   Nominatim + Overpass  → candidate POIs, ranked by Wikidata fame
+   ├── cache.py    JSON file cache (backend/cache/, 7 days) for the slow free APIs
    ├── planners/   PLANNER=rule|gemini|claude → ordered days
    │     ├── base.py    interface, shared prompt, output validation
    │     ├── rule.py    clustering + nearest neighbour (free, offline)
@@ -34,6 +35,7 @@ Backend (Python FastAPI)  ── holds all API keys, never in the APK
 | Part      | Choice                       | Why                                              |
 |-----------|------------------------------|--------------------------------------------------|
 | Places    | OpenStreetMap (Overpass)     | Free, no key, data may be stored/cached          |
+| Fame      | Wikidata sitelinks           | Free; Wikipedia editions count ≈ how famous      |
 | Planner   | rule → Gemini free → Claude  | Free first; switch with PLANNER in `.env`        |
 | Backend   | Python FastAPI               | Fast to write, easy to test locally with curl    |
 | Routing   | Straight-line + walk factor  | Good enough for MVP; real routing in phase 4     |

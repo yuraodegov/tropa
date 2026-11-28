@@ -17,6 +17,7 @@ class Place(BaseModel):
     lat: float
     lon: float
     tags: dict[str, str] = Field(default_factory=dict)
+    popularity: int = 0  # Wikipedia language editions with an article (Wikidata sitelinks)
 
 
 class Stop(BaseModel):

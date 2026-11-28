@@ -1,4 +1,6 @@
-"""Real places from OpenStreetMap: Nominatim (geocoding) + Overpass (POIs)."""
+"""Real places from OpenStreetMap: Nominatim (geocoding) + Overpass (POIs),
+ranked by Wikidata popularity."""
+import asyncio
 import logging
 
 import httpx
@@ -19,9 +21,14 @@ OVERPASS_URLS = [
 
 # Search radius around the city center; tourist cores fit well inside 3 km
 RADIUS_M = 3000
-# Hard caps keep the LLM prompt small (cost) and focused (quality)
+# Hard caps keep the LLM prompt small (cost) and focused (quality).
+# Sights are cut by popularity, so famous places are never dropped.
 MAX_SIGHTS = 60
-MAX_FOOD = 30
+MAX_FOOD = 40
+
+WIKIDATA_URL = "https://www.wikidata.org/w/api.php"
+WIKIDATA_BATCH = 50      # wbgetentities accepts at most 50 ids per call
+WIKIDATA_PARALLEL = 3    # be polite to a free public API
 
 
 class CityNotFound(Exception):
@@ -69,12 +76,12 @@ def _category(tags: dict[str, str]) -> str:
 
 
 # Only tags that help the LLM decide; drop the rest to save tokens
-_USEFUL_TAGS = ("cuisine", "opening_hours", "historic", "tourism", "wikipedia", "fee")
+_USEFUL_TAGS = ("cuisine", "opening_hours", "historic", "tourism", "wikipedia", "wikidata", "fee")
 
 
 def parse_overpass(elements: list[dict]) -> list[Place]:
-    sights: list[Place] = []
-    food: list[Place] = []
+    """Convert Overpass elements to deduplicated places (no caps, no ranking)."""
+    places: list[Place] = []
     seen_names: set[str] = set()
     for el in elements:
         tags = el.get("tags", {})
@@ -95,10 +102,62 @@ def parse_overpass(elements: list[dict]) -> list[Place]:
             category=_category(tags),
             lat=float(lat),
             lon=float(lon),
-            tags={k: tags[k] for k in _USEFUL_TAGS if k in tags},
+            # OSM writes multi-values as "a;b"; make them readable once, here
+            tags={k: tags[k].replace(";", ", ") for k in _USEFUL_TAGS if k in tags},
         )
-        (food if place.category in ("restaurant", "cafe") else sights).append(place)
+        places.append(place)
+    return places
+
+
+def rank_and_cap(places: list[Place]) -> list[Place]:
+    """Most popular sights first, then food; both capped."""
+    sights = [p for p in places if p.category not in ("restaurant", "cafe")]
+    food = [p for p in places if p.category in ("restaurant", "cafe")]
+    # sorted() is stable: equal popularity keeps Overpass order
+    sights = sorted(sights, key=lambda p: -p.popularity)
     return sights[:MAX_SIGHTS] + food[:MAX_FOOD]
+
+
+def count_sitelinks(entity: dict) -> int:
+    """Wikipedia editions only: 'enwiki', 'itwiki'... (skip wikivoyage, wikiquote, commons)."""
+    links = entity.get("sitelinks", {})
+    return sum(1 for k in links if k.endswith("wiki") and k != "commonswiki")
+
+
+async def add_popularity(client: httpx.AsyncClient, places: list[Place]) -> None:
+    """Fill Place.popularity from Wikidata. Best effort: on failure values stay 0."""
+    by_qid: dict[str, list[Place]] = {}
+    for p in places:
+        qid = p.tags.get("wikidata", "")
+        if qid.startswith("Q"):
+            by_qid.setdefault(qid, []).append(p)
+    qids = list(by_qid)
+    if not qids:
+        return
+
+    sem = asyncio.Semaphore(WIKIDATA_PARALLEL)
+
+    async def fetch(batch: list[str]) -> dict:
+        async with sem:
+            resp = await client.get(WIKIDATA_URL, params={
+                "action": "wbgetentities", "ids": "|".join(batch),
+                "props": "sitelinks", "format": "json"}, timeout=15)
+            resp.raise_for_status()
+            return resp.json().get("entities", {})
+
+    batches = [qids[i:i + WIKIDATA_BATCH] for i in range(0, len(qids), WIKIDATA_BATCH)]
+    results = await asyncio.gather(*(fetch(b) for b in batches), return_exceptions=True)
+    failed = 0
+    for res in results:
+        if isinstance(res, Exception):
+            failed += 1
+            continue
+        for qid, entity in res.items():
+            for p in by_qid.get(qid, []):
+                p.popularity = count_sitelinks(entity)
+    if failed:
+        log.warning("wikidata: %d of %d batches failed, ranking is partial",
+                    failed, len(batches))
 
 
 class PlacesUnavailable(Exception):
@@ -107,6 +166,14 @@ class PlacesUnavailable(Exception):
 
 async def fetch_places(client: httpx.AsyncClient, lat: float, lon: float,
                        urls: list[str] | None = None) -> list[Place]:
+    """Query Overpass (mirror fallback), rank by Wikidata popularity, cap."""
+    places = await fetch_overpass(client, lat, lon, urls)
+    await add_popularity(client, places)
+    return rank_and_cap(places)
+
+
+async def fetch_overpass(client: httpx.AsyncClient, lat: float, lon: float,
+                         urls: list[str] | None = None) -> list[Place]:
     """Query Overpass, falling back to the next mirror on overload or network error."""
     query = _build_query(lat, lon)
     errors: list[str] = []

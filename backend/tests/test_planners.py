@@ -7,7 +7,7 @@ import pytest
 from app.models import Place, PlanRequest
 from app.planners import PlannerError, make_planner
 from app.planners.gemini import GeminiPlanner, to_gemini_schema
-from app.planners.rule import RulePlanner, balanced_clusters
+from app.planners.rule import RulePlanner, pick_days, score
 
 
 def _sight(i: int, lat: float, lon: float, cat: str = "sight") -> Place:
@@ -31,13 +31,54 @@ def _rome_like() -> list[Place]:
     return west + east + food
 
 
-def test_balanced_clusters_split_by_district():
-    places = [p for p in _rome_like() if p.category not in ("cafe", "restaurant")]
-    groups = balanced_clusters(places, k=2, size=5)
-    assert sorted(len(g) for g in groups) == [5, 5]
-    # Each group is one district: same longitude inside a group
-    for g in groups:
-        assert len({p.lon for p in g}) == 1
+# Real Rome coordinates; popularity roughly like Wikidata sitelinks
+ROME = [
+    ("Colosseum", 41.8902, 12.4922, 150, "sight"),
+    ("Roman Forum", 41.8925, 12.4853, 90, "sight"),
+    ("Palatine Hill", 41.8894, 12.4875, 80, "sight"),
+    ("Arch of Constantine", 41.8898, 12.4906, 60, "sight"),
+    ("Capitoline Museums", 41.8933, 12.4828, 70, "museum"),
+    ("Circus Maximus", 41.8861, 12.4851, 50, "sight"),
+    ("Pantheon", 41.8986, 12.4769, 140, "sight"),
+    ("Trevi Fountain", 41.9009, 12.4833, 100, "sight"),
+    ("Piazza Navona", 41.8992, 12.4731, 90, "sight"),
+    ("Spanish Steps", 41.9060, 12.4828, 80, "sight"),
+    ("Campo de' Fiori", 41.8956, 12.4722, 40, "sight"),
+    ("Museo dei Bersaglieri", 41.9096, 12.5013, 4, "museum"),  # far, obscure
+]
+
+
+def _rome_real() -> list[Place]:
+    return [Place(id=f"node/{i}", name=n, category=c, lat=la, lon=lo, popularity=pop,
+                  tags={"wikipedia": "x"})
+            for i, (n, la, lo, pop, c) in enumerate(ROME)]
+
+
+def test_pick_days_anchors_on_famous_and_stays_compact():
+    places = _rome_real()
+    ranked = sorted(places, key=lambda p: -score(p, []))
+    groups = pick_days(ranked, 2)
+    names = [[p.name for p in g] for g in groups]
+    assert names[0][0] == "Colosseum"
+    assert names[1][0] == "Pantheon"
+    assert "Roman Forum" in names[0] and "Trevi Fountain" in names[1]
+    assert all("Museo dei Bersaglieri" not in day for day in names)
+
+
+def test_rule_planner_rome_days_are_walkable():
+    req = PlanRequest(city="Rome", days=2, interests=["history"], lang="ru")
+    days = asyncio.run(RulePlanner().plan(req, _rome_real()))
+    assert len(days) == 2
+    assert days[0].title == "День 1: Colosseum и окрестности"
+    for d in days:
+        assert d.total_walk_km < 4.0  # was 13.3 km before anchors + radius
+
+
+def test_interest_boost_changes_ranking():
+    museum = Place(id="a", name="M", category="museum", lat=0, lon=0, popularity=20)
+    church = Place(id="b", name="C", category="sight", lat=0, lon=0, popularity=60)
+    assert score(church, []) > score(museum, [])
+    assert score(museum, ["art"]) > score(church, ["art"])
 
 
 def test_rule_planner_builds_days_with_food():
