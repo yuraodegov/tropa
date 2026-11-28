@@ -1,7 +1,11 @@
 """Real places from OpenStreetMap: Nominatim (geocoding) + Overpass (POIs)."""
+import logging
+
 import httpx
 
 from .models import Place
+
+log = logging.getLogger("tropa")
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 # Public Overpass servers are free and often overloaded (429/502/504),
@@ -108,14 +112,16 @@ async def fetch_places(client: httpx.AsyncClient, lat: float, lon: float,
     errors: list[str] = []
     for url in urls or OVERPASS_URLS:
         try:
-            resp = await client.post(url, data={"data": query}, timeout=40)
+            # 30 s per mirror: a healthy server answers this query in a few seconds
+            resp = await client.post(url, data={"data": query}, timeout=30)
             # 429 = rate limited, 5xx = overloaded: try the next mirror
             if resp.status_code == 429 or resp.status_code >= 500:
                 errors.append(f"{url} -> HTTP {resp.status_code}")
-                continue
-            resp.raise_for_status()
-            return parse_overpass(resp.json().get("elements", []))
+            else:
+                resp.raise_for_status()
+                return parse_overpass(resp.json().get("elements", []))
         except (httpx.TransportError, ValueError) as e:
             # TransportError = timeout/connection; ValueError = HTML instead of JSON
             errors.append(f"{url} -> {type(e).__name__}")
+        log.warning("overpass failed: %s", errors[-1])
     raise PlacesUnavailable("; ".join(errors))
