@@ -52,16 +52,33 @@ fun TropaApp(vm: PlanViewModel = viewModel()) {
     }
 }
 
-// Green "trail" palette; Material3 derives the remaining colors
+// Green "trail" palette. Without explicit containers Material3 falls back to
+// its default lavender for chips and cards, which clashes with the green.
 private val TrailGreen = Color(0xFF2E7D32)
 private val TrailGreenLight = Color(0xFF81C784)
 
+private val LightColors = lightColorScheme(
+    primary = TrailGreen,
+    onPrimary = Color.White,
+    secondaryContainer = Color(0xFFC8E6C9),   // selected chips
+    onSecondaryContainer = Color(0xFF0B3D0F),
+    surfaceVariant = Color(0xFFEDF3EC),       // cards
+    onSurfaceVariant = Color(0xFF4A574A),
+    background = Color(0xFFFAFDF8),
+    surface = Color(0xFFFAFDF8),
+)
+
+private val DarkColors = darkColorScheme(
+    primary = TrailGreenLight,
+    onPrimary = Color(0xFF003910),
+    secondaryContainer = Color(0xFF1E4D24),
+    onSecondaryContainer = Color(0xFFC8E6C9),
+    surfaceVariant = Color(0xFF2A322A),
+    onSurfaceVariant = Color(0xFFBFCABD),
+)
+
 @Composable
 fun TropaTheme(content: @Composable () -> Unit) {
-    val colors = if (isSystemInDarkTheme()) {
-        darkColorScheme(primary = TrailGreenLight, onPrimary = Color(0xFF003910))
-    } else {
-        lightColorScheme(primary = TrailGreen, onPrimary = Color.White)
-    }
+    val colors = if (isSystemInDarkTheme()) DarkColors else LightColors
     MaterialTheme(colorScheme = colors, content = content)
 }

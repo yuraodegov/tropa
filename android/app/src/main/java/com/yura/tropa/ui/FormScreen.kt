@@ -8,11 +8,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -71,10 +76,15 @@ fun FormScreen(vm: PlanViewModel) {
             Text(stringResource(R.string.interests_label), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 INTERESTS.forEach { interest ->
+                    val selected = interest.key in vm.interests
                     FilterChip(
-                        selected = interest.key in vm.interests,
+                        selected = selected,
                         onClick = { vm.toggleInterest(interest.key) },
                         label = { Text(stringResource(interest.label)) },
+                        // Check mark: color alone is not enough to see what is selected
+                        leadingIcon = if (selected) {
+                            { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }
+                        } else null,
                     )
                 }
             }

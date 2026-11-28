@@ -17,7 +17,7 @@
       "tags": {},
       "popularity": 70
      },
-     "note": "Музей: заложи на него 1–2 часа.",
+     "note": "Заложи на него 1–2 часа.",
      "walk_from_prev_m": 0,
      "walk_from_prev_min": 0
     },
@@ -31,7 +31,7 @@
       "tags": {},
       "popularity": 90
      },
-     "note": "Достопримечательность: стоит посмотреть.",
+     "note": "",
      "walk_from_prev_m": 293,
      "walk_from_prev_min": 4
     },
@@ -45,7 +45,7 @@
       "tags": {},
       "popularity": 80
      },
-     "note": "Достопримечательность: стоит посмотреть.",
+     "note": "",
      "walk_from_prev_m": 507,
      "walk_from_prev_min": 6
     },
@@ -59,7 +59,7 @@
       "tags": {},
       "popularity": 60
      },
-     "note": "Достопримечательность: стоит посмотреть.",
+     "note": "",
      "walk_from_prev_m": 339,
      "walk_from_prev_min": 4
     },
@@ -75,7 +75,7 @@
       },
       "popularity": 0
      },
-     "note": "Обед. Кухня: pizza.",
+     "note": "Обед. Кухня: пицца.",
      "walk_from_prev_m": 552,
      "walk_from_prev_min": 7
     },
@@ -89,7 +89,7 @@
       "tags": {},
       "popularity": 150
      },
-     "note": "Достопримечательность: стоит посмотреть.",
+     "note": "",
      "walk_from_prev_m": 394,
      "walk_from_prev_min": 5
     },
@@ -105,7 +105,7 @@
       },
       "popularity": 0
      },
-     "note": "Ужин в конце дня. Кухня: italian.",
+     "note": "Ужин в конце дня. Кухня: итальянская.",
      "walk_from_prev_m": 682,
      "walk_from_prev_min": 9
     }
@@ -126,7 +126,7 @@
       "tags": {},
       "popularity": 80
      },
-     "note": "Достопримечательность: стоит посмотреть.",
+     "note": "",
      "walk_from_prev_m": 0,
      "walk_from_prev_min": 0
     },
@@ -140,7 +140,7 @@
       "tags": {},
       "popularity": 100
      },
-     "note": "Достопримечательность: стоит посмотреть.",
+     "note": "",
      "walk_from_prev_m": 739,
      "walk_from_prev_min": 9
     },
@@ -156,7 +156,7 @@
       },
       "popularity": 0
      },
-     "note": "Перерыв на кофе. Кухня: coffee_shop.",
+     "note": "Перерыв на кофе. Кухня: кофейня.",
      "walk_from_prev_m": 920,
      "walk_from_prev_min": 11
     },
@@ -170,7 +170,7 @@
       "tags": {},
       "popularity": 140
      },
-     "note": "Достопримечательность: стоит посмотреть.",
+     "note": "",
      "walk_from_prev_m": 157,
      "walk_from_prev_min": 2
     },
@@ -184,7 +184,7 @@
       "tags": {},
       "popularity": 90
      },
-     "note": "Достопримечательность: стоит посмотреть.",
+     "note": "",
      "walk_from_prev_m": 418,
      "walk_from_prev_min": 5
     },
@@ -200,7 +200,7 @@
       },
       "popularity": 0
      },
-     "note": "Обед. Кухня: italian.",
+     "note": "Обед. Кухня: итальянская.",
      "walk_from_prev_m": 539,
      "walk_from_prev_min": 7
     },
@@ -214,7 +214,7 @@
       "tags": {},
       "popularity": 40
      },
-     "note": "Достопримечательность: стоит посмотреть.",
+     "note": "",
      "walk_from_prev_m": 35,
      "walk_from_prev_min": 1
     },
@@ -230,7 +230,7 @@
       },
       "popularity": 0
      },
-     "note": "Ужин в конце дня. Кухня: italian.",
+     "note": "Ужин в конце дня. Кухня: итальянская.",
      "walk_from_prev_m": 698,
      "walk_from_prev_min": 9
     }

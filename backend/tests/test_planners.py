@@ -150,3 +150,10 @@ def test_food_picked_on_the_way_not_behind():
     assert _pick_food(here, nxt, [behind, on_way], set(), "cafe").name == "OnWay"
     # End of day: no next stop, the closest one wins
     assert _pick_food(here, None, [behind, on_way], set(), "cafe").name == "Behind"
+
+
+def test_cuisine_text_translated_and_readable():
+    from app.planners.rule import cuisine_text
+    assert cuisine_text("coffee_shop, italian", "ru") == "кофейня, итальянская"
+    assert cuisine_text("bubble_tea", "ru") == "bubble tea"  # unknown: just readable
+    assert cuisine_text("coffee_shop", "en") == "coffee shop"

@@ -38,12 +38,13 @@ INTEREST_CATEGORIES: dict[str, set[str]] = {
     "views": {"viewpoint"}, "виды": {"viewpoint"},
 }
 
+# Empty note = nothing useful to add: the app already shows the category
 NOTES = {
     "ru": {
-        "sight": "Достопримечательность: стоит посмотреть.",
-        "museum": "Музей: заложи на него 1–2 часа.",
-        "viewpoint": "Смотровая точка: хороший вид на город.",
-        "park": "Парк: можно передохнуть в тени.",
+        "sight": "",
+        "museum": "Заложи на него 1–2 часа.",
+        "viewpoint": "Хороший вид на город.",
+        "park": "Можно передохнуть в тени.",
         "cafe": "Перерыв на кофе.",
         "lunch": "Обед.",
         "dinner": "Ужин в конце дня.",
@@ -51,10 +52,10 @@ NOTES = {
         "cuisine": "Кухня: {c}.",
     },
     "en": {
-        "sight": "Landmark worth a look.",
-        "museum": "Museum: plan 1-2 hours.",
-        "viewpoint": "Viewpoint with a good look over the city.",
-        "park": "Park: a shady place to rest.",
+        "sight": "",
+        "museum": "Plan 1-2 hours.",
+        "viewpoint": "Good view over the city.",
+        "park": "A shady place to rest.",
         "cafe": "Coffee break.",
         "lunch": "Lunch.",
         "dinner": "Dinner to end the day.",
@@ -62,6 +63,28 @@ NOTES = {
         "cuisine": "Cuisine: {c}.",
     },
 }
+
+# Most common OSM cuisine values; unknown ones are shown as is
+CUISINE_RU = {
+    "italian": "итальянская", "pizza": "пицца", "coffee_shop": "кофейня",
+    "regional": "местная", "roman": "римская", "breakfast": "завтраки",
+    "seafood": "морепродукты", "japanese": "японская", "chinese": "китайская",
+    "indian": "индийская", "french": "французская", "spanish": "испанская",
+    "greek": "греческая", "mediterranean": "средиземноморская",
+    "vegetarian": "вегетарианская", "vegan": "веганская", "burger": "бургеры",
+    "ice_cream": "мороженое", "sandwich": "сэндвичи", "cake": "выпечка",
+    "international": "международная", "sushi": "суши", "kebab": "кебаб",
+}
+
+
+def cuisine_text(raw: str, lang: str) -> str:
+    """'coffee_shop, italian' -> 'кофейня, итальянская' (ru only)."""
+    parts = [p.strip() for p in raw.split(",") if p.strip()]
+    if lang == "ru":
+        parts = [CUISINE_RU.get(p, p.replace("_", " ")) for p in parts]
+    else:
+        parts = [p.replace("_", " ") for p in parts]
+    return ", ".join(parts)
 
 
 def _dist(a: Place, b: Place) -> float:
@@ -161,7 +184,7 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
         route = nearest_neighbour_order(group)
         stops: list[dict] = []
         for idx, sight in enumerate(route):
-            stops.append({"id": sight.id, "note": text.get(sight.category, text["sight"])})
+            stops.append({"id": sight.id, "note": text.get(sight.category, "")})
             # Coffee after the 2nd sight, lunch after the 4th, dinner at the end
             slot = {1: ("cafe", "cafe"), 3: ("restaurant", "lunch")}.get(idx)
             if idx == len(route) - 1:
@@ -173,7 +196,8 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
                     used.add(place.id)
                     note = text[slot[1]]
                     if "cuisine" in place.tags:
-                        note += " " + text["cuisine"].format(c=place.tags["cuisine"])
+                        cuisine = cuisine_text(place.tags["cuisine"], req.lang)
+                        note += " " + text["cuisine"].format(c=cuisine)
                     stops.append({"id": place.id, "note": note})
         raw_days.append({"day": n + 1,
                          "title": text["title"].format(n=n + 1, a=title_place.name),
