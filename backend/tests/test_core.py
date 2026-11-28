@@ -2,7 +2,7 @@
 from app.geo import haversine_m, walk_estimate
 from app.models import Place
 from app.places import parse_overpass
-from app.planner import assemble_days
+from app.planners.base import assemble_days
 
 
 def test_haversine_colosseum_to_pantheon():

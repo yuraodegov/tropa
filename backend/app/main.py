@@ -3,38 +3,43 @@ import logging
 import os
 import time
 
-import anthropic
 import httpx
-from anthropic import AsyncAnthropic
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 
 from .models import PlanRequest, PlanResponse
 from .places import CityNotFound, PlacesUnavailable, fetch_places, geocode_city
-from .planner import plan_days
+from .planners import PlannerError, make_planner
 
 load_dotenv()
 
-MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 USER_AGENT = os.getenv("USER_AGENT", "TropaPlanner/0.1")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("tropa")
 
-app = FastAPI(title="Tropa planner", version="0.1.1")
-# Fail fast instead of hanging for minutes; SDK retries twice by default
-llm = AsyncAnthropic(timeout=90.0, max_retries=1)  # reads ANTHROPIC_API_KEY from env
+app = FastAPI(title="Tropa planner", version="0.2.0")
 
 
 @app.get("/health")
 async def health() -> dict:
-    return {"status": "ok", "model": MODEL,
-            "api_key_set": bool(os.getenv("ANTHROPIC_API_KEY"))}
+    # Building the planner checks its config (key present) without calling any API
+    try:
+        planner = make_planner()
+        return {"status": "ok", "planner": planner.name, "planner_ready": True}
+    except PlannerError as e:
+        return {"status": "ok", "planner": os.getenv("PLANNER", "rule"),
+                "planner_ready": False, "error": e.message}
 
 
 @app.post("/plan", response_model=PlanResponse)
 async def plan(req: PlanRequest) -> PlanResponse:
     t0 = time.monotonic()
+    try:
+        planner = make_planner()  # per request: .env edits apply after --reload
+    except PlannerError as e:
+        raise HTTPException(e.status, e.message)
+
     async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=20) as http:
         try:
             lat, lon, _ = await geocode_city(http, req.city)
@@ -53,19 +58,12 @@ async def plan(req: PlanRequest) -> PlanResponse:
         raise HTTPException(422, "Too few places found for this city")
 
     try:
-        days = await plan_days(llm, MODEL, req, places)
-    except anthropic.AuthenticationError:
-        raise HTTPException(502, "Claude: invalid API key (check ANTHROPIC_API_KEY in .env)")
-    except anthropic.NotFoundError:
-        raise HTTPException(502, f"Claude: model not found '{MODEL}' (check CLAUDE_MODEL)")
-    except anthropic.APIStatusError as e:
-        # e.g. 400 low credit balance, 429 rate limit, 529 overloaded
-        raise HTTPException(502, f"Claude: HTTP {e.status_code}: {e.message}")
-    except anthropic.APIConnectionError as e:
-        raise HTTPException(504, f"Claude: connection failed or timed out: {e}")
-    except StopIteration:
-        raise HTTPException(502, "Claude: answered without the itinerary tool call")
-    log.info("plan: %d days (%.1fs total)", len(days), time.monotonic() - t0)
+        days = await planner.plan(req, places)
+    except PlannerError as e:
+        raise HTTPException(e.status, e.message)
+    if not days:
+        raise HTTPException(502, f"{planner.name}: returned an empty itinerary")
+    log.info("plan[%s]: %d days (%.1fs total)", planner.name, len(days), time.monotonic() - t0)
 
     return PlanResponse(city=req.city, center_lat=lat, center_lon=lon,
                         days=days, candidates_count=len(places))

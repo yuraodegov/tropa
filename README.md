@@ -8,8 +8,9 @@ route on a map: sights, cafes, restaurants, in a sensible order.
 The LLM never invents places. The pipeline is:
 
 1. **Real places first** — geocode the city (Nominatim), pull real POIs (Overpass / OpenStreetMap).
-2. **LLM only picks and orders** — Claude gets the candidate list with IDs and must
-   return a plan that references those IDs only (forced tool call = strict JSON).
+2. **Planner only picks and orders** — an LLM (Gemini or Claude) gets the candidate
+   list with IDs and must return a plan that references those IDs only (forced
+   tool/function call = strict JSON). Without a key, a rule-based planner does it in code.
 3. **Server validates** — unknown IDs are dropped, distances are computed by code, not by the LLM.
 
 ## Architecture
@@ -20,7 +21,11 @@ Android app (Kotlin + Compose + map)
         ▼
 Backend (Python FastAPI)  ── holds all API keys, never in the APK
    ├── places.py   Nominatim + Overpass  → candidate POIs
-   ├── planner.py  Claude (tool use)     → ordered days
+   ├── planners/   PLANNER=rule|gemini|claude → ordered days
+   │     ├── base.py    interface, shared prompt, output validation
+   │     ├── rule.py    clustering + nearest neighbour (free, offline)
+   │     ├── gemini.py  Gemini REST, function calling (free tier)
+   │     └── claude.py  Claude tool use (paid)
    └── geo.py      distances, walking time
 ```
 
@@ -29,7 +34,7 @@ Backend (Python FastAPI)  ── holds all API keys, never in the APK
 | Part      | Choice                       | Why                                              |
 |-----------|------------------------------|--------------------------------------------------|
 | Places    | OpenStreetMap (Overpass)     | Free, no key, data may be stored/cached          |
-| LLM       | Claude API                   | Already have a Console account + spend limit     |
+| Planner   | rule → Gemini free → Claude  | Free first; switch with PLANNER in `.env`        |
 | Backend   | Python FastAPI               | Fast to write, easy to test locally with curl    |
 | Routing   | Straight-line + walk factor  | Good enough for MVP; real routing in phase 4     |
 | Android   | Kotlin + Compose + MapLibre  | Same stack as Sortes; MapLibre fits OSM data     |
@@ -54,8 +59,8 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env      # then put your ANTHROPIC_API_KEY in .env
-uvicorn app.main:app --reload
+copy .env.example .env      # PLANNER=rule works without any key
+python -m uvicorn app.main:app --reload
 ```
 
 Open http://127.0.0.1:8000/docs — Swagger UI, try `POST /plan`.
