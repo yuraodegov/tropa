@@ -6,15 +6,17 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-// Backend address comes from local.properties (not in git), so each machine
-// can point at its own server without code changes:
-//   tropa.backendUrl=http://192.168.1.20:8000   <- laptop IP, for a real phone
-// Default 10.0.2.2 is "the host computer" as seen from the Android emulator.
+// Backend address. Default = the cloud server on Render (what CI APKs use).
+// Override per machine in local.properties (not in git), e.g. for local work:
+//   tropa.backendUrl=http://10.0.2.2:8000       <- emulator -> this computer
+//   tropa.backendUrl=http://192.168.1.20:8000   <- real phone -> laptop IP
+// Render shows the real URL on the service page: fix it here if it differs.
+val defaultBackendUrl = "https://tropa-backend.onrender.com"
 val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-val backendUrl: String = localProps.getProperty("tropa.backendUrl", "http://10.0.2.2:8000")
+val backendUrl: String = localProps.getProperty("tropa.backendUrl", defaultBackendUrl)
 
 android {
     namespace = "com.yura.tropa"

@@ -1,0 +1,24 @@
+# Render Blueprint: free web service for the backend.
+# Render dashboard -> New -> Blueprint -> pick this repo. It reads this file.
+# Free plan: no card, sleeps after 15 min idle (~1 min to wake), disk is wiped
+# on restart -> the places cache is temporary there. Plans live on the phone.
+services:
+  - type: web
+    name: tropa-backend
+    runtime: python
+    plan: free
+    region: frankfurt          # closest Render region to Israel and Europe
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true           # every push to main redeploys
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: PLANNER
+        value: rule
+      # Wikidata needs contact info in the User-Agent. sync: false = Render
+      # asks for the value in the dashboard, so the e-mail never goes to git.
+      - key: USER_AGENT
+        sync: false

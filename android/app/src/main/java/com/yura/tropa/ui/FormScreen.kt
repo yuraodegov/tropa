@@ -32,6 +32,20 @@ import androidx.compose.ui.unit.dp
 import com.yura.tropa.BuildConfig
 import com.yura.tropa.R
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import com.yura.tropa.data.SavedPlan
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** key = word the backend understands (see INTEREST_CATEGORIES in rule.py). */
 private data class Interest(val key: String, @StringRes val label: Int)
@@ -99,11 +113,62 @@ fun FormScreen(vm: PlanViewModel) {
                 Text(stringResource(R.string.demo_button))
             }
 
+            if (vm.savedPlans.isNotEmpty()) {
+                Text(stringResource(R.string.saved_title), style = MaterialTheme.typography.titleMedium)
+                vm.savedPlans.forEach { saved ->
+                    SavedPlanRow(saved, onOpen = { vm.openSaved(saved) }, onDelete = { vm.deleteSaved(saved) })
+                }
+            }
+
             Text(
                 stringResource(R.string.server_hint, BuildConfig.BACKEND_URL),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class) // clickable Card
+@Composable
+private fun SavedPlanRow(saved: SavedPlan, onOpen: () -> Unit, onDelete: () -> Unit) {
+    var confirmDelete by remember { mutableStateOf(false) }
+    val date = remember(saved.savedAt) {
+        SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(saved.savedAt))
+    }
+
+    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(saved.plan.city, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.saved_subtitle, saved.plan.days.size, date),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = { confirmDelete = true }) {
+                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
+            }
+        }
+    }
+
+    // Deleting is permanent, so ask first: a misplaced tap in the city would hurt
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_confirm_title, saved.plan.city)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; onDelete() }) {
+                    Text(stringResource(R.string.delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
     }
 }

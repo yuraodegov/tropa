@@ -41,7 +41,8 @@ Backend (Python FastAPI)  ── holds all API keys, never in the APK
 | Routing   | Straight-line + walk factor  | Good enough for MVP; real routing in phase 4     |
 | Android   | Kotlin + Compose + MapLibre  | Same stack as Sortes; MapLibre fits OSM data     |
 | Map tiles | OpenFreeMap (liberty style)  | Free vector tiles from OSM, no key, no limits    |
-| Hosting   | Local → Cloud Run / Render   | Deploy only when the app needs it from the phone |
+| Hosting   | Render free web service      | No card; sleeps after 15 min idle, ~1 min wake   |
+| Storage   | Plans saved on the phone     | Plan at home, use in the city without the server |
 
 Known MVP weakness: OSM has no ratings/reviews, so restaurant picks are "real
 but not curated". Phase 5 may add Foursquare/Google Places if this hurts.
@@ -91,3 +92,17 @@ For a real phone, start the backend on all interfaces:
 `python -m uvicorn app.main:app --host 0.0.0.0 --port 8000` and allow it in Windows Firewall.
 
 CI: every push to `android/**` builds a debug APK — Actions tab → run → Artifacts → `tropa-debug-apk`.
+
+## Deploy the backend (Render, free)
+
+Architecture: the server is needed only while **planning** (usually at home).
+Every built plan is saved on the phone and opens later without the server.
+
+1. render.com → sign in with GitHub → **New → Blueprint** → pick `yuraodegov/tropa`.
+2. Render reads `render.yaml`, asks for `USER_AGENT` → enter
+   `TropaPlanner/0.1 (https://github.com/yuraodegov/tropa; <your e-mail>)`.
+3. Wait for "Live", open `https://<service>.onrender.com/health`.
+4. If the URL differs from `defaultBackendUrl` in `android/app/build.gradle.kts`, fix it there.
+
+Free plan limits: sleeps after 15 min idle (first request ~1 min), disk is wiped on
+restart (places cache is temporary), 750 instance hours per month.

@@ -12,6 +12,8 @@ import com.yura.tropa.R
 import com.yura.tropa.data.ApiException
 import com.yura.tropa.data.PlanRequest
 import com.yura.tropa.data.PlanResponse
+import com.yura.tropa.data.PlanStore
+import com.yura.tropa.data.SavedPlan
 import com.yura.tropa.data.TropaApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -29,9 +31,14 @@ sealed interface UiState {
 class PlanViewModel(app: Application) : AndroidViewModel(app) {
 
     private val api = TropaApi(BuildConfig.BACKEND_URL)
+    private val store = PlanStore(app)
     private var job: Job? = null
 
     var state by mutableStateOf<UiState>(UiState.Form)
+        private set
+
+    /** Plans kept on the phone, newest first; shown on the form screen. */
+    var savedPlans by mutableStateOf(store.list())
         private set
 
     // Form fields live in the ViewModel: they survive rotation and "back" from a result
@@ -52,7 +59,11 @@ class PlanViewModel(app: Application) : AndroidViewModel(app) {
             val req = PlanRequest(city = city.trim(), days = days, interests = interests.toList())
             // CancellationException is not caught here on purpose: "Cancel" must stay silent
             state = try {
-                UiState.Result(api.plan(req), isDemo = false)
+                val plan = api.plan(req)
+                // Every built plan is kept: in the city it opens without the server
+                store.save(plan)
+                savedPlans = store.list()
+                UiState.Result(plan, isDemo = false)
             } catch (e: ApiException) {
                 UiState.Error(text(R.string.error_http, e.code, e.message.orEmpty()))
             } catch (e: IOException) {
@@ -67,6 +78,16 @@ class PlanViewModel(app: Application) : AndroidViewModel(app) {
         job?.cancel()
         state = runCatching { UiState.Result(TropaApi.loadDemo(getApplication()), isDemo = true) }
             .getOrElse { UiState.Error(it.message ?: "demo") }
+    }
+
+    fun openSaved(saved: SavedPlan) {
+        job?.cancel()
+        state = UiState.Result(saved.plan, isDemo = false)
+    }
+
+    fun deleteSaved(saved: SavedPlan) {
+        store.delete(saved.id)
+        savedPlans = store.list()
     }
 
     fun backToForm() {
