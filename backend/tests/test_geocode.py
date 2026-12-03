@@ -52,8 +52,8 @@ def test_country_is_refused_with_its_name():
     from app.places import RegionTooLarge
 
     def handler(request: httpx.Request) -> httpx.Response:
-        # Nominatim jsonv2: place_rank 4 = country
         return httpx.Response(200, json=[{"lat": "30.8", "lon": "34.8", "place_rank": 4,
+                                          "addresstype": "country",
                                           "name": "Israel", "display_name": "Israel"}])
 
     with pytest.raises(RegionTooLarge) as err:
@@ -73,3 +73,15 @@ def test_photon_country_is_refused_too():
 
     with pytest.raises(RegionTooLarge):
         _run(handler)
+
+
+@pytest.mark.parametrize("name", ["Київ", "თბილისი", "Berlin"])
+def test_capital_city_regions_are_cities(name):
+    """Kyiv, Tbilisi, Berlin are also first-level regions: rank 8, but type city."""
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=[{"lat": "50.45", "lon": "30.52", "place_rank": 8,
+                                          "addresstype": "city", "name": name,
+                                          "display_name": name}])
+
+    lat, lon, _ = _run(handler)
+    assert (lat, lon) == (50.45, 30.52)
