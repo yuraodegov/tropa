@@ -25,3 +25,17 @@ def test_api_still_wins_over_static_mount():
     assert client.get("/health").json()["status"] == "ok"
     # POST /plan reaches the API (422 = validation error), not the static files (405)
     assert client.post("/plan", json={}).status_code == 422
+
+
+def test_unexpected_error_is_json(monkeypatch):
+    import app.main as main
+
+    async def boom(*args, **kwargs):
+        raise RuntimeError("kaboom")
+
+    monkeypatch.setattr(main, "geocode_city", boom)
+    monkeypatch.setattr(main, "cache_get", lambda *a, **k: None)
+    c = TestClient(main.app, raise_server_exceptions=False)
+    resp = c.post("/plan", json={"city": "Nowhere", "days": 1})
+    assert resp.status_code == 500
+    assert "RuntimeError: kaboom" in resp.json()["detail"]

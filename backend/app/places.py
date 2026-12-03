@@ -10,6 +10,9 @@ from .models import Place
 log = logging.getLogger("tropa")
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
+# Photon (komoot): free OSM geocoder, no key. Fallback when Nominatim refuses
+# requests from shared cloud IPs (seen on Render: non-standard HTTP 629)
+PHOTON_URL = "https://photon.komoot.io/api/"
 # Public Overpass servers are free and often overloaded (429/502/504),
 # so we try mirrors in order until one answers
 OVERPASS_URLS = [
@@ -35,14 +38,56 @@ class CityNotFound(Exception):
     pass
 
 
-async def geocode_city(client: httpx.AsyncClient, city: str) -> tuple[float, float, str]:
-    """Return (lat, lon, display_name) of the city center."""
+class GeocoderUnavailable(Exception):
+    """Every geocoding service failed (blocked, down, garbage); message lists why."""
+
+
+async def _nominatim(client: httpx.AsyncClient, city: str) -> tuple[float, float, str] | None:
     resp = await client.get(NOMINATIM_URL, params={"q": city, "format": "json", "limit": 1})
     resp.raise_for_status()
     data = resp.json()
     if not data:
-        raise CityNotFound(city)
+        return None
     return float(data[0]["lat"]), float(data[0]["lon"]), data[0]["display_name"]
+
+
+async def _photon(client: httpx.AsyncClient, city: str) -> tuple[float, float, str] | None:
+    # osm_tag=place: prefer cities/towns over shops or streets with the same name
+    resp = await client.get(PHOTON_URL, params={"q": city, "limit": 1, "osm_tag": "place"})
+    resp.raise_for_status()
+    features = resp.json().get("features", [])
+    if not features:
+        return None
+    lon, lat = features[0]["geometry"]["coordinates"]  # GeoJSON order: [lon, lat]
+    props = features[0].get("properties", {})
+    name = ", ".join(x for x in (props.get("name"), props.get("country")) if x)
+    return float(lat), float(lon), name
+
+
+GEOCODERS = (("nominatim", _nominatim), ("photon", _photon))
+
+
+async def geocode_city(client: httpx.AsyncClient, city: str) -> tuple[float, float, str]:
+    """Return (lat, lon, display_name) of the city center.
+
+    Tries each geocoder in order. "Not found" from a working service is final;
+    errors (blocked, 5xx, bad JSON, timeout) move on to the next service.
+    """
+    errors: list[str] = []
+    for name, geocode in GEOCODERS:
+        try:
+            result = await geocode(client, city)
+        except (httpx.HTTPError, ValueError, KeyError, IndexError) as e:
+            # HTTPStatusError's text is long; the status code is what matters
+            reason = (f"HTTP {e.response.status_code}" if isinstance(e, httpx.HTTPStatusError)
+                      else type(e).__name__)
+            errors.append(f"{name} -> {reason}")
+            log.warning("geocoder failed: %s", errors[-1])
+            continue
+        if result is None:
+            raise CityNotFound(city)
+        return result
+    raise GeocoderUnavailable("; ".join(errors))
 
 
 def _build_query(lat: float, lon: float) -> str:

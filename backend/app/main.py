@@ -7,12 +7,14 @@ from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .cache import FOREVER_S, cache_get, cache_put
 from .models import Place, PlanRequest, PlanResponse
-from .places import CityNotFound, PlacesUnavailable, fetch_places, geocode_city
+from .places import (CityNotFound, GeocoderUnavailable, PlacesUnavailable, fetch_places,
+                     geocode_city)
 from .planners import PlannerError, make_planner
 
 load_dotenv()
@@ -25,6 +27,17 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("tropa")
 
 app = FastAPI(title="Tropa planner", version="0.3.0")
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+    """Last line of defence: a readable JSON error instead of a bare "500" text.
+    The full traceback still goes to the server log."""
+    log.exception("unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500,
+                        content={"detail": f"Internal error: {type(exc).__name__}: {exc}"[:300]})
+
+
 # Bump when the places query or ranking changes, so old cache entries are ignored
 PLACES_CACHE_VERSION = "v2"
 
@@ -58,6 +71,9 @@ async def plan(req: PlanRequest) -> PlanResponse:
                 lat, lon, _ = await geocode_city(http, req.city)
             except CityNotFound:
                 raise HTTPException(404, f"City not found: {req.city}")
+            except GeocoderUnavailable as e:
+                # All geocoders refused or failed: a clear 503, never a bare 500
+                raise HTTPException(503, f"Geocoding service unavailable: {e}")
             cache_put(geo_key, [lat, lon])
         log.info("geocode %s -> %.4f,%.4f%s (%.1fs)", req.city, lat, lon,
                  " [cache]" if cached_geo else "", time.monotonic() - t0)

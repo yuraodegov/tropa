@@ -205,7 +205,9 @@ async function buildPlan() {
     const body = await resp.json().catch(() => null);
     if (!resp.ok) {
       // FastAPI errors: {"detail": "..."}; validation errors carry a list
-      const detail = typeof body?.detail === "string" ? body.detail : JSON.stringify(body?.detail ?? "");
+      let detail = typeof body?.detail === "string" ? body.detail : JSON.stringify(body?.detail ?? "");
+      // Non-JSON answer (proxy page, crash text): fall back to the HTTP status text
+      if (!detail || detail === '""') detail = resp.statusText || "без описания";
       throw new Error(`Ошибка сервера ${resp.status}: ${detail}`);
     }
     store.save(body);
