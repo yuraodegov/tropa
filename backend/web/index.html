@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121814">
+  <title>Tropa</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <!-- MapLibre GL JS: web version of the same map engine the Android app uses -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- Form: city, days, interests, saved plans -->
+  <section id="view-form" class="view">
+    <header class="bar"><h1>Tropa</h1></header>
+    <main class="page">
+      <label class="field">
+        <span>Город</span>
+        <input id="city" type="text" value="Rome" autocomplete="off" enterkeyhint="go">
+      </label>
+
+      <label class="field">
+        <span>Дней: <b id="days-value">2</b></span>
+        <input id="days" type="range" min="1" max="5" step="1" value="2">
+      </label>
+
+      <div class="field">
+        <span>Интересы</span>
+        <div id="interests" class="chips"></div>
+      </div>
+
+      <button id="btn-build" class="btn primary">Построить маршрут</button>
+      <button id="btn-demo" class="btn text">Демо без сервера</button>
+
+      <div id="saved-block" hidden>
+        <h2>Мои маршруты</h2>
+        <div id="saved-list" class="saved"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Loading -->
+  <section id="view-loading" class="view center" hidden>
+    <div class="spinner"></div>
+    <h2>Строю маршрут…</h2>
+    <p class="muted">Это может занять 1–3 минуты: бесплатный сервер просыпается, если долго
+      не работал, а места по новому городу собираются из OpenStreetMap. Готовый маршрут
+      сохранится и дальше откроется сразу, без сервера.</p>
+    <button id="btn-cancel" class="btn outline">Отмена</button>
+  </section>
+
+  <!-- Error -->
+  <section id="view-error" class="view center" hidden>
+    <h2>Не получилось</h2>
+    <p id="error-text"></p>
+    <button id="btn-retry" class="btn primary">Повторить</button>
+    <button id="btn-error-demo" class="btn outline">Демо без сервера</button>
+    <button id="btn-error-back" class="btn text">Назад</button>
+  </section>
+
+  <!-- Plan: day tabs, map, stop list -->
+  <section id="view-plan" class="view plan" hidden>
+    <header class="bar">
+      <button id="btn-back" class="icon-btn" aria-label="Назад">←</button>
+      <h1 id="plan-title"></h1>
+    </header>
+    <nav id="day-tabs" class="tabs"></nav>
+    <div class="plan-body">
+      <div class="map-wrap">
+        <div id="map"></div>
+        <!-- Distance from my position to the selected stop; filled by geolocation -->
+        <div id="here-banner" class="here" hidden>
+          <span id="here-text"></span>
+          <a id="here-link" target="_blank" rel="noopener">Как добраться ↗</a>
+        </div>
+      </div>
+      <div id="stop-list" class="stops"></div>
+    </div>
+  </section>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

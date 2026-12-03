@@ -106,3 +106,16 @@ Every built plan is saved on the phone and opens later without the server.
 
 Free plan limits: sleeps after 15 min idle (first request ~1 min), disk is wiped on
 restart (places cache is temporary), 750 instance hours per month.
+
+## Web app (`backend/web/`)
+
+The same server serves a web version (PWA): open the server address in any browser,
+on the laptop or the phone. No build step: plain HTML + CSS + JavaScript,
+MapLibre GL JS from a CDN, OpenFreeMap tiles.
+
+- Local: `python -m uvicorn app.main:app --reload --port 8000` → http://127.0.0.1:8000/
+- Cloud: `https://<service>.onrender.com/`
+- Phone: open the address in Chrome → menu → "Add to home screen" → opens like an app.
+- Plans are saved in the browser (localStorage); "my location" needs HTTPS or localhost.
+- After changing `index.html`/`style.css`/`app.js`, bump `CACHE` in `sw.js`
+  so installed copies pick up the new files.

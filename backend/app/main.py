@@ -1,11 +1,14 @@
 """FastAPI entry point: POST /plan builds a walking itinerary for a city."""
 import logging
+import mimetypes
 import os
 import time
+from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 
 from .cache import FOREVER_S, cache_get, cache_put
 from .models import Place, PlanRequest, PlanResponse
@@ -108,3 +111,13 @@ async def load_places(http: httpx.AsyncClient, city: str,
     else:
         log.warning("places not cached: no popularity data (Wikidata failed?)")
     return places, "live"
+
+
+# --- Web client (PWA) -------------------------------------------------------
+# The same server hands out the web app: one address for the API and the site.
+# Mounted LAST: a mount at "/" catches every path, so API routes must come first.
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+# Not in Python's default table; Chrome expects this type for the PWA manifest
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+if WEB_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
