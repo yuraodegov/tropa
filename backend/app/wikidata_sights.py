@@ -53,6 +53,10 @@ WHERE {{
   FILTER NOT EXISTS {{ ?item wdt:P1082 [] }}
   # Has a connecting line = a station
   FILTER NOT EXISTS {{ ?item wdt:P81 [] }}
+  # Head of state / head of government / official language = a state (e.g. Holy See)
+  FILTER NOT EXISTS {{ ?item wdt:P35 [] }}
+  FILTER NOT EXISTS {{ ?item wdt:P6 [] }}
+  FILTER NOT EXISTS {{ ?item wdt:P37 [] }}
   FILTER NOT EXISTS {{ ?item wdt:P31 ?bad . VALUES ?bad {{ {excluded} }} }}
   OPTIONAL {{ ?item wdt:P31 ?type }}
   OPTIONAL {{ ?item rdfs:label ?en FILTER(LANG(?en) = "en") }}

@@ -21,20 +21,6 @@
    "popularity": 133
   },
   {
-   "id": "wd/Q159583",
-   "name": "Holy See",
-   "category": "sight",
-   "lat": 41.903333333,
-   "lon": 12.453333333,
-   "tags": {
-    "wikidata": "Q159583",
-    "name:en": "Holy See",
-    "name:ru": "Святой Престол",
-    "name:he": "הכס הקדוש"
-   },
-   "popularity": 92
-  },
-  {
    "id": "wd/Q2943",
    "name": "Sistine Chapel",
    "category": "sight",
@@ -47,20 +33,6 @@
     "name:he": "הקפלה הסיסטינית"
    },
    "popularity": 90
-  },
-  {
-   "id": "wd/Q190353",
-   "name": "Sovereign Military Order of Malta",
-   "category": "sight",
-   "lat": 41.90541,
-   "lon": 12.48061,
-   "tags": {
-    "wikidata": "Q190353",
-    "name:en": "Sovereign Military Order of Malta",
-    "name:ru": "Мальтийский орден",
-    "name:he": "המסדר הריבוני הצבאי של מלטה"
-   },
-   "popularity": 83
   },
   {
    "id": "wd/Q99309",
@@ -497,6 +469,20 @@
    "popularity": 47
   },
   {
+   "id": "wd/Q841506",
+   "name": "Galleria Borghese",
+   "category": "museum",
+   "lat": 41.91421,
+   "lon": 12.492144,
+   "tags": {
+    "wikidata": "Q841506",
+    "name:en": "Galleria Borghese",
+    "name:ru": "Галерея Боргезе",
+    "name:he": "גלריה בורגזה"
+   },
+   "popularity": 47
+  },
+  {
    "id": "wd/Q463400",
    "name": "Piazza Navona",
    "category": "sight",
@@ -521,20 +507,6 @@
     "name:en": "Laocoön and His Sons",
     "name:ru": "Лаокоон и его сыновья",
     "name:he": "פסל לאוקואון"
-   },
-   "popularity": 47
-  },
-  {
-   "id": "wd/Q841506",
-   "name": "Galleria Borghese",
-   "category": "museum",
-   "lat": 41.91421,
-   "lon": 12.492144,
-   "tags": {
-    "wikidata": "Q841506",
-    "name:en": "Galleria Borghese",
-    "name:ru": "Галерея Боргезе",
-    "name:he": "גלריה בורגזה"
    },
    "popularity": 47
   },
@@ -567,20 +539,6 @@
    "popularity": 45
   },
   {
-   "id": "wd/Q216104",
-   "name": "Caelian Hill",
-   "category": "sight",
-   "lat": 41.883587497,
-   "lon": 12.494992342,
-   "tags": {
-    "wikidata": "Q216104",
-    "name:en": "Caelian Hill",
-    "name:ru": "Целий",
-    "name:he": "גבעת קאיליוס"
-   },
-   "popularity": 45
-  },
-  {
    "id": "wd/Q216085",
    "name": "Viminal Hill",
    "category": "sight",
@@ -591,6 +549,20 @@
     "name:en": "Viminal Hill",
     "name:ru": "Виминал",
     "name:he": "גבעת וימינאליס"
+   },
+   "popularity": 45
+  },
+  {
+   "id": "wd/Q216104",
+   "name": "Caelian Hill",
+   "category": "sight",
+   "lat": 41.883587497,
+   "lon": 12.494992342,
+   "tags": {
+    "wikidata": "Q216104",
+    "name:en": "Caelian Hill",
+    "name:ru": "Целий",
+    "name:he": "גבעת קאיליוס"
    },
    "popularity": 45
   },
@@ -623,20 +595,6 @@
    "popularity": 43
   },
   {
-   "id": "wd/Q723887",
-   "name": "Arch of Titus",
-   "category": "sight",
-   "lat": 41.890717,
-   "lon": 12.488585,
-   "tags": {
-    "wikidata": "Q723887",
-    "name:en": "Arch of Titus",
-    "name:ru": "Триумфальная арка Тита",
-    "name:he": "שער טיטוס"
-   },
-   "popularity": 43
-  },
-  {
    "id": "wd/Q506234",
    "name": "Altare della Patria",
    "category": "sight",
@@ -647,6 +605,20 @@
     "name:en": "Altare della Patria",
     "name:ru": "Витториано",
     "name:he": "אנדרטת ויטוריו אמנואלה השני"
+   },
+   "popularity": 43
+  },
+  {
+   "id": "wd/Q723887",
+   "name": "Arch of Titus",
+   "category": "sight",
+   "lat": 41.890717,
+   "lon": 12.488585,
+   "tags": {
+    "wikidata": "Q723887",
+    "name:en": "Arch of Titus",
+    "name:ru": "Триумфальная арка Тита",
+    "name:he": "שער טיטוס"
    },
    "popularity": 43
   },
@@ -692,20 +664,6 @@
    "popularity": 42
   },
   {
-   "id": "wd/Q1333433",
-   "name": "Ecstasy of Saint Teresa",
-   "category": "sight",
-   "lat": 41.904722222,
-   "lon": 12.494166666,
-   "tags": {
-    "wikidata": "Q1333433",
-    "name:en": "Ecstasy of Saint Teresa",
-    "name:ru": "Экстаз святой Терезы",
-    "name:he": "האקסטזה של תרזה הקדושה"
-   },
-   "popularity": 42
-  },
-  {
    "id": "wd/Q536580",
    "name": "Vatican Apostolic Archives",
    "category": "sight",
@@ -734,6 +692,20 @@
    "popularity": 42
   },
   {
+   "id": "wd/Q1333433",
+   "name": "Ecstasy of Saint Teresa",
+   "category": "sight",
+   "lat": 41.904722222,
+   "lon": 12.494166666,
+   "tags": {
+    "wikidata": "Q1333433",
+    "name:en": "Ecstasy of Saint Teresa",
+    "name:ru": "Экстаз святой Терезы",
+    "name:he": "האקסטזה של תרזה הקדושה"
+   },
+   "popularity": 42
+  },
+  {
    "id": "wd/Q623612",
    "name": "Ara Pacis",
    "category": "museum",
@@ -748,16 +720,16 @@
    "popularity": 41
   },
   {
-   "id": "wd/Q753791",
-   "name": "Temple of Vesta",
+   "id": "wd/Q576434",
+   "name": "Prix de Rome",
    "category": "sight",
-   "lat": 41.891707,
-   "lon": 12.486206,
+   "lat": 41.908172,
+   "lon": 12.482333,
    "tags": {
-    "wikidata": "Q753791",
-    "name:en": "Temple of Vesta",
-    "name:ru": "Храм Весты",
-    "name:he": "מקדש וסטה"
+    "wikidata": "Q576434",
+    "name:en": "Prix de Rome",
+    "name:ru": "Римская премия",
+    "name:he": "פרס רומא"
    },
    "popularity": 40
   },
@@ -776,6 +748,20 @@
    "popularity": 40
   },
   {
+   "id": "wd/Q753791",
+   "name": "Temple of Vesta",
+   "category": "sight",
+   "lat": 41.891707,
+   "lon": 12.486206,
+   "tags": {
+    "wikidata": "Q753791",
+    "name:en": "Temple of Vesta",
+    "name:ru": "Храм Весты",
+    "name:he": "מקדש וסטה"
+   },
+   "popularity": 40
+  },
+  {
    "id": "wd/Q848072",
    "name": "Spanish Steps",
    "category": "sight",
@@ -786,20 +772,6 @@
     "name:en": "Spanish Steps",
     "name:ru": "Испанская лестница",
     "name:he": "המדרגות הספרדיות"
-   },
-   "popularity": 40
-  },
-  {
-   "id": "wd/Q576434",
-   "name": "Prix de Rome",
-   "category": "sight",
-   "lat": 41.908172,
-   "lon": 12.482333,
-   "tags": {
-    "wikidata": "Q576434",
-    "name:en": "Prix de Rome",
-    "name:ru": "Римская премия",
-    "name:he": "פרס רומא"
    },
    "popularity": 40
   },
@@ -815,6 +787,20 @@
     "name:ru": "Площадь Испании"
    },
    "popularity": 40
+  },
+  {
+   "id": "wd/Q265384",
+   "name": "Column of Marcus Aurelius",
+   "category": "sight",
+   "lat": 41.900833333,
+   "lon": 12.48,
+   "tags": {
+    "wikidata": "Q265384",
+    "name:en": "Column of Marcus Aurelius",
+    "name:ru": "Колонна Марка Аврелия",
+    "name:he": "עמוד מרקוס אורליוס"
+   },
+   "popularity": 39
   },
   {
    "id": "wd/Q824997",
@@ -841,6 +827,20 @@
     "name:en": "410 sack of Rome",
     "name:ru": "Захват Рима готами",
     "name:he": "ביזת רומא (410)"
+   },
+   "popularity": 39
+  },
+  {
+   "id": "wd/Q848394",
+   "name": "Lateran Palace",
+   "category": "sight",
+   "lat": 41.886666666,
+   "lon": 12.505277777,
+   "tags": {
+    "wikidata": "Q848394",
+    "name:en": "Lateran Palace",
+    "name:ru": "Латеранский дворец",
+    "name:he": "ארמון הלטראנו"
    },
    "popularity": 39
   },
