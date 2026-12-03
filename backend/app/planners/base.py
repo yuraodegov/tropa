@@ -79,7 +79,8 @@ def user_message(req: PlanRequest, places: list[Place]) -> str:
     rows = [
         {"id": p.id, "name": p.name, "cat": p.category,
          "lat": round(p.lat, 5), "lon": round(p.lon, 5), "pop": p.popularity,
-         **{k: v for k, v in p.tags.items() if k != "wikidata"}}
+         # Skip ids and other-language names: they mean nothing to the model
+         **{k: v for k, v in p.tags.items() if k != "wikidata" and not k.startswith("name:")}}
         for p in places
     ]
     candidates = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows)

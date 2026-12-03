@@ -5,7 +5,7 @@
  "days": [
   {
    "day": 1,
-   "title": "День 1: Colosseum и окрестности",
+   "title": "Day 1: Colosseum and around",
    "stops": [
     {
      "place": {
@@ -17,7 +17,7 @@
       "tags": {},
       "popularity": 70
      },
-     "note": "Заложи на него 1–2 часа.",
+     "note": "Plan 1-2 hours.",
      "walk_from_prev_m": 0,
      "walk_from_prev_min": 0
     },
@@ -75,7 +75,7 @@
       },
       "popularity": 0
      },
-     "note": "Обед. Кухня: пицца.",
+     "note": "Lunch. Cuisine: pizza.",
      "walk_from_prev_m": 552,
      "walk_from_prev_min": 7
     },
@@ -105,7 +105,7 @@
       },
       "popularity": 0
      },
-     "note": "Ужин в конце дня. Кухня: итальянская.",
+     "note": "Dinner to end the day. Cuisine: italian.",
      "walk_from_prev_m": 682,
      "walk_from_prev_min": 9
     }
@@ -114,7 +114,7 @@
   },
   {
    "day": 2,
-   "title": "День 2: Pantheon и окрестности",
+   "title": "Day 2: Pantheon and around",
    "stops": [
     {
      "place": {
@@ -156,7 +156,7 @@
       },
       "popularity": 0
      },
-     "note": "Перерыв на кофе. Кухня: кофейня.",
+     "note": "Coffee break. Cuisine: coffee shop.",
      "walk_from_prev_m": 920,
      "walk_from_prev_min": 11
     },
@@ -200,7 +200,7 @@
       },
       "popularity": 0
      },
-     "note": "Обед. Кухня: итальянская.",
+     "note": "Lunch. Cuisine: italian.",
      "walk_from_prev_m": 539,
      "walk_from_prev_min": 7
     },
@@ -230,7 +230,7 @@
       },
       "popularity": 0
      },
-     "note": "Ужин в конце дня. Кухня: итальянская.",
+     "note": "Dinner to end the day. Cuisine: italian.",
      "walk_from_prev_m": 698,
      "walk_from_prev_min": 9
     }

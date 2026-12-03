@@ -17,8 +17,9 @@ def test_static_files_served():
     manifest = client.get("/manifest.webmanifest")
     assert manifest.status_code == 200
     assert manifest.headers["content-type"].startswith("application/manifest+json")
-    demo = client.get("/demo_plan_rome.json").json()
-    assert demo["city"] == "Rome" and len(demo["days"]) == 2
+    for lang, city in (("ru", "Рим"), ("en", "Rome"), ("he", "רומא")):
+        demo = client.get(f"/demo_plan_rome.{lang}.json").json()
+        assert demo["city"] == city and len(demo["days"]) == 2
 
 
 def test_api_still_wins_over_static_mount():
@@ -38,4 +39,6 @@ def test_unexpected_error_is_json(monkeypatch):
     c = TestClient(main.app, raise_server_exceptions=False)
     resp = c.post("/plan", json={"city": "Nowhere", "days": 1})
     assert resp.status_code == 500
-    assert "RuntimeError: kaboom" in resp.json()["detail"]
+    detail = resp.json()["detail"]
+    assert detail["code"] == "internal"
+    assert "RuntimeError: kaboom" in detail["message"]

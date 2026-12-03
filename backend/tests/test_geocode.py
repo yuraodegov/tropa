@@ -46,3 +46,30 @@ def test_all_geocoders_down_gives_readable_error():
 
     with pytest.raises(GeocoderUnavailable, match="nominatim -> HTTP 503; photon -> HTTP 503"):
         _run(handler)
+
+
+def test_country_is_refused_with_its_name():
+    from app.places import RegionTooLarge
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        # Nominatim jsonv2: place_rank 4 = country
+        return httpx.Response(200, json=[{"lat": "30.8", "lon": "34.8", "place_rank": 4,
+                                          "name": "Israel", "display_name": "Israel"}])
+
+    with pytest.raises(RegionTooLarge) as err:
+        _run(handler)
+    assert err.value.name == "Israel"
+
+
+def test_photon_country_is_refused_too():
+    from app.places import RegionTooLarge
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "nominatim" in request.url.host:
+            return httpx.Response(629)
+        return httpx.Response(200, json={"features": [{
+            "geometry": {"coordinates": [5.3, 52.2]},
+            "properties": {"name": "Nederland", "type": "country"}}]})
+
+    with pytest.raises(RegionTooLarge):
+        _run(handler)

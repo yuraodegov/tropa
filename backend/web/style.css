@@ -69,6 +69,19 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .btn.outline { background: transparent; color: var(--primary); border-color: #3a4a3c; }
 .btn.text { background: transparent; color: var(--primary); }
 
+.grow { flex: 1; }
+/* The back arrow points the other way when the page is right-to-left */
+[dir="rtl"] .icon-btn.back { transform: scaleX(-1); }
+
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option {
+  font: inherit; font-weight: 500; color: var(--text); background: var(--surface);
+  border: 1px solid #3a4a3c; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+  text-align: start;
+}
+.option.on { border-color: var(--primary); background: #1e4d24; }
+.option.on::after { content: "  ✓"; color: var(--primary); }
+
 .icon-btn {
   font-size: 22px; color: var(--text); background: transparent; border: 0;
   width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
@@ -120,7 +133,8 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .day-head h2 { margin: 0; font-size: 20px; }
 .day-head p { margin: 2px 0 12px; color: var(--muted); font-size: 14px; }
 
-.walk { font-size: 13px; color: var(--muted); margin: 6px 0 6px 12px; }
+/* margin-inline-start: left in LTR, right in Hebrew (RTL) */
+.walk { font-size: 13px; color: var(--muted); margin-block: 6px; margin-inline-start: 12px; }
 .card {
   display: flex; gap: 12px; background: var(--surface); border-radius: var(--radius);
   padding: 12px; cursor: pointer; border: 1px solid transparent;

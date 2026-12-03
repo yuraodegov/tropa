@@ -1,4 +1,5 @@
 """FastAPI entry point: POST /plan builds a walking itinerary for a city."""
+import asyncio
 import logging
 import mimetypes
 import os
@@ -13,8 +14,8 @@ from fastapi.staticfiles import StaticFiles
 
 from .cache import FOREVER_S, cache_get, cache_put
 from .models import Place, PlanRequest, PlanResponse
-from .places import (CityNotFound, GeocoderUnavailable, PlacesUnavailable, fetch_places,
-                     geocode_city)
+from .places import (CityNotFound, GeocoderUnavailable, PlacesUnavailable, RegionTooLarge,
+                     fetch_places, geocode_city)
 from .planners import PlannerError, make_planner
 
 load_dotenv()
@@ -29,17 +30,23 @@ log = logging.getLogger("tropa")
 app = FastAPI(title="Tropa planner", version="0.3.0")
 
 
+def api_error(status: int, code: str, message: str, **extra) -> HTTPException:
+    """Error with a machine-readable code: clients show their own translated text
+    for known codes and fall back to `message` (English) for anything else."""
+    return HTTPException(status, {"code": code, "message": message, **extra})
+
+
 @app.exception_handler(Exception)
 async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     """Last line of defence: a readable JSON error instead of a bare "500" text.
     The full traceback still goes to the server log."""
     log.exception("unhandled error on %s %s", request.method, request.url.path)
-    return JSONResponse(status_code=500,
-                        content={"detail": f"Internal error: {type(exc).__name__}: {exc}"[:300]})
+    message = f"Internal error: {type(exc).__name__}: {exc}"[:300]
+    return JSONResponse(status_code=500, content={"detail": {"code": "internal", "message": message}})
 
 
 # Bump when the places query or ranking changes, so old cache entries are ignored
-PLACES_CACHE_VERSION = "v2"
+PLACES_CACHE_VERSION = "v3"  # v3: name:ru/en/he tags kept
 
 
 @app.get("/health")
@@ -59,10 +66,10 @@ async def plan(req: PlanRequest) -> PlanResponse:
     try:
         planner = make_planner()  # .env is read at startup: restart the server after editing it
     except PlannerError as e:
-        raise HTTPException(e.status, e.message)
+        raise api_error(e.status, "planner_error", e.message)
 
     async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=20) as http:
-        geo_key = f"geo_{req.city.strip()}"
+        geo_key = f"geo_v2_{req.city.strip()}"  # v2: countries are no longer cached as cities
         cached_geo = cache_get(geo_key)
         if cached_geo:
             lat, lon = cached_geo
@@ -70,10 +77,14 @@ async def plan(req: PlanRequest) -> PlanResponse:
             try:
                 lat, lon, _ = await geocode_city(http, req.city)
             except CityNotFound:
-                raise HTTPException(404, f"City not found: {req.city}")
+                raise api_error(404, "city_not_found", f"City not found: {req.city}")
+            except RegionTooLarge as e:
+                # Country or region: there is no single walkable center to plan around
+                raise api_error(422, "region_too_large",
+                                f"'{e.name}' is a country or region, not a city", name=e.name)
             except GeocoderUnavailable as e:
                 # All geocoders refused or failed: a clear 503, never a bare 500
-                raise HTTPException(503, f"Geocoding service unavailable: {e}")
+                raise api_error(503, "geocoder_down", f"Geocoding service unavailable: {e}")
             cache_put(geo_key, [lat, lon])
         log.info("geocode %s -> %.4f,%.4f%s (%.1fs)", req.city, lat, lon,
                  " [cache]" if cached_geo else "", time.monotonic() - t0)
@@ -83,14 +94,19 @@ async def plan(req: PlanRequest) -> PlanResponse:
                  time.monotonic() - t0)
 
     if len(places) < 5:
-        raise HTTPException(422, "Too few places found for this city")
+        raise api_error(422, "too_few_places", "Too few places found for this city")
+
+    # Show names in the user's language when OSM has them (name:ru, name:he...).
+    # Copies: the cached list stays language-neutral for other requests.
+    places = [p.model_copy(update={"name": p.tags.get(f"name:{req.lang}") or p.name})
+              for p in places]
 
     try:
         days = await planner.plan(req, places)
     except PlannerError as e:
-        raise HTTPException(e.status, e.message)
+        raise api_error(e.status, "planner_error", e.message)
     if not days:
-        raise HTTPException(502, f"{planner.name}: returned an empty itinerary")
+        raise api_error(502, "empty_plan", f"{planner.name}: returned an empty itinerary")
     log.info("plan[%s]: %d days (%.1fs total)", planner.name, len(days), time.monotonic() - t0)
 
     return PlanResponse(city=req.city, center_lat=lat, center_lon=lon,
@@ -108,6 +124,23 @@ async def load_places(http: httpx.AsyncClient, city: str,
     if cached:
         return [Place(**p) for p in cached], "cache"
 
+    # One fetch per city at a time: when two phones ask for the same city at
+    # once, the second waits and then reads the cache instead of hitting the
+    # free OSM services a second time from the same IP (they refuse that)
+    lock = _city_locks.setdefault(key, asyncio.Lock())
+    async with lock:
+        cached = cache_get(key)
+        if cached:
+            return [Place(**p) for p in cached], "cache"
+        return await _fetch_and_cache(http, key, city, lat, lon)
+
+
+# Grows by one small Lock per city ever asked: fine for this app's scale
+_city_locks: dict[str, asyncio.Lock] = {}
+
+
+async def _fetch_and_cache(http: httpx.AsyncClient, key: str, city: str,
+                           lat: float, lon: float) -> tuple[list[Place], str]:
     try:
         places = await fetch_places(http, lat, lon)
     except (PlacesUnavailable, httpx.HTTPError) as e:
@@ -116,7 +149,7 @@ async def load_places(http: httpx.AsyncClient, city: str,
         stale = cache_get(key, ttl_s=FOREVER_S)
         if not stale:
             # The message lists each mirror's error
-            raise HTTPException(503, f"Places service unavailable: {e}")
+            raise api_error(503, "places_down", f"Places service unavailable: {e}")
         log.warning("overpass down, using stale cache for %s", city)
         return [Place(**p) for p in stale], "stale cache"
 

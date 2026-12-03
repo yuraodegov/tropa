@@ -7,7 +7,7 @@ class PlanRequest(BaseModel):
     days: int = Field(ge=1, le=5, examples=[2])
     interests: list[str] = Field(default_factory=list, max_length=8,
                                  examples=[["history", "food"]])
-    lang: str = Field(default="ru", pattern="^[a-z]{2}$")
+    lang: str = Field(default="ru", pattern="^(ru|en|he)$")
 
 
 class Place(BaseModel):

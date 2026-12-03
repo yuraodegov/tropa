@@ -62,10 +62,22 @@ NOTES = {
         "title": "Day {n}: {a} and around",
         "cuisine": "Cuisine: {c}.",
     },
+    "he": {
+        "sight": "",
+        "museum": "כדאי להקדיש שעה–שעתיים.",
+        "viewpoint": "תצפית יפה על העיר.",
+        "park": "מקום לנוח בצל.",
+        "cafe": "הפסקת קפה.",
+        "lunch": "ארוחת צהריים.",
+        "dinner": "ארוחת ערב בסוף היום.",
+        "title": "יום {n}: {a} והסביבה",
+        "cuisine": "מטבח: {c}.",
+    },
 }
 
 # Most common OSM cuisine values; unknown ones are shown as is
 CUISINE_RU = {
+    "middle_eastern": "ближневосточная", "israeli": "израильская", "falafel": "фалафель",
     "italian": "итальянская", "pizza": "пицца", "coffee_shop": "кофейня",
     "regional": "местная", "roman": "римская", "breakfast": "завтраки",
     "seafood": "морепродукты", "japanese": "японская", "chinese": "китайская",
@@ -77,14 +89,22 @@ CUISINE_RU = {
 }
 
 
+CUISINE_HE = {
+    "italian": "איטלקי", "pizza": "פיצה", "coffee_shop": "בית קפה",
+    "regional": "מקומי", "breakfast": "ארוחות בוקר", "seafood": "פירות ים",
+    "japanese": "יפני", "chinese": "סיני", "indian": "הודי", "french": "צרפתי",
+    "greek": "יווני", "mediterranean": "ים תיכוני", "vegetarian": "צמחוני",
+    "vegan": "טבעוני", "burger": "המבורגר", "ice_cream": "גלידה", "sushi": "סושי",
+    "middle_eastern": "מזרח תיכוני", "israeli": "ישראלי", "falafel": "פלאפל",
+}
+CUISINE_BY_LANG = {"ru": CUISINE_RU, "he": CUISINE_HE}
+
+
 def cuisine_text(raw: str, lang: str) -> str:
-    """'coffee_shop, italian' -> 'кофейня, итальянская' (ru only)."""
+    """'coffee_shop, italian' -> 'кофейня, итальянская'; unknown values just readable."""
+    table = CUISINE_BY_LANG.get(lang, {})
     parts = [p.strip() for p in raw.split(",") if p.strip()]
-    if lang == "ru":
-        parts = [CUISINE_RU.get(p, p.replace("_", " ")) for p in parts]
-    else:
-        parts = [p.replace("_", " ") for p in parts]
-    return ", ".join(parts)
+    return ", ".join(table.get(p, p.replace("_", " ")) for p in parts)
 
 
 def _dist(a: Place, b: Place) -> float:

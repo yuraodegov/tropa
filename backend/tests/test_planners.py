@@ -157,3 +157,11 @@ def test_cuisine_text_translated_and_readable():
     assert cuisine_text("coffee_shop, italian", "ru") == "кофейня, итальянская"
     assert cuisine_text("bubble_tea", "ru") == "bubble tea"  # unknown: just readable
     assert cuisine_text("coffee_shop", "en") == "coffee shop"
+
+
+def test_hebrew_titles_and_cuisine():
+    from app.planners.rule import cuisine_text
+    req = PlanRequest(city="Rome", days=1, interests=[], lang="he")
+    days = asyncio.run(RulePlanner().plan(req, _rome_real()))
+    assert days[0].title.startswith("יום 1:")
+    assert cuisine_text("coffee_shop, pizza", "he") == "בית קפה, פיצה"

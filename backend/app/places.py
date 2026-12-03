@@ -42,12 +42,29 @@ class GeocoderUnavailable(Exception):
     """Every geocoding service failed (blocked, down, garbage); message lists why."""
 
 
+class RegionTooLarge(Exception):
+    """The name is a country or a region, not a city: a 3 km walk around its
+    geometric center lands in the middle of nowhere (Israel -> Negev desert)."""
+
+    def __init__(self, name: str):
+        super().__init__(name)
+        self.name = name
+
+
+# Nominatim place_rank: 4 = country, 8 = state/region, 12 = county, 16 = city
+MIN_CITY_RANK = 12
+# Photon "type" values that are bigger than a city
+PHOTON_TOO_LARGE = {"country", "state", "region"}
+
+
 async def _nominatim(client: httpx.AsyncClient, city: str) -> tuple[float, float, str] | None:
-    resp = await client.get(NOMINATIM_URL, params={"q": city, "format": "json", "limit": 1})
+    resp = await client.get(NOMINATIM_URL, params={"q": city, "format": "jsonv2", "limit": 1})
     resp.raise_for_status()
     data = resp.json()
     if not data:
         return None
+    if int(data[0].get("place_rank", 30)) < MIN_CITY_RANK:
+        raise RegionTooLarge(data[0].get("name") or city)
     return float(data[0]["lat"]), float(data[0]["lon"]), data[0]["display_name"]
 
 
@@ -60,6 +77,8 @@ async def _photon(client: httpx.AsyncClient, city: str) -> tuple[float, float, s
         return None
     lon, lat = features[0]["geometry"]["coordinates"]  # GeoJSON order: [lon, lat]
     props = features[0].get("properties", {})
+    if props.get("type") in PHOTON_TOO_LARGE:
+        raise RegionTooLarge(props.get("name") or city)
     name = ", ".join(x for x in (props.get("name"), props.get("country")) if x)
     return float(lat), float(lon), name
 
@@ -121,7 +140,9 @@ def _category(tags: dict[str, str]) -> str:
 
 
 # Only tags that help the LLM decide; drop the rest to save tokens
-_USEFUL_TAGS = ("cuisine", "opening_hours", "historic", "tourism", "wikipedia", "wikidata", "fee")
+_USEFUL_TAGS = ("cuisine", "opening_hours", "historic", "tourism", "wikipedia", "wikidata", "fee",
+                # Names in the app's languages: shown instead of the local name when present
+                "name:ru", "name:en", "name:he")
 
 
 def parse_overpass(elements: list[dict]) -> list[Place]:

@@ -1,0 +1,242 @@
+{
+ "city": "Рим",
+ "center_lat": 41.8933,
+ "center_lon": 12.4829,
+ "days": [
+  {
+   "day": 1,
+   "title": "День 1: Колизей и окрестности",
+   "stops": [
+    {
+     "place": {
+      "id": "demo/4",
+      "name": "Капитолийские музеи",
+      "category": "museum",
+      "lat": 41.8933,
+      "lon": 12.4828,
+      "tags": {},
+      "popularity": 70
+     },
+     "note": "Заложи на него 1–2 часа.",
+     "walk_from_prev_m": 0,
+     "walk_from_prev_min": 0
+    },
+    {
+     "place": {
+      "id": "demo/1",
+      "name": "Римский форум",
+      "category": "sight",
+      "lat": 41.8925,
+      "lon": 12.4853,
+      "tags": {},
+      "popularity": 90
+     },
+     "note": "",
+     "walk_from_prev_m": 293,
+     "walk_from_prev_min": 4
+    },
+    {
+     "place": {
+      "id": "demo/2",
+      "name": "Палатин",
+      "category": "sight",
+      "lat": 41.8894,
+      "lon": 12.4875,
+      "tags": {},
+      "popularity": 80
+     },
+     "note": "",
+     "walk_from_prev_m": 507,
+     "walk_from_prev_min": 6
+    },
+    {
+     "place": {
+      "id": "demo/3",
+      "name": "Арка Константина",
+      "category": "sight",
+      "lat": 41.8898,
+      "lon": 12.4906,
+      "tags": {},
+      "popularity": 60
+     },
+     "note": "",
+     "walk_from_prev_m": 339,
+     "walk_from_prev_min": 4
+    },
+    {
+     "place": {
+      "id": "demo/f6",
+      "name": "Li Rioni",
+      "category": "restaurant",
+      "lat": 41.8894,
+      "lon": 12.4957,
+      "tags": {
+       "cuisine": "pizza"
+      },
+      "popularity": 0
+     },
+     "note": "Обед. Кухня: пицца.",
+     "walk_from_prev_m": 552,
+     "walk_from_prev_min": 7
+    },
+    {
+     "place": {
+      "id": "demo/0",
+      "name": "Колизей",
+      "category": "sight",
+      "lat": 41.8902,
+      "lon": 12.4922,
+      "tags": {},
+      "popularity": 150
+     },
+     "note": "",
+     "walk_from_prev_m": 394,
+     "walk_from_prev_min": 5
+    },
+    {
+     "place": {
+      "id": "demo/f4",
+      "name": "La Taverna dei Fori Imperiali",
+      "category": "restaurant",
+      "lat": 41.8936,
+      "lon": 12.4878,
+      "tags": {
+       "cuisine": "italian"
+      },
+      "popularity": 0
+     },
+     "note": "Ужин в конце дня. Кухня: итальянская.",
+     "walk_from_prev_m": 682,
+     "walk_from_prev_min": 9
+    }
+   ],
+   "total_walk_km": 2.8
+  },
+  {
+   "day": 2,
+   "title": "День 2: Пантеон и окрестности",
+   "stops": [
+    {
+     "place": {
+      "id": "demo/9",
+      "name": "Испанская лестница",
+      "category": "sight",
+      "lat": 41.906,
+      "lon": 12.4828,
+      "tags": {},
+      "popularity": 80
+     },
+     "note": "",
+     "walk_from_prev_m": 0,
+     "walk_from_prev_min": 0
+    },
+    {
+     "place": {
+      "id": "demo/7",
+      "name": "Фонтан Треви",
+      "category": "sight",
+      "lat": 41.9009,
+      "lon": 12.4833,
+      "tags": {},
+      "popularity": 100
+     },
+     "note": "",
+     "walk_from_prev_m": 739,
+     "walk_from_prev_min": 9
+    },
+    {
+     "place": {
+      "id": "demo/f0",
+      "name": "Sant'Eustachio Il Caffè",
+      "category": "cafe",
+      "lat": 41.8983,
+      "lon": 12.4755,
+      "tags": {
+       "cuisine": "coffee_shop"
+      },
+      "popularity": 0
+     },
+     "note": "Перерыв на кофе. Кухня: кофейня.",
+     "walk_from_prev_m": 920,
+     "walk_from_prev_min": 11
+    },
+    {
+     "place": {
+      "id": "demo/6",
+      "name": "Пантеон",
+      "category": "sight",
+      "lat": 41.8986,
+      "lon": 12.4769,
+      "tags": {},
+      "popularity": 140
+     },
+     "note": "",
+     "walk_from_prev_m": 157,
+     "walk_from_prev_min": 2
+    },
+    {
+     "place": {
+      "id": "demo/8",
+      "name": "Пьяцца Навона",
+      "category": "sight",
+      "lat": 41.8992,
+      "lon": 12.4731,
+      "tags": {},
+      "popularity": 90
+     },
+     "note": "",
+     "walk_from_prev_m": 418,
+     "walk_from_prev_min": 5
+    },
+    {
+     "place": {
+      "id": "demo/f5",
+      "name": "Ristorante Pancrazio",
+      "category": "restaurant",
+      "lat": 41.8955,
+      "lon": 12.4725,
+      "tags": {
+       "cuisine": "italian"
+      },
+      "popularity": 0
+     },
+     "note": "Обед. Кухня: итальянская.",
+     "walk_from_prev_m": 539,
+     "walk_from_prev_min": 7
+    },
+    {
+     "place": {
+      "id": "demo/10",
+      "name": "Кампо-деи-Фьори",
+      "category": "sight",
+      "lat": 41.8956,
+      "lon": 12.4722,
+      "tags": {},
+      "popularity": 40
+     },
+     "note": "",
+     "walk_from_prev_m": 35,
+     "walk_from_prev_min": 1
+    },
+    {
+     "place": {
+      "id": "demo/f2",
+      "name": "Armando al Pantheon",
+      "category": "restaurant",
+      "lat": 41.899,
+      "lon": 12.4768,
+      "tags": {
+       "cuisine": "italian"
+      },
+      "popularity": 0
+     },
+     "note": "Ужин в конце дня. Кухня: итальянская.",
+     "walk_from_prev_m": 698,
+     "walk_from_prev_min": 9
+    }
+   ],
+   "total_walk_km": 3.5
+  }
+ ],
+ "candidates_count": 18
+}
