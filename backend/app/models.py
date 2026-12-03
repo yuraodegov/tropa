@@ -40,3 +40,5 @@ class PlanResponse(BaseModel):
     center_lon: float
     days: list[Day]
     candidates_count: int
+    # Soft problems the app should mention, e.g. "food_unavailable"
+    warnings: list[str] = Field(default_factory=list)

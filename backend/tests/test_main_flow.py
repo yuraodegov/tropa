@@ -47,9 +47,9 @@ def test_names_follow_language(client, monkeypatch):
         return 41.89, 12.48, "Rome"
 
     async def places(http, lat, lon):
-        return _rome_places()
+        return _rome_places(), []
     monkeypatch.setattr(main, "geocode_city", geo)
-    monkeypatch.setattr(main, "fetch_places", places)
+    monkeypatch.setattr(main, "fetch_city_places", places)
 
     ru = client.post("/plan", json={"city": "Rome", "days": 1, "lang": "ru"}).json()
     names_ru = {s["place"]["name"] for d in ru["days"] for s in d["stops"]}
@@ -68,13 +68,13 @@ def test_same_city_fetched_once_when_asked_concurrently(monkeypatch, tmp_path):
         nonlocal calls
         calls += 1
         await asyncio.sleep(0.05)  # second request arrives while the first fetches
-        return _rome_places()
-    monkeypatch.setattr(main, "fetch_places", places)
+        return _rome_places(), []
+    monkeypatch.setattr(main, "fetch_city_places", places)
 
     async def run():
         return await asyncio.gather(main.load_places(None, "Rome", 41.89, 12.48),
                                     main.load_places(None, "Rome", 41.89, 12.48))
 
-    (a, src_a), (b, src_b) = asyncio.run(run())
+    (a, src_a, _), (b, src_b, _) = asyncio.run(run())
     assert calls == 1
     assert sorted([src_a, src_b]) == ["cache", "live"]

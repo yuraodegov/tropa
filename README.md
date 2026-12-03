@@ -20,7 +20,9 @@ Android app (Kotlin + Compose + map)
         │  HTTPS, JSON
         ▼
 Backend (Python FastAPI)  ── holds all API keys, never in the APK
-   ├── places.py   Nominatim + Overpass  → candidate POIs, ranked by Wikidata fame
+   ├── places.py   Nominatim/Photon geocoding; combines the sources below
+   ├── wikidata_sights.py  sights + fame + names from Wikidata SPARQL
+   │                (Overpass: food only, or everything as a fallback)
    ├── placeinfo.py  photo + description from Wikipedia (GET /place-info)
    ├── cache.py    JSON file cache (backend/cache/, 7 days) for the slow free APIs
    ├── planners/   PLANNER=rule|gemini|claude → ordered days
@@ -120,3 +122,19 @@ MapLibre GL JS from a CDN, OpenFreeMap tiles.
 - Plans are saved in the browser (localStorage); "my location" needs HTTPS or localhost.
 - After changing `index.html`/`style.css`/`app.js`, bump `CACHE` in `sw.js`
   so installed copies pick up the new files.
+
+## Seed cities (`backend/seed/`)
+
+The free OSM services often refuse requests from Render's shared IPs, and Render's
+disk is wiped on restart. Cities you will need (cruise ports, trips) can be fetched
+once on your laptop and committed:
+
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+python -m app.seed Rome Barcelona Marseille "Tel Aviv"
+git add seed && git commit -m "Seed cities" && git push
+```
+
+A seeded city is answered without Nominatim/Overpass. Re-run the command to refresh
+a city (names typed before, e.g. "Рим", are kept).

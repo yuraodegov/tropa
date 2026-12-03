@@ -6,6 +6,7 @@ import logging
 import httpx
 
 from .models import Place
+from .wikidata_sights import SightsUnavailable, fetch_wikidata_sights
 
 log = logging.getLogger("tropa")
 
@@ -21,6 +22,9 @@ OVERPASS_URLS = [
     "https://overpass.private.coffee/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ]
+
+MAIN_OVERPASS_TIMEOUT_S = 70
+MIRROR_TIMEOUT_S = 30
 
 # Search radius around the city center; tourist cores fit well inside 3 km
 RADIUS_M = 3000
@@ -110,18 +114,22 @@ async def geocode_city(client: httpx.AsyncClient, city: str) -> tuple[float, flo
     raise GeocoderUnavailable("; ".join(errors))
 
 
-def _build_query(lat: float, lon: float) -> str:
+def _build_query(lat: float, lon: float, part: str = "all") -> str:
+    """part="all": sights + food (fallback path); part="food": restaurants and cafes only."""
     around = f"(around:{RADIUS_M},{lat},{lon})"
     # Sights require a wikidata tag: a cheap but effective "is it notable" filter.
     # Food requires a cuisine tag: filters out half-empty entries.
-    return f"""
-[out:json][timeout:25];
-(
+    sights = f"""
   nwr["tourism"~"^(attraction|museum|viewpoint|gallery)$"]["name"]["wikidata"]{around};
   nwr["historic"~"^(monument|castle|ruins|archaeological_site|memorial)$"]["name"]["wikidata"]{around};
-  nwr["leisure"="park"]["name"]["wikidata"]{around};
-  nwr["amenity"~"^(restaurant|cafe)$"]["name"]["cuisine"]{around};
-  nwr["amenity"="ice_cream"]["name"]{around};
+  nwr["leisure"="park"]["name"]["wikidata"]{around};""" if part == "all" else ""
+    # Restaurants and cafes are almost always mapped as points: "nw" is lighter than "nwr"
+    food = f"""
+  nw["amenity"~"^(restaurant|cafe)$"]["name"]["cuisine"]{around};
+  nw["amenity"="ice_cream"]["name"]{around};"""
+    return f"""
+[out:json][timeout:60];
+({sights}{food}
 );
 out center tags;
 """
@@ -240,31 +248,74 @@ class PlacesUnavailable(Exception):
     pass
 
 
+async def fetch_city_places(client: httpx.AsyncClient, lat: float,
+                            lon: float) -> tuple[list[Place], list[str]]:
+    """Sights from Wikidata + food from Overpass, in parallel. Returns (places, warnings).
+
+    - both OK: the normal case;
+    - food failed: plan with sights only, warning "food_unavailable";
+    - sights failed: old path, everything from Overpass + popularity lookups;
+    - both failed: PlacesUnavailable listing every reason.
+    """
+    sights_res, food_res = await asyncio.gather(
+        fetch_wikidata_sights(client, lat, lon, RADIUS_M),
+        fetch_overpass(client, lat, lon, part="food"),
+        return_exceptions=True,
+    )
+    for res in (sights_res, food_res):  # real bugs must not hide behind "service down"
+        if isinstance(res, Exception) and not isinstance(res, (SightsUnavailable, PlacesUnavailable)):
+            raise res
+
+    if isinstance(sights_res, SightsUnavailable):
+        log.warning("wikidata sights failed: %s", sights_res)
+        if isinstance(food_res, PlacesUnavailable):
+            raise PlacesUnavailable(f"{sights_res}; {food_res}")
+        return await fetch_places(client, lat, lon), []
+
+    warnings: list[str] = []
+    food: list[Place] = []
+    if isinstance(food_res, PlacesUnavailable):
+        log.warning("food unavailable: %s", food_res)
+        warnings.append("food_unavailable")
+    else:
+        food = [p for p in food_res if p.category in ("restaurant", "cafe")]
+    return rank_and_cap(sights_res + food), warnings
+
+
 async def fetch_places(client: httpx.AsyncClient, lat: float, lon: float,
                        urls: list[str] | None = None) -> list[Place]:
-    """Query Overpass (mirror fallback), rank by Wikidata popularity, cap."""
+    """Old path, now the fallback: everything from Overpass, popularity from Wikidata."""
     places = await fetch_overpass(client, lat, lon, urls)
     await add_popularity(client, places)
     return rank_and_cap(places)
 
 
 async def fetch_overpass(client: httpx.AsyncClient, lat: float, lon: float,
-                         urls: list[str] | None = None) -> list[Place]:
+                         urls: list[str] | None = None, part: str = "all") -> list[Place]:
     """Query Overpass, falling back to the next mirror on overload or network error."""
-    query = _build_query(lat, lon)
+    query = _build_query(lat, lon, part)
     errors: list[str] = []
-    for url in urls or OVERPASS_URLS:
+    for i, url in enumerate(urls or OVERPASS_URLS):
+        # The main server gets more time: in the evening it is slow, not dead.
+        # Mirrors keep 30 s so the whole chain stays under ~3 minutes.
+        timeout = MAIN_OVERPASS_TIMEOUT_S if i == 0 else MIRROR_TIMEOUT_S
         try:
-            # 30 s per mirror: a healthy server answers this query in a few seconds
-            resp = await client.post(url, data={"data": query}, timeout=30)
+            resp = await client.post(url, data={"data": query}, timeout=timeout)
             # 429 = rate limited, 5xx = overloaded: try the next mirror
             if resp.status_code == 429 or resp.status_code >= 500:
                 errors.append(f"{url} -> HTTP {resp.status_code}")
             else:
                 resp.raise_for_status()
-                return parse_overpass(resp.json().get("elements", []))
-        except (httpx.TransportError, ValueError) as e:
-            # TransportError = timeout/connection; ValueError = HTML instead of JSON
+                try:
+                    data = resp.json()
+                except ValueError:
+                    # 200 with an HTML page instead of JSON: keep its start, it says why
+                    snippet = " ".join(resp.text[:120].split())
+                    errors.append(f"{url} -> not JSON: {snippet!r}")
+                    log.warning("overpass failed: %s", errors[-1])
+                    continue
+                return parse_overpass(data.get("elements", []))
+        except httpx.TransportError as e:
             errors.append(f"{url} -> {type(e).__name__}")
         log.warning("overpass failed: %s", errors[-1])
     raise PlacesUnavailable("; ".join(errors))

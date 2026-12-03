@@ -14,9 +14,10 @@ from fastapi.staticfiles import StaticFiles
 
 from .cache import FOREVER_S, cache_get, cache_put
 from .models import Place, PlanRequest, PlanResponse
+from .seed import find_by_name, find_by_point, load_seeds, seed_places
 from .placeinfo import QID_RE, InfoUnavailable, NoInfo, fetch_place_info
 from .places import (CityNotFound, GeocoderUnavailable, PlacesUnavailable, RegionTooLarge,
-                     fetch_places, geocode_city)
+                     fetch_city_places, geocode_city)
 from .planners import PlannerError, make_planner
 
 load_dotenv()
@@ -27,6 +28,16 @@ USER_AGENT = os.getenv("USER_AGENT", "TropaPlanner/0.1 (https://github.com/yurao
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("tropa")
+
+
+class _SkipHealthChecks(logging.Filter):
+    """Render calls /health every few seconds; those lines buried the useful ones."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return '"GET /health' not in record.getMessage()
+
+
+logging.getLogger("uvicorn.access").addFilter(_SkipHealthChecks())
 
 app = FastAPI(title="Tropa planner", version="0.3.0")
 
@@ -47,7 +58,7 @@ async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
 
 
 # Bump when the places query or ranking changes, so old cache entries are ignored
-PLACES_CACHE_VERSION = "v4"  # v4: ice cream, website tag, more food
+PLACES_CACHE_VERSION = "v5"  # v5: sights from Wikidata SPARQL
 
 
 @app.get("/health")
@@ -71,7 +82,9 @@ async def plan(req: PlanRequest) -> PlanResponse:
 
     async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=20) as http:
         geo_key = f"geo_v2_{req.city.strip()}"  # v2: countries are no longer cached as cities
-        cached_geo = cache_get(geo_key)
+        seed = find_by_name(SEEDS, req.city)
+        # A seeded name skips the geocoder too (Nominatim refuses cloud IPs at times)
+        cached_geo = [seed["lat"], seed["lon"]] if seed else cache_get(geo_key)
         if cached_geo:
             lat, lon = cached_geo
         else:
@@ -90,7 +103,7 @@ async def plan(req: PlanRequest) -> PlanResponse:
         log.info("geocode %s -> %.4f,%.4f%s (%.1fs)", req.city, lat, lon,
                  " [cache]" if cached_geo else "", time.monotonic() - t0)
 
-        places, source = await load_places(http, req.city, lat, lon)
+        places, source, warnings = await load_places(http, req.city, lat, lon)
         log.info("places: %d candidates [%s] (%.1fs)", len(places), source,
                  time.monotonic() - t0)
 
@@ -111,8 +124,12 @@ async def plan(req: PlanRequest) -> PlanResponse:
     log.info("plan[%s]: %d days (%.1fs total)", planner.name, len(days), time.monotonic() - t0)
 
     return PlanResponse(city=req.city, center_lat=lat, center_lon=lon,
-                        days=days, candidates_count=len(places))
+                        days=days, candidates_count=len(places), warnings=warnings)
 
+
+# Cities fetched in advance and kept in git (backend/seed): no OSM calls needed
+SEEDS = load_seeds()
+log.info("seed cities: %d", len(SEEDS))
 
 INFO_TTL_S = 30 * 24 * 3600  # Wikipedia lead texts and photos rarely change
 
@@ -140,15 +157,19 @@ async def place_info(wikidata: str, lang: str = "en") -> dict:
 
 
 async def load_places(http: httpx.AsyncClient, city: str,
-                      lat: float, lon: float) -> tuple[list[Place], str]:
-    """Places for a city center: fresh cache -> live APIs -> stale cache -> 503.
+                      lat: float, lon: float) -> tuple[list[Place], str, list[str]]:
+    """Places for a city center: seed -> fresh cache -> live APIs -> stale cache -> 503.
 
-    Returns (places, source) where source is "cache", "live" or "stale cache".
+    Returns (places, source, warnings); source is "seed", "cache", "live" or "stale cache".
     """
+    seed = find_by_point(SEEDS, lat, lon)
+    if seed:
+        return seed_places(seed), "seed", []
+
     key = f"places_{PLACES_CACHE_VERSION}_{lat:.3f}_{lon:.3f}"
     cached = cache_get(key)
     if cached:
-        return [Place(**p) for p in cached], "cache"
+        return [Place(**p) for p in cached], "cache", []
 
     # One fetch per city at a time: when two phones ask for the same city at
     # once, the second waits and then reads the cache instead of hitting the
@@ -157,7 +178,7 @@ async def load_places(http: httpx.AsyncClient, city: str,
     async with lock:
         cached = cache_get(key)
         if cached:
-            return [Place(**p) for p in cached], "cache"
+            return [Place(**p) for p in cached], "cache", []
         return await _fetch_and_cache(http, key, city, lat, lon)
 
 
@@ -166,9 +187,9 @@ _city_locks: dict[str, asyncio.Lock] = {}
 
 
 async def _fetch_and_cache(http: httpx.AsyncClient, key: str, city: str,
-                           lat: float, lon: float) -> tuple[list[Place], str]:
+                           lat: float, lon: float) -> tuple[list[Place], str, list[str]]:
     try:
-        places = await fetch_places(http, lat, lon)
+        places, warnings = await fetch_city_places(http, lat, lon)
     except (PlacesUnavailable, httpx.HTTPError) as e:
         # All Overpass mirrors failed. An expired cache is still far better
         # than an error: a city center does not change in a few weeks.
@@ -177,15 +198,17 @@ async def _fetch_and_cache(http: httpx.AsyncClient, key: str, city: str,
             # The message lists each mirror's error
             raise api_error(503, "places_down", f"Places service unavailable: {e}")
         log.warning("overpass down, using stale cache for %s", city)
-        return [Place(**p) for p in stale], "stale cache"
+        return [Place(**p) for p in stale], "stale cache", []
 
-    # All-zero popularity means Wikidata failed: do not freeze a bad
-    # ranking for a week, try again on the next request instead
-    if any(p.popularity for p in places):
-        cache_put(key, [p.model_dump() for p in places])
-    else:
+    # Cache only complete answers: no food or no popularity means a service
+    # failed, so the next request should try again instead of reading a gap
+    if warnings:
+        log.warning("places not cached: %s", ", ".join(warnings))
+    elif not any(p.popularity for p in places):
         log.warning("places not cached: no popularity data (Wikidata failed?)")
-    return places, "live"
+    else:
+        cache_put(key, [p.model_dump() for p in places])
+    return places, "live", warnings
 
 
 # --- Web client (PWA) -------------------------------------------------------

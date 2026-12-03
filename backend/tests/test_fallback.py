@@ -45,3 +45,15 @@ def test_all_mirrors_down_raises():
 
     with pytest.raises(PlacesUnavailable, match="HTTP 429"):
         asyncio.run(run())
+
+
+def test_html_instead_of_json_is_reported_with_its_start():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html><body>Too many requests, slow down</body></html>")
+
+    async def run():
+        async with _client(handler) as c:
+            await fetch_places(c, 41.9, 12.5, urls=["https://a.example/i"])
+
+    with pytest.raises(PlacesUnavailable, match="not JSON: '<html><body>Too many requests"):
+        asyncio.run(run())

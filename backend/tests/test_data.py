@@ -76,7 +76,7 @@ def test_stale_cache_used_when_overpass_down(tmp_path, monkeypatch):
     async def down(*args, **kwargs):
         raise PlacesUnavailable("all mirrors -> HTTP 504")
 
-    monkeypatch.setattr(main, "fetch_places", down)
+    monkeypatch.setattr(main, "fetch_city_places", down)
     # Age the file past the normal TTL: fresh lookup misses, stale one must win
     old = time.time() - 30 * 24 * 3600
     os.utime(next(tmp_path.glob("*.json")), (old, old))
@@ -85,6 +85,6 @@ def test_stale_cache_used_when_overpass_down(tmp_path, monkeypatch):
         async with httpx.AsyncClient() as http:
             return await main.load_places(http, "Rome", 41.893, 12.483)
 
-    places, source = asyncio.run(run())
+    places, source, _ = asyncio.run(run())
     assert source == "stale cache"
     assert places[0].name == "Colosseum"

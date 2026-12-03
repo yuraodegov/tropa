@@ -20,3 +20,5 @@ req_*.json
 
 # Places cache (Overpass/Wikidata answers)
 backend/cache/
+
+backend/.pytest_tmp/

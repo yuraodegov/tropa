@@ -70,7 +70,8 @@ const STRINGS = {
     close: "Закрыть", readMore: "Читать в Википедии ↗", openGmaps: "Фото, отзывы, меню — Google Maps ↗",
     website: "Сайт ↗", hours: "Часы работы", cuisineLabel: "Кухня",
     loadingInfo: "Загружаю описание…", noInfo: "Описания в Википедии пока нет.",
-    infoDown: "Не удалось загрузить описание.", credit: "Фото и текст: Википедия, лицензия CC BY-SA",
+    infoDown: "Не удалось загрузить описание.",
+    w_food: "Кафе и рестораны сейчас не загрузились, поэтому в маршруте только достопримечательности. Попробуй построить его ещё раз позже.", credit: "Фото и текст: Википедия, лицензия CC BY-SA",
   },
   en: {
     appName: "Tropa", settings: "Settings", language: "Language",
@@ -101,7 +102,8 @@ const STRINGS = {
     close: "Close", readMore: "Read on Wikipedia ↗", openGmaps: "Photos, reviews, menu — Google Maps ↗",
     website: "Website ↗", hours: "Opening hours", cuisineLabel: "Cuisine",
     loadingInfo: "Loading description…", noInfo: "No Wikipedia description yet.",
-    infoDown: "Couldn't load the description.", credit: "Photo and text: Wikipedia, CC BY-SA",
+    infoDown: "Couldn't load the description.",
+    w_food: "Cafés and restaurants didn't load right now, so this route has sights only. Try building it again later.", credit: "Photo and text: Wikipedia, CC BY-SA",
   },
   he: {
     // Brand stays in Latin letters in Hebrew; see the note in the chat about "טרופה"
@@ -133,7 +135,8 @@ const STRINGS = {
     close: "סגור", readMore: "לקריאה בוויקיפדיה ↗", openGmaps: "תמונות, ביקורות, תפריט — Google Maps ↗",
     website: "אתר ↗", hours: "שעות פתיחה", cuisineLabel: "מטבח",
     loadingInfo: "טוען תיאור…", noInfo: "אין עדיין תיאור בוויקיפדיה.",
-    infoDown: "לא ניתן לטעון את התיאור.", credit: "תמונה וטקסט: ויקיפדיה, רישיון CC BY-SA",
+    infoDown: "לא ניתן לטעון את התיאור.",
+    w_food: "בתי הקפה והמסעדות לא נטענו כרגע, ולכן המסלול כולל רק אתרים. נסה לבנות אותו שוב מאוחר יותר.", credit: "תמונה וטקסט: ויקיפדיה, רישיון CC BY-SA",
   },
 };
 
@@ -143,6 +146,9 @@ const ERROR_KEYS = {
   too_few_places: "e_too_few_places", geocoder_down: "e_services_down",
   places_down: "e_services_down",
 };
+
+// Server warning codes (plan still built, something is missing) -> text keys
+const WARNING_KEYS = { food_unavailable: "w_food" };
 
 function detectLang() {
   try {
@@ -291,8 +297,10 @@ function goBack() {
   if (history.state?.view) history.back(); else backToForm();
 }
 
-function showError(message) {
+function showError(message, detail = "") {
   $("error-text").textContent = message;
+  $("error-detail").textContent = detail;
+  $("error-detail").hidden = !detail;
   show("error");
 }
 
@@ -392,7 +400,12 @@ async function buildPlan() {
     openPlan(body, false);
   } catch (err) {
     if (state.abort !== abort) return; // user pressed Cancel / Back
-    if (err.status) showError(errorText(err.status, err.body));
+    if (err.status) {
+      // For service failures also show the server's own reason, e.g. "overpass-api.de -> ReadTimeout"
+      const d = err.body?.detail;
+      const tech = d && typeof d === "object" && /_down$/.test(d.code ?? "") ? d.message : "";
+      showError(errorText(err.status, err.body), tech);
+    }
     else if (err.name === "AbortError") showError(t("e_timeout"));
     else showError(t("e_network"));
   } finally {
@@ -455,6 +468,11 @@ function renderList() {
   const day = currentDay();
   const box = $("stop-list");
   box.replaceChildren();
+
+  // Soft problems from the server (e.g. food service down): say it, don't hide it
+  for (const w of state.plan.warnings ?? []) {
+    if (WARNING_KEYS[w]) box.append(el("div", "notice", t(WARNING_KEYS[w])));
+  }
 
   const head = el("div", "day-head");
   head.append(el("h2", null, day.title));
