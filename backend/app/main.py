@@ -3,6 +3,7 @@ import asyncio
 import logging
 import mimetypes
 import os
+import re
 import time
 from pathlib import Path
 
@@ -38,6 +39,23 @@ class _SkipHealthChecks(logging.Filter):
 
 
 logging.getLogger("uvicorn.access").addFilter(_SkipHealthChecks())
+
+
+class _RedactKeys(logging.Filter):
+    """httpx logs every request URL; Geoapify's key travels in the URL (?apiKey=...).
+    Keys must never reach the Render logs."""
+
+    _pattern = re.compile(r"(apiKey|api_key|key)=[^&\s\"']+", re.IGNORECASE)
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        redacted = self._pattern.sub(r"\1=***", message)
+        if redacted != message:
+            record.msg, record.args = redacted, ()
+        return True
+
+
+logging.getLogger("httpx").addFilter(_RedactKeys())
 
 app = FastAPI(title="Tropa planner", version="0.3.0")
 

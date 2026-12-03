@@ -2,10 +2,12 @@
 ranked by Wikidata popularity."""
 import asyncio
 import logging
+import os
 
 import httpx
 
 from .models import Place
+from .geoapify_food import FoodUnavailable, fetch_geoapify_food
 from .wikidata_sights import SightsUnavailable, fetch_wikidata_sights
 
 log = logging.getLogger("tropa")
@@ -249,9 +251,24 @@ class PlacesUnavailable(Exception):
     pass
 
 
+async def fetch_food(client: httpx.AsyncClient, lat: float, lon: float) -> list[Place]:
+    """Restaurants/cafes: Geoapify first (reliable, needs a free key), Overpass second."""
+    try:
+        return await fetch_geoapify_food(client, lat, lon, RADIUS_M,
+                                         os.getenv("GEOAPIFY_API_KEY", ""))
+    except FoodUnavailable as e:
+        log.warning("food via geoapify failed: %s; trying overpass", e)
+    try:
+        places = await fetch_overpass(client, lat, lon, part="food")
+    except PlacesUnavailable as e:
+        raise PlacesUnavailable(f"food: {e}") from e
+    return [p for p in places if p.category in ("restaurant", "cafe")]
+
+
 async def fetch_city_places(client: httpx.AsyncClient, lat: float,
                             lon: float) -> tuple[list[Place], list[str]]:
-    """Sights from Wikidata + food from Overpass, in parallel. Returns (places, warnings).
+    """Sights from Wikidata + food (Geoapify, else Overpass), in parallel.
+    Returns (places, warnings).
 
     - both OK: the normal case;
     - food failed: plan with sights only, warning "food_unavailable";
@@ -260,7 +277,7 @@ async def fetch_city_places(client: httpx.AsyncClient, lat: float,
     """
     sights_res, food_res = await asyncio.gather(
         fetch_wikidata_sights(client, lat, lon, RADIUS_M),
-        fetch_overpass(client, lat, lon, part="food"),
+        fetch_food(client, lat, lon),
         return_exceptions=True,
     )
     for res in (sights_res, food_res):  # real bugs must not hide behind "service down"
@@ -271,7 +288,11 @@ async def fetch_city_places(client: httpx.AsyncClient, lat: float,
         log.warning("wikidata sights failed: %s", sights_res)
         if isinstance(food_res, PlacesUnavailable):
             raise PlacesUnavailable(f"{sights_res}; {food_res}")
-        return await fetch_places(client, lat, lon), []
+        try:
+            return await fetch_places(client, lat, lon), []
+        except PlacesUnavailable:
+            # Overpass is down for sights too, but we do have food: plan around food
+            return rank_and_cap(food_res), ["sights_unavailable"]
 
     warnings: list[str] = []
     food: list[Place] = []
@@ -279,7 +300,7 @@ async def fetch_city_places(client: httpx.AsyncClient, lat: float,
         log.warning("food unavailable: %s", food_res)
         warnings.append("food_unavailable")
     else:
-        food = [p for p in food_res if p.category in ("restaurant", "cafe")]
+        food = food_res
     return rank_and_cap(sights_res + food), warnings
 
 

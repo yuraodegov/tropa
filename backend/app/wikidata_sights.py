@@ -32,7 +32,9 @@ EXCLUDED_TYPES = (
     "Q27686 Q3917681 Q1021645 "     # hotel, embassy, office building
     "Q4830453 Q43229 Q783794 "      # business, organization, company
     "Q4022 Q23397 Q8502 Q12323 "    # river, lake, mountain, dam
-    "Q1248784 Q483110"              # airport, stadium
+    "Q1248784 Q483110 "             # airport, stadium
+    "Q3024240 Q6256 Q3624078 Q7275 "  # historical country, country, sovereign state, state
+    "Q1048835 Q15642541"            # political territorial entity, human-geographic territorial entity
 )
 
 QUERY = """

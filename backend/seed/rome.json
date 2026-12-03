@@ -1,0 +1,1792 @@
+{
+ "names": [
+  "rome"
+ ],
+ "display": "Roma, Roma Capitale, Lazio, Italia",
+ "lat": 41.8933203,
+ "lon": 12.4829321,
+ "places": [
+  {
+   "id": "wd/Q12512",
+   "name": "St. Peter's Basilica",
+   "category": "sight",
+   "lat": 41.902222222,
+   "lon": 12.453416666,
+   "tags": {
+    "wikidata": "Q12512",
+    "name:en": "St. Peter's Basilica",
+    "name:ru": "Собор Святого Петра",
+    "name:he": "בזיליקת פטרוס הקדוש"
+   },
+   "popularity": 133
+  },
+  {
+   "id": "wd/Q159583",
+   "name": "Holy See",
+   "category": "sight",
+   "lat": 41.903333333,
+   "lon": 12.453333333,
+   "tags": {
+    "wikidata": "Q159583",
+    "name:en": "Holy See",
+    "name:ru": "Святой Престол",
+    "name:he": "הכס הקדוש"
+   },
+   "popularity": 92
+  },
+  {
+   "id": "wd/Q2943",
+   "name": "Sistine Chapel",
+   "category": "sight",
+   "lat": 41.902956,
+   "lon": 12.454433,
+   "tags": {
+    "wikidata": "Q2943",
+    "name:en": "Sistine Chapel",
+    "name:ru": "Сикстинская капелла",
+    "name:he": "הקפלה הסיסטינית"
+   },
+   "popularity": 90
+  },
+  {
+   "id": "wd/Q190353",
+   "name": "Sovereign Military Order of Malta",
+   "category": "sight",
+   "lat": 41.90541,
+   "lon": 12.48061,
+   "tags": {
+    "wikidata": "Q190353",
+    "name:en": "Sovereign Military Order of Malta",
+    "name:ru": "Мальтийский орден",
+    "name:he": "המסדר הריבוני הצבאי של מלטה"
+   },
+   "popularity": 83
+  },
+  {
+   "id": "wd/Q99309",
+   "name": "Pantheon",
+   "category": "sight",
+   "lat": 41.898611111,
+   "lon": 12.476944444,
+   "tags": {
+    "wikidata": "Q99309",
+    "name:en": "Pantheon",
+    "name:ru": "Пантеон",
+    "name:he": "הפנתאון ברומא"
+   },
+   "popularity": 81
+  },
+  {
+   "id": "wd/Q183191",
+   "name": "European Convention on Human Rights",
+   "category": "sight",
+   "lat": 41.8931,
+   "lon": 12.4828,
+   "tags": {
+    "wikidata": "Q183191",
+    "name:en": "European Convention on Human Rights",
+    "name:ru": "Европейская конвенция о защите прав человека и основных свобод",
+    "name:he": "האמנה האירופית לזכויות אדם"
+   },
+   "popularity": 76
+  },
+  {
+   "id": "wd/Q213678",
+   "name": "Vatican Library",
+   "category": "sight",
+   "lat": 41.904722222,
+   "lon": 12.454444444,
+   "tags": {
+    "wikidata": "Q213678",
+    "name:en": "Vatican Library",
+    "name:ru": "Ватиканская апостольская библиотека",
+    "name:he": "ספריית הוותיקן"
+   },
+   "popularity": 74
+  },
+  {
+   "id": "wd/Q180212",
+   "name": "Roman Forum",
+   "category": "sight",
+   "lat": 41.8922,
+   "lon": 12.4852,
+   "tags": {
+    "wikidata": "Q180212",
+    "name:en": "Roman Forum",
+    "name:ru": "Римский форум",
+    "name:he": "פורום רומאנום"
+   },
+   "popularity": 72
+  },
+  {
+   "id": "wd/Q209344",
+   "name": "Sapienza University of Rome",
+   "category": "sight",
+   "lat": 41.903333333,
+   "lon": 12.515833333,
+   "tags": {
+    "wikidata": "Q209344",
+    "name:en": "Sapienza University of Rome",
+    "name:ru": "Римский университет Ла Сапиенца",
+    "name:he": "ספיינצה – אוניברסיטת רומא"
+   },
+   "popularity": 71
+  },
+  {
+   "id": "wd/Q34925",
+   "name": "Capitoline Hill",
+   "category": "sight",
+   "lat": 41.893333333,
+   "lon": 12.483055555,
+   "tags": {
+    "wikidata": "Q34925",
+    "name:en": "Capitoline Hill",
+    "name:ru": "Капитолий",
+    "name:he": "גבעת הקפיטולין"
+   },
+   "popularity": 69
+  },
+  {
+   "id": "wd/Q185382",
+   "name": "Trevi Fountain",
+   "category": "sight",
+   "lat": 41.900932251,
+   "lon": 12.483312638,
+   "tags": {
+    "wikidata": "Q185382",
+    "name:en": "Trevi Fountain",
+    "name:ru": "Фонтан Треви",
+    "name:he": "מזרקת טרווי"
+   },
+   "popularity": 68
+  },
+  {
+   "id": "wd/Q83425",
+   "name": "Saint Peter's Square",
+   "category": "sight",
+   "lat": 41.902183055,
+   "lon": 12.457238888,
+   "tags": {
+    "wikidata": "Q83425",
+    "name:en": "Saint Peter's Square",
+    "name:ru": "Площадь Святого Петра",
+    "name:he": "כיכר פטרוס הקדוש"
+   },
+   "popularity": 66
+  },
+  {
+   "id": "wd/Q182955",
+   "name": "Vatican Museums",
+   "category": "museum",
+   "lat": 41.906388888,
+   "lon": 12.454444444,
+   "tags": {
+    "wikidata": "Q182955",
+    "name:en": "Vatican Museums",
+    "name:ru": "Ватиканские музеи",
+    "name:he": "מוזיאון הוותיקן"
+   },
+   "popularity": 65
+  },
+  {
+   "id": "wd/Q84090",
+   "name": "Archbasilica of St. John Lateran",
+   "category": "sight",
+   "lat": 41.885905555,
+   "lon": 12.506155555,
+   "tags": {
+    "wikidata": "Q84090",
+    "name:en": "Archbasilica of St. John Lateran",
+    "name:ru": "Латеранская базилика",
+    "name:he": "בזיליקת יוחנן הקדוש בלטראנו"
+   },
+   "popularity": 63
+  },
+  {
+   "id": "wd/Q200642",
+   "name": "Palatine Hill",
+   "category": "sight",
+   "lat": 41.888333333,
+   "lon": 12.486944444,
+   "tags": {
+    "wikidata": "Q200642",
+    "name:en": "Palatine Hill",
+    "name:ru": "Палатин",
+    "name:he": "גבעת הפאלאטיום"
+   },
+   "popularity": 63
+  },
+  {
+   "id": "wd/Q470596",
+   "name": "Year of the Four Emperors",
+   "category": "sight",
+   "lat": 41.9,
+   "lon": 12.5,
+   "tags": {
+    "wikidata": "Q470596",
+    "name:en": "Year of the Four Emperors",
+    "name:ru": "Год четырёх императоров",
+    "name:he": "שנת ארבעת הקיסרים"
+   },
+   "popularity": 62
+  },
+  {
+   "id": "wd/Q500242",
+   "name": "The Creation of Adam",
+   "category": "sight",
+   "lat": 41.90277778,
+   "lon": 12.45416667,
+   "tags": {
+    "wikidata": "Q500242",
+    "name:en": "The Creation of Adam",
+    "name:ru": "Сотворение Адама",
+    "name:he": "בריאת האדם"
+   },
+   "popularity": 61
+  },
+  {
+   "id": "wd/Q145093",
+   "name": "Apostolic Palace",
+   "category": "sight",
+   "lat": 41.903611111,
+   "lon": 12.456388888,
+   "tags": {
+    "wikidata": "Q145093",
+    "name:en": "Apostolic Palace",
+    "name:ru": "Апостольский дворец",
+    "name:he": "ארמון האפיפיור"
+   },
+   "popularity": 60
+  },
+  {
+   "id": "wd/Q838958",
+   "name": "Rome Statute of the International Criminal Court",
+   "category": "sight",
+   "lat": 41.8931,
+   "lon": 12.4828,
+   "tags": {
+    "wikidata": "Q838958",
+    "name:en": "Rome Statute of the International Criminal Court",
+    "name:ru": "Римский статут Международного уголовного суда",
+    "name:he": "חוקת רומא"
+   },
+   "popularity": 60
+  },
+  {
+   "id": "wd/Q486382",
+   "name": "Castel Sant'Angelo",
+   "category": "museum",
+   "lat": 41.903044,
+   "lon": 12.466307,
+   "tags": {
+    "wikidata": "Q486382",
+    "name:en": "Castel Sant'Angelo",
+    "name:ru": "Замок Святого Ангела",
+    "name:he": "טירת סנטאנג'לו"
+   },
+   "popularity": 58
+  },
+  {
+   "id": "wd/Q186282",
+   "name": "Basilica di Santa Maria Maggiore",
+   "category": "sight",
+   "lat": 41.8975,
+   "lon": 12.498611111,
+   "tags": {
+    "wikidata": "Q186282",
+    "name:en": "Basilica di Santa Maria Maggiore",
+    "name:ru": "Санта-Мария-Маджоре",
+    "name:he": "בזיליקת סנטה מריה מג'ורה"
+   },
+   "popularity": 58
+  },
+  {
+   "id": "wd/Q215231",
+   "name": "Great Fire of Rome",
+   "category": "sight",
+   "lat": 41.8931,
+   "lon": 12.4828,
+   "tags": {
+    "wikidata": "Q215231",
+    "name:en": "Great Fire of Rome",
+    "name:ru": "Великий пожар Рима",
+    "name:he": "השרפה הגדולה של רומא"
+   },
+   "popularity": 58
+  },
+  {
+   "id": "wd/Q235242",
+   "name": "Pietà",
+   "category": "sight",
+   "lat": 41.902222222,
+   "lon": 12.453333333,
+   "tags": {
+    "wikidata": "Q235242",
+    "name:en": "Pietà",
+    "name:ru": "Пьета",
+    "name:he": "פייטה"
+   },
+   "popularity": 57
+  },
+  {
+   "id": "wd/Q192784",
+   "name": "Trajan's Column",
+   "category": "sight",
+   "lat": 41.895833333,
+   "lon": 12.484166666,
+   "tags": {
+    "wikidata": "Q192784",
+    "name:en": "Trajan's Column",
+    "name:ru": "Колонна Траяна",
+    "name:he": "עמוד טראיאנוס"
+   },
+   "popularity": 56
+  },
+  {
+   "id": "wd/Q194103",
+   "name": "Aventine Hill",
+   "category": "sight",
+   "lat": 41.883333333,
+   "lon": 12.483333333,
+   "tags": {
+    "wikidata": "Q194103",
+    "name:en": "Aventine Hill",
+    "name:ru": "Авентин",
+    "name:he": "גבעת האוונטין"
+   },
+   "popularity": 54
+  },
+  {
+   "id": "wd/Q237480",
+   "name": "Rome Metro",
+   "category": "sight",
+   "lat": 41.893055555,
+   "lon": 12.482777777,
+   "tags": {
+    "wikidata": "Q237480",
+    "name:en": "Rome Metro",
+    "name:ru": "Римский метрополитен",
+    "name:he": "הרכבת התחתית של רומא"
+   },
+   "popularity": 54
+  },
+  {
+   "id": "wd/Q207896",
+   "name": "Quirinal Hill",
+   "category": "sight",
+   "lat": 41.901111111,
+   "lon": 12.488333333,
+   "tags": {
+    "wikidata": "Q207896",
+    "name:en": "Quirinal Hill",
+    "name:ru": "Квиринал",
+    "name:he": "גבעת הקווירינאליס"
+   },
+   "popularity": 53
+  },
+  {
+   "id": "wd/Q223079",
+   "name": "Quirinal Palace",
+   "category": "sight",
+   "lat": 41.9,
+   "lon": 12.4875,
+   "tags": {
+    "wikidata": "Q223079",
+    "name:en": "Quirinal Palace",
+    "name:ru": "Квиринальский дворец",
+    "name:he": "קווירינאלה"
+   },
+   "popularity": 53
+  },
+  {
+   "id": "wd/Q207808",
+   "name": "Circus Maximus",
+   "category": "sight",
+   "lat": 41.8859,
+   "lon": 12.4857,
+   "tags": {
+    "wikidata": "Q207808",
+    "name:en": "Circus Maximus",
+    "name:ru": "Большой цирк",
+    "name:he": "קירקוס מקסימוס"
+   },
+   "popularity": 52
+  },
+  {
+   "id": "wd/Q211233",
+   "name": "Esquiline Hill",
+   "category": "sight",
+   "lat": 41.895555555,
+   "lon": 12.496666666,
+   "tags": {
+    "wikidata": "Q211233",
+    "name:en": "Esquiline Hill",
+    "name:ru": "Эсквилин",
+    "name:he": "גבעת אסקווילינו"
+   },
+   "popularity": 52
+  },
+  {
+   "id": "wd/Q567861",
+   "name": "The Last Judgment",
+   "category": "sight",
+   "lat": 41.9028,
+   "lon": 12.4542,
+   "tags": {
+    "wikidata": "Q567861",
+    "name:en": "The Last Judgment",
+    "name:ru": "Страшный суд",
+    "name:he": "יום הדין האחרון"
+   },
+   "popularity": 51
+  },
+  {
+   "id": "wd/Q5786",
+   "name": "Arch of Constantine",
+   "category": "sight",
+   "lat": 41.889828,
+   "lon": 12.490605,
+   "tags": {
+    "wikidata": "Q5786",
+    "name:en": "Arch of Constantine",
+    "name:ru": "Триумфальная арка Константина",
+    "name:he": "קשת קונסטנטינוס"
+   },
+   "popularity": 50
+  },
+  {
+   "id": "wd/Q625149",
+   "name": "Aurelian Walls",
+   "category": "sight",
+   "lat": 41.873292,
+   "lon": 12.498955,
+   "tags": {
+    "wikidata": "Q625149",
+    "name:en": "Aurelian Walls",
+    "name:ru": "Стена Аврелиана",
+    "name:he": "חומת אורליאנוס"
+   },
+   "popularity": 48
+  },
+  {
+   "id": "wd/Q133999044",
+   "name": "2025 conclave",
+   "category": "sight",
+   "lat": 41.903055555,
+   "lon": 12.454444444,
+   "tags": {
+    "wikidata": "Q133999044",
+    "name:en": "2025 conclave",
+    "name:ru": "Конклав 2025 года",
+    "name:he": "קונקלווה 2025"
+   },
+   "popularity": 48
+  },
+  {
+   "id": "wd/Q211295",
+   "name": "Trajan's Forum",
+   "category": "sight",
+   "lat": 41.895417,
+   "lon": 12.485869,
+   "tags": {
+    "wikidata": "Q211295",
+    "name:en": "Trajan's Forum",
+    "name:ru": "Форум Траяна",
+    "name:he": "פורום טראיאנוס"
+   },
+   "popularity": 47
+  },
+  {
+   "id": "wd/Q463400",
+   "name": "Piazza Navona",
+   "category": "sight",
+   "lat": 41.89871,
+   "lon": 12.47316,
+   "tags": {
+    "wikidata": "Q463400",
+    "name:en": "Piazza Navona",
+    "name:ru": "Пьяцца-Навона",
+    "name:he": "פיאצה נאבונה"
+   },
+   "popularity": 47
+  },
+  {
+   "id": "wd/Q465762",
+   "name": "Laocoön and His Sons",
+   "category": "sight",
+   "lat": 41.89205278,
+   "lon": 12.50031111,
+   "tags": {
+    "wikidata": "Q465762",
+    "name:en": "Laocoön and His Sons",
+    "name:ru": "Лаокоон и его сыновья",
+    "name:he": "פסל לאוקואון"
+   },
+   "popularity": 47
+  },
+  {
+   "id": "wd/Q841506",
+   "name": "Galleria Borghese",
+   "category": "museum",
+   "lat": 41.91421,
+   "lon": 12.492144,
+   "tags": {
+    "wikidata": "Q841506",
+    "name:en": "Galleria Borghese",
+    "name:ru": "Галерея Боргезе",
+    "name:he": "גלריה בורגזה"
+   },
+   "popularity": 47
+  },
+  {
+   "id": "wd/Q333906",
+   "name": "Capitoline Museums",
+   "category": "museum",
+   "lat": 41.893055555,
+   "lon": 12.482777777,
+   "tags": {
+    "wikidata": "Q333906",
+    "name:en": "Capitoline Museums",
+    "name:ru": "Капитолийские музеи",
+    "name:he": "המוזיאונים הקפיטוליניים"
+   },
+   "popularity": 46
+  },
+  {
+   "id": "wd/Q680634",
+   "name": "Vatican Radio",
+   "category": "sight",
+   "lat": 41.903055555,
+   "lon": 12.463888888,
+   "tags": {
+    "wikidata": "Q680634",
+    "name:en": "Vatican Radio",
+    "name:ru": "Радио Ватикана",
+    "name:he": "רדיו ותיקן"
+   },
+   "popularity": 45
+  },
+  {
+   "id": "wd/Q216104",
+   "name": "Caelian Hill",
+   "category": "sight",
+   "lat": 41.883587497,
+   "lon": 12.494992342,
+   "tags": {
+    "wikidata": "Q216104",
+    "name:en": "Caelian Hill",
+    "name:ru": "Целий",
+    "name:he": "גבעת קאיליוס"
+   },
+   "popularity": 45
+  },
+  {
+   "id": "wd/Q216085",
+   "name": "Viminal Hill",
+   "category": "sight",
+   "lat": 41.899166666,
+   "lon": 12.494166666,
+   "tags": {
+    "wikidata": "Q216085",
+    "name:en": "Viminal Hill",
+    "name:ru": "Виминал",
+    "name:he": "גבעת וימינאליס"
+   },
+   "popularity": 45
+  },
+  {
+   "id": "wd/Q242839",
+   "name": "Campus Martius",
+   "category": "sight",
+   "lat": 41.89777778,
+   "lon": 12.47722222,
+   "tags": {
+    "wikidata": "Q242839",
+    "name:en": "Campus Martius",
+    "name:ru": "Марсово поле",
+    "name:he": "שדה מרס"
+   },
+   "popularity": 44
+  },
+  {
+   "id": "wd/Q502098",
+   "name": "Baths of Caracalla",
+   "category": "museum",
+   "lat": 41.880264,
+   "lon": 12.492764,
+   "tags": {
+    "wikidata": "Q502098",
+    "name:en": "Baths of Caracalla",
+    "name:ru": "Термы Каракаллы",
+    "name:he": "מרחצאות קרקלה"
+   },
+   "popularity": 43
+  },
+  {
+   "id": "wd/Q723887",
+   "name": "Arch of Titus",
+   "category": "sight",
+   "lat": 41.890717,
+   "lon": 12.488585,
+   "tags": {
+    "wikidata": "Q723887",
+    "name:en": "Arch of Titus",
+    "name:ru": "Триумфальная арка Тита",
+    "name:he": "שער טיטוס"
+   },
+   "popularity": 43
+  },
+  {
+   "id": "wd/Q506234",
+   "name": "Altare della Patria",
+   "category": "sight",
+   "lat": 41.894722222,
+   "lon": 12.483055555,
+   "tags": {
+    "wikidata": "Q506234",
+    "name:en": "Altare della Patria",
+    "name:ru": "Витториано",
+    "name:he": "אנדרטת ויטוריו אמנואלה השני"
+   },
+   "popularity": 43
+  },
+  {
+   "id": "wd/Q408623",
+   "name": "Capitoline Wolf",
+   "category": "sight",
+   "lat": 41.89333333,
+   "lon": 12.48361111,
+   "tags": {
+    "wikidata": "Q408623",
+    "name:en": "Capitoline Wolf",
+    "name:ru": "Капитолийская волчица",
+    "name:he": "הזאבה הקפיטולינית"
+   },
+   "popularity": 43
+  },
+  {
+   "id": "wd/Q4005890",
+   "name": "Università degli Studi ''Guglielmo Marconi''",
+   "category": "sight",
+   "lat": 41.9073701,
+   "lon": 12.4624389,
+   "tags": {
+    "wikidata": "Q4005890",
+    "name:en": "Università degli Studi ''Guglielmo Marconi''",
+    "name:ru": "Университет Гульельмо Маркони"
+   },
+   "popularity": 43
+  },
+  {
+   "id": "wd/Q719794",
+   "name": "Church of the Gesù",
+   "category": "sight",
+   "lat": 41.895833333,
+   "lon": 12.479722222,
+   "tags": {
+    "wikidata": "Q719794",
+    "name:en": "Church of the Gesù",
+    "name:ru": "Иль-Джезу",
+    "name:he": "כנסיית ג'זו"
+   },
+   "popularity": 42
+  },
+  {
+   "id": "wd/Q1333433",
+   "name": "Ecstasy of Saint Teresa",
+   "category": "sight",
+   "lat": 41.904722222,
+   "lon": 12.494166666,
+   "tags": {
+    "wikidata": "Q1333433",
+    "name:en": "Ecstasy of Saint Teresa",
+    "name:ru": "Экстаз святой Терезы",
+    "name:he": "האקסטזה של תרזה הקדושה"
+   },
+   "popularity": 42
+  },
+  {
+   "id": "wd/Q536580",
+   "name": "Vatican Apostolic Archives",
+   "category": "sight",
+   "lat": 41.906944444,
+   "lon": 12.456111111,
+   "tags": {
+    "wikidata": "Q536580",
+    "name:en": "Vatican Apostolic Archives",
+    "name:ru": "Ватиканский апостольский архив",
+    "name:he": "הארכיונים הסודיים של הוותיקן"
+   },
+   "popularity": 42
+  },
+  {
+   "id": "wd/Q542070",
+   "name": "San Pietro in Vincoli",
+   "category": "sight",
+   "lat": 41.893872222,
+   "lon": 12.493069444,
+   "tags": {
+    "wikidata": "Q542070",
+    "name:en": "San Pietro in Vincoli",
+    "name:ru": "Сан-Пьетро-ин-Винколи",
+    "name:he": "סן פייטרו אין וינקולי"
+   },
+   "popularity": 42
+  },
+  {
+   "id": "wd/Q623612",
+   "name": "Ara Pacis",
+   "category": "museum",
+   "lat": 41.906388888,
+   "lon": 12.475555555,
+   "tags": {
+    "wikidata": "Q623612",
+    "name:en": "Ara Pacis",
+    "name:ru": "Алтарь Мира",
+    "name:he": "ארה פקיס"
+   },
+   "popularity": 41
+  },
+  {
+   "id": "wd/Q753791",
+   "name": "Temple of Vesta",
+   "category": "sight",
+   "lat": 41.891707,
+   "lon": 12.486206,
+   "tags": {
+    "wikidata": "Q753791",
+    "name:en": "Temple of Vesta",
+    "name:ru": "Храм Весты",
+    "name:he": "מקדש וסטה"
+   },
+   "popularity": 40
+  },
+  {
+   "id": "wd/Q770847",
+   "name": "Mausoleum of Augustus",
+   "category": "sight",
+   "lat": 41.90611,
+   "lon": 12.47639,
+   "tags": {
+    "wikidata": "Q770847",
+    "name:en": "Mausoleum of Augustus",
+    "name:ru": "Мавзолей Августа",
+    "name:he": "מאוזוליאום אוגוסטוס"
+   },
+   "popularity": 40
+  },
+  {
+   "id": "wd/Q848072",
+   "name": "Spanish Steps",
+   "category": "sight",
+   "lat": 41.90611,
+   "lon": 12.48278,
+   "tags": {
+    "wikidata": "Q848072",
+    "name:en": "Spanish Steps",
+    "name:ru": "Испанская лестница",
+    "name:he": "המדרגות הספרדיות"
+   },
+   "popularity": 40
+  },
+  {
+   "id": "wd/Q576434",
+   "name": "Prix de Rome",
+   "category": "sight",
+   "lat": 41.908172,
+   "lon": 12.482333,
+   "tags": {
+    "wikidata": "Q576434",
+    "name:en": "Prix de Rome",
+    "name:ru": "Римская премия",
+    "name:he": "פרס רומא"
+   },
+   "popularity": 40
+  },
+  {
+   "id": "wd/Q15124814",
+   "name": "Piazza di Spagna",
+   "category": "sight",
+   "lat": 41.90595,
+   "lon": 12.48205833,
+   "tags": {
+    "wikidata": "Q15124814",
+    "name:en": "Piazza di Spagna",
+    "name:ru": "Площадь Испании"
+   },
+   "popularity": 40
+  },
+  {
+   "id": "wd/Q824997",
+   "name": "piazza del Popolo",
+   "category": "sight",
+   "lat": 41.910714,
+   "lon": 12.476317,
+   "tags": {
+    "wikidata": "Q824997",
+    "name:en": "piazza del Popolo",
+    "name:ru": "Пьяцца-дель-Пополо",
+    "name:he": "פיאצה דל פופולו"
+   },
+   "popularity": 39
+  },
+  {
+   "id": "wd/Q1463845",
+   "name": "410 sack of Rome",
+   "category": "sight",
+   "lat": 41.89,
+   "lon": 12.48,
+   "tags": {
+    "wikidata": "Q1463845",
+    "name:en": "410 sack of Rome",
+    "name:ru": "Захват Рима готами",
+    "name:he": "ביזת רומא (410)"
+   },
+   "popularity": 39
+  },
+  {
+   "id": "geo/9787381218",
+   "name": "Grezzo - Raw Chocolate",
+   "category": "cafe",
+   "lat": 41.8938535,
+   "lon": 12.4773215,
+   "tags": {
+    "opening_hours": "Su-Mo, Th 12:00-20:00,  Fr-Sa 12:00-23:00",
+    "website": "https://grezzorawchocolate.com/",
+    "name:en": "Grezzo - Raw Chocolate",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4879111321",
+   "name": "Vinando a Tor Margana",
+   "category": "restaurant",
+   "lat": 41.894075,
+   "lon": 12.4801474,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 11:00-23:00",
+    "name:en": "Vinando a Tor Margana"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1997317558",
+   "name": "Terre e Domus",
+   "category": "restaurant",
+   "lat": 41.8959791,
+   "lon": 12.4839572,
+   "tags": {
+    "cuisine": "regional",
+    "opening_hours": "Mo-Su 07:30-00:30",
+    "website": "https://www.facebook.com/terreedomusristoranteroma/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5330994825",
+   "name": "Il Giardino Romano",
+   "category": "restaurant",
+   "lat": 41.8927117,
+   "lon": 12.4781994,
+   "tags": {
+    "cuisine": "regional",
+    "opening_hours": "We off",
+    "website": "http://www.ilgiardinoromano.it/web/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7840936273",
+   "name": "BellaCarne Kosher Restaurant",
+   "category": "restaurant",
+   "lat": 41.8926407,
+   "lon": 12.4778775,
+   "tags": {
+    "cuisine": "jewish",
+    "opening_hours": "Mo-Th 12:00-15:30, 18:30-00:00,  Fr 12:00-15:30,  Sa 21:30-00:00,  Su 12:00-15:30, 16:30-00:00",
+    "website": "https://www.bellacarne.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/10873427048",
+   "name": "giògiò",
+   "category": "restaurant",
+   "lat": 41.895739,
+   "lon": 12.487072,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo 19:00-23:00,Tu-Sa 12:00-23:00",
+    "website": "https://ristorantegiogio.com"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4187982251",
+   "name": "Ristorante La Cabana",
+   "category": "restaurant",
+   "lat": 41.8974198,
+   "lon": 12.482652,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 12:30-15:00, 19:00-23:30",
+    "website": "http://cabana.it"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7842955351",
+   "name": "Gelateria Steccolecco",
+   "category": "cafe",
+   "lat": 41.893104,
+   "lon": 12.4772197,
+   "tags": {
+    "opening_hours": "Mo-Su 11:00-00:00",
+    "website": "https://steccolecco.com/",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4664809889",
+   "name": "Madre Rome",
+   "category": "restaurant",
+   "lat": 41.8962112,
+   "lon": 12.4872412,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 07:00-02:00",
+    "website": "http://www.madreroma.com"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4417002391",
+   "name": "Iari the Vino",
+   "category": "restaurant",
+   "lat": 41.892913,
+   "lon": 12.4893338,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 12:00-24:00",
+    "name:ru": "ресторан Iari the Vino"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4464465301",
+   "name": "Sora Margherita",
+   "category": "restaurant",
+   "lat": 41.8929846,
+   "lon": 12.4764904,
+   "tags": {
+    "cuisine": "italian, local",
+    "opening_hours": "Mo, We-Sa 12:30-15:00, 20:00-23:30,  Su, Tu 12:30-15:00",
+    "website": "https://www.soramargherita.com"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4362475089",
+   "name": "Beppe e i suoi formaggi",
+   "category": "restaurant",
+   "lat": 41.893322,
+   "lon": 12.476432,
+   "tags": {
+    "cuisine": "regional",
+    "opening_hours": "Mo-Sa 09:00-23:00",
+    "website": "http://beppeeisuoiformaggi.it"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5097151521",
+   "name": "Fonzie - The Burger's House",
+   "category": "restaurant",
+   "lat": 41.8933644,
+   "lon": 12.4762449,
+   "tags": {
+    "cuisine": "burger",
+    "opening_hours": "Su-Th 12:00-23:00, Fr 12:00-16:00, Sa 19:30-23:00",
+    "website": "https://www.fonzietheburgershouse.com"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5506371673",
+   "name": "Le Terme del Colosseo",
+   "category": "restaurant",
+   "lat": 41.8931283,
+   "lon": 12.4899958,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 11:30-15:00, 18:00-23:30",
+    "website": "https://letermedelcolosseo.it"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/10715995943",
+   "name": "Ad Hoc Circo Massimo",
+   "category": "restaurant",
+   "lat": 41.8878406,
+   "lon": 12.4841392,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Th off",
+    "website": "https://www.ristoranteadhoc.com/ad-hoc-circo-massimo/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13205610539",
+   "name": "Rossopomodoro",
+   "category": "restaurant",
+   "lat": 41.8958254,
+   "lon": 12.4761872,
+   "tags": {
+    "cuisine": "pizza, seafood",
+    "opening_hours": "12:00-24:00",
+    "website": "https://www.rossopomodoro.it/ristoranti/ROMA/largoargentina"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1695255321",
+   "name": "Renato e Luisa",
+   "category": "restaurant",
+   "lat": 41.8952191,
+   "lon": 12.4757342,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Tu-Su 20:30-00:30",
+    "website": "https://www.renatoeluisa.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4802113121",
+   "name": "Emma",
+   "category": "restaurant",
+   "lat": 41.8947606,
+   "lon": 12.4752094,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 12:30-15:00, 19:00-23:30",
+    "name:en": "Emma"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1649662959",
+   "name": "Da Giggetto",
+   "category": "restaurant",
+   "lat": 41.8926589,
+   "lon": 12.4783687,
+   "tags": {
+    "cuisine": "regional",
+    "website": "https://www.giggetto.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11093332105",
+   "name": "Vivi",
+   "category": "restaurant",
+   "lat": 41.8968335,
+   "lon": 12.4820033,
+   "tags": {
+    "opening_hours": "Mo-Su 08:00-21:00",
+    "website": "https://vivi.it/store/piazza-venezia/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11389815002",
+   "name": "The Gelatist",
+   "category": "cafe",
+   "lat": 41.8969177,
+   "lon": 12.4822187,
+   "tags": {
+    "website": "https://www.thegelatist.it/",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1752845234",
+   "name": "Nonna Betta",
+   "category": "restaurant",
+   "lat": 41.892754,
+   "lon": 12.4781178,
+   "tags": {
+    "cuisine": "jewish, italian",
+    "website": "https://www.nonnabetta.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11827067229",
+   "name": "Grano Trattoria",
+   "category": "restaurant",
+   "lat": 41.8954679,
+   "lon": 12.478838,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 11:30-22:00"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13345686465",
+   "name": "Apicio16",
+   "category": "restaurant",
+   "lat": 41.8895304,
+   "lon": 12.4822481,
+   "tags": {
+    "cuisine": "italian",
+    "website": "https://apicio16.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1832969901",
+   "name": "Ba'Ghetto",
+   "category": "restaurant",
+   "lat": 41.892669,
+   "lon": 12.4777816,
+   "tags": {
+    "cuisine": "jewish-italian",
+    "website": "http://www.kosherinrome.it"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1752845232",
+   "name": "La taverna del ghetto",
+   "category": "restaurant",
+   "lat": 41.8929437,
+   "lon": 12.4776879,
+   "tags": {
+    "cuisine": "italian",
+    "website": "https://www.latavernadelghetto.com/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1572583515",
+   "name": "The Public House",
+   "category": "cafe",
+   "lat": 41.8966226,
+   "lon": 12.4860016,
+   "tags": {
+    "opening_hours": "Mo-Su 12:00-02:00",
+    "website": "http://www.thepublichouserome.com/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7842955348",
+   "name": "La Reginella d'Italia",
+   "category": "restaurant",
+   "lat": 41.8927396,
+   "lon": 12.4775689,
+   "tags": {
+    "cuisine": "italian",
+    "website": "http://www.lareginella.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5110863185",
+   "name": "Le Tartarughe",
+   "category": "cafe",
+   "lat": 41.8936873,
+   "lon": 12.4775224,
+   "tags": {
+    "opening_hours": "07:30-24:00",
+    "website": "https://www.tartarughebar.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12078197416",
+   "name": "Renato al ghetto",
+   "category": "restaurant",
+   "lat": 41.8930076,
+   "lon": 12.4774473,
+   "tags": {
+    "cuisine": "regional, italian",
+    "opening_hours": "Mo-Th,Su 12:00-22:00,  Fr 12:00-15:00,  Sa off"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/3101353149",
+   "name": "La Taverna dei Fori Imperiali",
+   "category": "restaurant",
+   "lat": 41.8939729,
+   "lon": 12.4883814,
+   "tags": {
+    "cuisine": "italian",
+    "website": "https://www.latavernadeiforiimperiali.com/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6329569390",
+   "name": "Dispensa Cibo Urbano",
+   "category": "cafe",
+   "lat": 41.8939527,
+   "lon": 12.4773402,
+   "tags": {
+    "opening_hours": "Mo-Su 10:00-22:00",
+    "name:en": "Dispensa Cibo Urbano"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6301207891",
+   "name": "Pasta-Eat fast food",
+   "category": "restaurant",
+   "lat": 41.8958439,
+   "lon": 12.4781901,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 11:30-22:00"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6363288688",
+   "name": "Trattoria Sora Lella",
+   "category": "restaurant",
+   "lat": 41.8907001,
+   "lon": 12.478132,
+   "tags": {
+    "opening_hours": "Su off",
+    "website": "https://www.trattoriasoralella.it/it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2612010515",
+   "name": "Santa Cristina al Quirinale",
+   "category": "restaurant",
+   "lat": 41.8970924,
+   "lon": 12.4865038,
+   "tags": {
+    "cuisine": "regional",
+    "website": "https://www.ristorantesantacristinaalquirinale.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1660412593",
+   "name": "Enoteca Cavour 313",
+   "category": "restaurant",
+   "lat": 41.8937195,
+   "lon": 12.489126,
+   "tags": {
+    "cuisine": "regional",
+    "website": "https://www.cavour313.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5506371671",
+   "name": "La Nuova Piazzetta",
+   "category": "restaurant",
+   "lat": 41.8933649,
+   "lon": 12.489175,
+   "tags": {
+    "cuisine": "regional, italian",
+    "website": "https://lanuovapiazzetta.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11524589628",
+   "name": "Ristorante Al Pompiere",
+   "category": "restaurant",
+   "lat": 41.8929579,
+   "lon": 12.4763713,
+   "tags": {
+    "cuisine": "italian",
+    "website": "https://www.alpompiereroma.com/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5107320638",
+   "name": "Ristorante Cleto",
+   "category": "restaurant",
+   "lat": 41.8934212,
+   "lon": 12.4897105,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 12:00-23:30"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5506371672",
+   "name": "Al Cardello",
+   "category": "restaurant",
+   "lat": 41.8932211,
+   "lon": 12.4899596,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 11:30-24:00"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1542228020",
+   "name": "Gelateria Corona",
+   "category": "cafe",
+   "lat": 41.8945114,
+   "lon": 12.4760855,
+   "tags": {
+    "opening_hours": "Mo-Su 12:00-21:00",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/3809848207",
+   "name": "La Base",
+   "category": "restaurant",
+   "lat": 41.8937525,
+   "lon": 12.4900761,
+   "tags": {
+    "opening_hours": "Mo-Su 12:00-05:00",
+    "website": "http://www.labaseristorante.it"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6980255085",
+   "name": "Santa Maria Bistrot",
+   "category": "restaurant",
+   "lat": 41.8935139,
+   "lon": 12.4757462,
+   "tags": {
+    "opening_hours": "Mo-Th 07:00-02:00,  Sa-Su 11:00-02:00",
+    "website": "https://santamariabistrot.com/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/3217327590",
+   "name": "075",
+   "category": "cafe",
+   "lat": 41.8879519,
+   "lon": 12.4839357,
+   "tags": {
+    "opening_hours": "Mo-Su 11:00-02:00",
+    "website": "https://www.075roma.com/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4538921591",
+   "name": "La Ciambella",
+   "category": "restaurant",
+   "lat": 41.8968095,
+   "lon": 12.4768677,
+   "tags": {
+    "opening_hours": "Th-Mo 12:00-15:00, 18:30-23:00,  Tu-We off",
+    "website": "https://www.la-ciambella.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1340631579",
+   "name": "Vacanze Romane",
+   "category": "cafe",
+   "lat": 41.8943826,
+   "lon": 12.4808691,
+   "tags": {
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6478116485",
+   "name": "Eduardo II",
+   "category": "restaurant",
+   "lat": 41.8942466,
+   "lon": 12.4806062,
+   "tags": {
+    "name:en": "Eduardo II"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6367468854",
+   "name": "Antico Caffè del Teatro Marcello",
+   "category": "cafe",
+   "lat": 41.8927307,
+   "lon": 12.4802911,
+   "tags": {
+    "opening_hours": "Mo-Su 06:00-21:30"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13990161081",
+   "name": "Antica Trattoria Angelino",
+   "category": "restaurant",
+   "lat": 41.8940909,
+   "lon": 12.4799258,
+   "tags": {
+    "opening_hours": "Mo-Su 11:00-23:30"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9593481217",
+   "name": "Dulcis in fundo",
+   "category": "restaurant",
+   "lat": 41.890747,
+   "lon": 12.4828748,
+   "tags": {
+    "cuisine": "italian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7988440385",
+   "name": "Normale",
+   "category": "restaurant",
+   "lat": 41.8906847,
+   "lon": 12.4823117,
+   "tags": {
+    "cuisine": "breakfast, cake, coffee_shop, italian, local, mediterranean, noodles"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1926196467",
+   "name": "Caesar Pizza",
+   "category": "restaurant",
+   "lat": 41.8961276,
+   "lon": 12.4851429,
+   "tags": {
+    "cuisine": "italian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4455036147",
+   "name": "Ristorante  Il Fantino",
+   "category": "restaurant",
+   "lat": 41.8928101,
+   "lon": 12.4785863,
+   "tags": {
+    "website": "https://www.ristoranteilfantino.it"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1926196461",
+   "name": "Gelateria Panna e Liquirizia",
+   "category": "cafe",
+   "lat": 41.8961418,
+   "lon": 12.4852202,
+   "tags": {
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6796339086",
+   "name": "Grano",
+   "category": "cafe",
+   "lat": 41.89606,
+   "lon": 12.4854679,
+   "tags": {
+    "cuisine": "italian_pizza"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7549830489",
+   "name": "Il Cannolo Siciliano",
+   "category": "cafe",
+   "lat": 41.8961788,
+   "lon": 12.4853983,
+   "tags": {
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5647614124",
+   "name": "Antica Roma",
+   "category": "cafe",
+   "lat": 41.8968502,
+   "lon": 12.4823183,
+   "tags": {
+    "cuisine": "ice_cream, italian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2012371794",
+   "name": "Bibliothe",
+   "category": "cafe",
+   "lat": 41.8952676,
+   "lon": 12.4788484,
+   "tags": {
+    "website": "https://www.bibliothe.blogspot.it"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1536870110",
+   "name": "Angelino ai Fori",
+   "category": "restaurant",
+   "lat": 41.8930172,
+   "lon": 12.4880406,
+   "tags": {
+    "cuisine": "pizza, italian, regional"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12175129402",
+   "name": "il Girdiano ai fori",
+   "category": "restaurant",
+   "lat": 41.893065,
+   "lon": 12.4881088,
+   "tags": {
+    "cuisine": "italian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1899661",
+   "name": "100 Montaditos",
+   "category": "restaurant",
+   "lat": 41.8931812,
+   "lon": 12.4881406,
+   "tags": {
+    "cuisine": "sandwich"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12075903105",
+   "name": "Pizzeria della Madonna dei Monti",
+   "category": "restaurant",
+   "lat": 41.893855,
+   "lon": 12.4881901,
+   "tags": {
+    "cuisine": "pizza"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1536870121",
+   "name": "Pizzeria Imperiale",
+   "category": "restaurant",
+   "lat": 41.8931257,
+   "lon": 12.4882373,
+   "tags": {
+    "cuisine": "pizza"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6192909073",
+   "name": "Caffè Ristorante Domus Altieri",
+   "category": "restaurant",
+   "lat": 41.8960677,
+   "lon": 12.4788914,
+   "tags": {
+    "cuisine": "italian, coffee_shop, pizza"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/3658239261",
+   "name": "Bibo",
+   "category": "restaurant",
+   "lat": 41.8974063,
+   "lon": 12.4833635,
+   "tags": {
+    "cuisine": "italian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4155899391",
+   "name": "Flor Gelato",
+   "category": "cafe",
+   "lat": 41.8935761,
+   "lon": 12.4885228,
+   "tags": {
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6486032185",
+   "name": "Pasta & Social",
+   "category": "restaurant",
+   "lat": 41.8973094,
+   "lon": 12.4847857,
+   "tags": {
+    "cuisine": "italian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5773734253",
+   "name": "Il Portico",
+   "category": "restaurant",
+   "lat": 41.8931204,
+   "lon": 12.4771181,
+   "tags": {
+    "cuisine": "italian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4937453321",
+   "name": "Alle Carrette",
+   "category": "restaurant",
+   "lat": 41.893964,
+   "lon": 12.4887171,
+   "tags": {
+    "name:en": "Alle Carrette"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1832969900",
+   "name": "Ba' Ghetto Milky",
+   "category": "restaurant",
+   "lat": 41.8931472,
+   "lon": 12.4770712,
+   "tags": {
+    "cuisine": "jewish, italian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1987682661",
+   "name": "Forno Boccione",
+   "category": "restaurant",
+   "lat": 41.8931669,
+   "lon": 12.4770174,
+   "tags": {
+    "opening_hours": "Su-Th 08:00-19:30,  Fr 08:00-15:30"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5308330922",
+   "name": "Gran Caffè Vittoriano",
+   "category": "cafe",
+   "lat": 41.8958447,
+   "lon": 12.4780432,
+   "tags": {
+    "opening_hours": "Mo-Su 07:00-23:00"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5188180502",
+   "name": "Sora Lella",
+   "category": "cafe",
+   "lat": 41.8907166,
+   "lon": 12.4779278,
+   "tags": {
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/630680592",
+   "name": "Tiberino",
+   "category": "restaurant",
+   "lat": 41.8906948,
+   "lon": 12.477909,
+   "tags": {
+    "website": "https://www.tiberinoroma.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4464465298",
+   "name": "Caffè Doria",
+   "category": "cafe",
+   "lat": 41.8975544,
+   "lon": 12.4804304,
+   "tags": {
+    "website": "https://www.caffedoria.it/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4060478259",
+   "name": "Sheva",
+   "category": "restaurant",
+   "lat": 41.8931298,
+   "lon": 12.4766779,
+   "tags": {
+    "cuisine": "jewish"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7728200432",
+   "name": "Gelato Vale",
+   "category": "cafe",
+   "lat": 41.89605,
+   "lon": 12.4777825,
+   "tags": {
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11937053080",
+   "name": "Pane Pane Vino ar Vino",
+   "category": "restaurant",
+   "lat": 41.8970782,
+   "lon": 12.4787096,
+   "tags": {
+    "cuisine": "italian, regional"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5983727095",
+   "name": "Santeo",
+   "category": "cafe",
+   "lat": 41.8884173,
+   "lon": 12.4832886,
+   "tags": {
+    "opening_hours": "Mo-Su 07:00-20:00"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4386702193",
+   "name": "Pigna Enoteca di Sardegna",
+   "category": "restaurant",
+   "lat": 41.8969921,
+   "lon": 12.4785407,
+   "tags": {
+    "cuisine": "italian"
+   },
+   "popularity": 0
+  }
+ ]
+}

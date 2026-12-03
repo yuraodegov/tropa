@@ -189,20 +189,6 @@
    "popularity": 22
   },
   {
-   "id": "wd/Q2889387",
-   "name": "Tel Aviv Port",
-   "category": "sight",
-   "lat": 32.097768,
-   "lon": 34.77318,
-   "tags": {
-    "wikidata": "Q2889387",
-    "name:en": "Tel Aviv Port",
-    "name:ru": "Тель-Авивский порт",
-    "name:he": "נמל תל אביב"
-   },
-   "popularity": 22
-  },
-  {
    "id": "wd/Q2915104",
    "name": "Rabin Square",
    "category": "sight",
@@ -213,6 +199,20 @@
     "name:en": "Rabin Square",
     "name:ru": "Площадь Ицхака Рабина",
     "name:he": "כיכר רבין"
+   },
+   "popularity": 22
+  },
+  {
+   "id": "wd/Q2889387",
+   "name": "Tel Aviv Port",
+   "category": "sight",
+   "lat": 32.097768,
+   "lon": 34.77318,
+   "tags": {
+    "wikidata": "Q2889387",
+    "name:en": "Tel Aviv Port",
+    "name:ru": "Тель-Авивский порт",
+    "name:he": "נמל תל אביב"
    },
    "popularity": 22
   },
@@ -287,20 +287,6 @@
    "popularity": 19
   },
   {
-   "id": "wd/Q2689466",
-   "name": "Dolphinarium discotheque suicide bombing",
-   "category": "sight",
-   "lat": 32.06722222,
-   "lon": 34.76166667,
-   "tags": {
-    "wikidata": "Q2689466",
-    "name:en": "Dolphinarium discotheque suicide bombing",
-    "name:ru": "Теракт у дискотеки «Дольфи»",
-    "name:he": "הפיגוע בדולפינריום"
-   },
-   "popularity": 17
-  },
-  {
    "id": "wd/Q2597530",
    "name": "Trumpeldor cemetery",
    "category": "sight",
@@ -311,6 +297,20 @@
     "name:en": "Trumpeldor cemetery",
     "name:ru": "Трумпельдор",
     "name:he": "בית הקברות טרומפלדור"
+   },
+   "popularity": 17
+  },
+  {
+   "id": "wd/Q2689466",
+   "name": "Dolphinarium discotheque suicide bombing",
+   "category": "sight",
+   "lat": 32.06722222,
+   "lon": 34.76166667,
+   "tags": {
+    "wikidata": "Q2689466",
+    "name:en": "Dolphinarium discotheque suicide bombing",
+    "name:ru": "Теракт у дискотеки «Дольфи»",
+    "name:he": "הפיגוע בדולפינריום"
    },
    "popularity": 17
   },
@@ -356,19 +356,6 @@
    "popularity": 15
   },
   {
-   "id": "wd/Q2889910",
-   "name": "Dizengoff Square",
-   "category": "sight",
-   "lat": 32.07805556,
-   "lon": 34.77416667,
-   "tags": {
-    "wikidata": "Q2889910",
-    "name:en": "Dizengoff Square",
-    "name:he": "כיכר צינה דיזנגוף"
-   },
-   "popularity": 15
-  },
-  {
    "id": "wd/Q24885196",
    "name": "Azrieli Sarona Tower",
    "category": "sight",
@@ -379,6 +366,19 @@
     "name:en": "Azrieli Sarona Tower",
     "name:ru": "Азриэли Сарона",
     "name:he": "מגדל עזריאלי שרונה"
+   },
+   "popularity": 15
+  },
+  {
+   "id": "wd/Q2889910",
+   "name": "Dizengoff Square",
+   "category": "sight",
+   "lat": 32.07805556,
+   "lon": 34.77416667,
+   "tags": {
+    "wikidata": "Q2889910",
+    "name:en": "Dizengoff Square",
+    "name:he": "כיכר צינה דיזנגוף"
    },
    "popularity": 15
   },
@@ -438,20 +438,6 @@
    "popularity": 13
   },
   {
-   "id": "wd/Q2620299",
-   "name": "Independence Hall",
-   "category": "sight",
-   "lat": 32.062777777,
-   "lon": 34.770833333,
-   "tags": {
-    "wikidata": "Q2620299",
-    "name:en": "Independence Hall",
-    "name:ru": "Зал Независимости",
-    "name:he": "בית דיזנגוף"
-   },
-   "popularity": 13
-  },
-  {
    "id": "wd/Q555356",
    "name": "Tel Aviv Performing Arts Center",
    "category": "sight",
@@ -479,6 +465,20 @@
    "popularity": 13
   },
   {
+   "id": "wd/Q2620299",
+   "name": "Independence Hall",
+   "category": "sight",
+   "lat": 32.062777777,
+   "lon": 34.770833333,
+   "tags": {
+    "wikidata": "Q2620299",
+    "name:en": "Independence Hall",
+    "name:ru": "Зал Независимости",
+    "name:he": "בית דיזנגוף"
+   },
+   "popularity": 13
+  },
+  {
    "id": "wd/Q555316",
    "name": "Heichal HaTarbut",
    "category": "sight",
@@ -488,6 +488,19 @@
     "wikidata": "Q555316",
     "name:en": "Heichal HaTarbut",
     "name:he": "היכל התרבות בתל אביב"
+   },
+   "popularity": 12
+  },
+  {
+   "id": "wd/Q877711",
+   "name": "Habima Square",
+   "category": "sight",
+   "lat": 32.07305278,
+   "lon": 34.77951111,
+   "tags": {
+    "wikidata": "Q877711",
+    "name:en": "Habima Square",
+    "name:he": "כיכר התזמורת ע\"ש ליאונרד ברנשטיין"
    },
    "popularity": 12
   },
@@ -506,15 +519,15 @@
    "popularity": 12
   },
   {
-   "id": "wd/Q877711",
-   "name": "Habima Square",
+   "id": "wd/Q2920379",
+   "name": "Hechal Yehuda Synagogue",
    "category": "sight",
-   "lat": 32.07305278,
-   "lon": 34.77951111,
+   "lat": 32.08672778,
+   "lon": 34.78338056,
    "tags": {
-    "wikidata": "Q877711",
-    "name:en": "Habima Square",
-    "name:he": "כיכר התזמורת ע\"ש ליאונרד ברנשטיין"
+    "wikidata": "Q2920379",
+    "name:en": "Hechal Yehuda Synagogue",
+    "name:he": "בית הכנסת היכל יהודה"
    },
    "popularity": 12
   },
@@ -529,19 +542,6 @@
     "name:en": "Kikar Hamedina",
     "name:ru": "Площадь ха-Медина",
     "name:he": "כיכר המדינה"
-   },
-   "popularity": 12
-  },
-  {
-   "id": "wd/Q2920379",
-   "name": "Hechal Yehuda Synagogue",
-   "category": "sight",
-   "lat": 32.08672778,
-   "lon": 34.78338056,
-   "tags": {
-    "wikidata": "Q2920379",
-    "name:en": "Hechal Yehuda Synagogue",
-    "name:he": "בית הכנסת היכל יהודה"
    },
    "popularity": 12
   },
@@ -573,6 +573,33 @@
    "popularity": 11
   },
   {
+   "id": "wd/Q123385026",
+   "name": "Hostages Square",
+   "category": "sight",
+   "lat": 32.076944444,
+   "lon": 34.787222222,
+   "tags": {
+    "wikidata": "Q123385026",
+    "name:en": "Hostages Square",
+    "name:he": "כיכר החטופים והנעדרים"
+   },
+   "popularity": 10
+  },
+  {
+   "id": "wd/Q24454786",
+   "name": "June 2016 Tel Aviv shooting",
+   "category": "sight",
+   "lat": 32.07243,
+   "lon": 34.78622,
+   "tags": {
+    "wikidata": "Q24454786",
+    "name:en": "June 2016 Tel Aviv shooting",
+    "name:ru": "теракт в Тель-Авиве в июне 2016 года",
+    "name:he": "פיגוע הירי במתחם שרונה"
+   },
+   "popularity": 10
+  },
+  {
    "id": "wd/Q2468376",
    "name": "Savoy Hotel Attack",
    "category": "sight",
@@ -601,6 +628,19 @@
    "popularity": 10
   },
   {
+   "id": "wd/Q2920393",
+   "name": "Survey of Israel",
+   "category": "sight",
+   "lat": 32.067777777,
+   "lon": 34.780833333,
+   "tags": {
+    "wikidata": "Q2920393",
+    "name:en": "Survey of Israel",
+    "name:he": "המרכז למיפוי ישראל"
+   },
+   "popularity": 10
+  },
+  {
    "id": "wd/Q2776743",
    "name": "Beit Lessin Theater",
    "category": "sight",
@@ -611,33 +651,6 @@
     "name:en": "Beit Lessin Theater",
     "name:ru": "Бейт-Лесин",
     "name:he": "תיאטרון בית ליסין"
-   },
-   "popularity": 10
-  },
-  {
-   "id": "wd/Q24454786",
-   "name": "June 2016 Tel Aviv shooting",
-   "category": "sight",
-   "lat": 32.07243,
-   "lon": 34.78622,
-   "tags": {
-    "wikidata": "Q24454786",
-    "name:en": "June 2016 Tel Aviv shooting",
-    "name:ru": "теракт в Тель-Авиве в июне 2016 года",
-    "name:he": "פיגוע הירי במתחם שרונה"
-   },
-   "popularity": 10
-  },
-  {
-   "id": "wd/Q123385026",
-   "name": "Hostages Square",
-   "category": "sight",
-   "lat": 32.076944444,
-   "lon": 34.787222222,
-   "tags": {
-    "wikidata": "Q123385026",
-    "name:en": "Hostages Square",
-    "name:he": "כיכר החטופים והנעדרים"
    },
    "popularity": 10
   },
@@ -669,19 +682,6 @@
    "popularity": 10
   },
   {
-   "id": "wd/Q2920393",
-   "name": "Survey of Israel",
-   "category": "sight",
-   "lat": 32.067777777,
-   "lon": 34.780833333,
-   "tags": {
-    "wikidata": "Q2920393",
-    "name:en": "Survey of Israel",
-    "name:he": "המרכז למיפוי ישראל"
-   },
-   "popularity": 10
-  },
-  {
    "id": "wd/Q81321",
    "name": "Tel Aviv central bus station massacre",
    "category": "sight",
@@ -692,20 +692,6 @@
     "name:en": "Tel Aviv central bus station massacre",
     "name:ru": "Теракт на старой центральной автобусной станции Тель-Авива",
     "name:he": "פיגוע ההתאבדות הכפול בתחנה המרכזית הישנה בתל אביב"
-   },
-   "popularity": 9
-  },
-  {
-   "id": "wd/Q2601324",
-   "name": "Matcal Tower",
-   "category": "sight",
-   "lat": 32.075269444,
-   "lon": 34.790152777,
-   "tags": {
-    "wikidata": "Q2601324",
-    "name:en": "Matcal Tower",
-    "name:ru": "Башня Маткаль",
-    "name:he": "מגדל המטכ\"ל"
    },
    "popularity": 9
   },
@@ -724,6 +710,19 @@
    "popularity": 9
   },
   {
+   "id": "wd/Q111524362",
+   "name": "2022 Tel Aviv shooting",
+   "category": "sight",
+   "lat": 32.083744444,
+   "lon": 34.77435,
+   "tags": {
+    "wikidata": "Q111524362",
+    "name:en": "2022 Tel Aviv shooting",
+    "name:he": "פיגוע הירי ברחוב דיזנגוף (2022)"
+   },
+   "popularity": 9
+  },
+  {
    "id": "wd/Q1975038",
    "name": "Mayumana troupe",
    "category": "sight",
@@ -733,6 +732,33 @@
     "wikidata": "Q1975038",
     "name:en": "Mayumana troupe",
     "name:he": "מיומנה"
+   },
+   "popularity": 9
+  },
+  {
+   "id": "wd/Q2601324",
+   "name": "Matcal Tower",
+   "category": "sight",
+   "lat": 32.075269444,
+   "lon": 34.790152777,
+   "tags": {
+    "wikidata": "Q2601324",
+    "name:en": "Matcal Tower",
+    "name:ru": "Башня Маткаль",
+    "name:he": "מגדל המטכ\"ל"
+   },
+   "popularity": 9
+  },
+  {
+   "id": "wd/Q127841378",
+   "name": "2024 Yemeni drone attack on Israel",
+   "category": "sight",
+   "lat": 32.076168,
+   "lon": 34.768101,
+   "tags": {
+    "wikidata": "Q127841378",
+    "name:en": "2024 Yemeni drone attack on Israel",
+    "name:he": "מתקפת הכטב\"ם על תל אביב (יולי 2024)"
    },
    "popularity": 9
   },
@@ -805,94 +831,38 @@
    "popularity": 9
   },
   {
-   "id": "wd/Q111524362",
-   "name": "2022 Tel Aviv shooting",
-   "category": "sight",
-   "lat": 32.083744444,
-   "lon": 34.77435,
-   "tags": {
-    "wikidata": "Q111524362",
-    "name:en": "2022 Tel Aviv shooting",
-    "name:he": "פיגוע הירי ברחוב דיזנגוף (2022)"
-   },
-   "popularity": 9
-  },
-  {
-   "id": "wd/Q2899919",
-   "name": "Palmach Museum",
-   "category": "sight",
-   "lat": 32.104508333,
-   "lon": 34.799161111,
-   "tags": {
-    "wikidata": "Q2899919",
-    "name:en": "Palmach Museum",
-    "name:he": "מוזיאון הפלמ\"ח"
-   },
-   "popularity": 9
-  },
-  {
-   "id": "node/6564590385",
-   "name": "Espresso bar",
+   "id": "geo/11361510170",
+   "name": "Golda",
    "category": "cafe",
-   "lat": 32.0939631,
-   "lon": 34.7907907,
+   "lat": 32.0871915,
+   "lon": 34.7866688,
    "tags": {
-    "cuisine": "international, coffee_shop",
-    "opening_hours": "Mo-Su 07:00-00:00",
-    "website": "https://espressobar.com/",
-    "name:ru": "Эспрессо бар",
-    "name:en": "Espresso bar",
-    "name:he": "אספרסו בר"
+    "opening_hours": "Mo-Su 10:00-23:00",
+    "website": "https://goldaglida.co.il/",
+    "name:ru": "Голда",
+    "name:en": "Golda",
+    "name:he": "גולדה",
+    "cuisine": "ice_cream"
    },
    "popularity": 0
   },
   {
-   "id": "node/384598569",
-   "name": "Coffee Bar",
-   "category": "restaurant",
-   "lat": 32.0619564,
-   "lon": 34.783623,
-   "tags": {
-    "cuisine": "italian",
-    "opening_hours": "Mo-Su 09:00-00:00",
-    "website": "https://www.coffeebar.co.il/",
-    "name:en": "Coffee Bar",
-    "name:he": "קופי בר"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/532054123",
-   "name": "Cafe Cafe",
+   "id": "geo/6227660300",
+   "name": "Dallal",
    "category": "cafe",
-   "lat": 32.0965944,
-   "lon": 34.7727855,
+   "lat": 32.0872596,
+   "lon": 34.7863386,
    "tags": {
-    "cuisine": "coffee_shop",
-    "opening_hours": "Su-We 09:00-00:00,  Th 08:00-00:00,  Fr 08:00-13:30",
-    "website": "https://cafecafe.co.il",
-    "name:en": "Cafe Cafe",
-    "name:he": "קפה קפה"
+    "opening_hours": "Su-Th 07:30-17:00,  Fr-Sa 07:30-16:00",
+    "website": "https://dallal.co.il/",
+    "name:ru": "Далал",
+    "name:en": "Dallal",
+    "name:he": "דלל"
    },
    "popularity": 0
   },
   {
-   "id": "node/681317089",
-   "name": "Matteo",
-   "category": "restaurant",
-   "lat": 32.0743704,
-   "lon": 34.7749665,
-   "tags": {
-    "cuisine": "italian",
-    "opening_hours": "Su-Th 12:00-23:00,  Th-Sa 10:00-00:00",
-    "website": "https://matteo.co.il/en/matteo/",
-    "name:en": "Matteo",
-    "name:he": "מתאו"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/720955813",
+   "id": "geo/720955813",
    "name": "Delicatessen Brassery",
    "category": "restaurant",
    "lat": 32.0805999,
@@ -907,277 +877,22 @@
    "popularity": 0
   },
   {
-   "id": "node/720999416",
-   "name": "Rustico",
-   "category": "restaurant",
-   "lat": 32.0632619,
-   "lon": 34.7711996,
-   "tags": {
-    "cuisine": "italian",
-    "opening_hours": "Su 18:00-22:30,  Mo-Th 18:00-23:00,  Fr 12:30-23:00,  Sa 12:30-22:30",
-    "website": "https://www.rustico.co.il/",
-    "name:en": "Rustico",
-    "name:he": "רוסטיקו"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/721908107",
-   "name": "Benedict",
+   "id": "geo/12190019847",
+   "name": "NOLA American Bakery",
    "category": "cafe",
-   "lat": 32.0636238,
-   "lon": 34.7727479,
+   "lat": 32.0871766,
+   "lon": 34.7747817,
    "tags": {
-    "cuisine": "coffee_shop",
-    "opening_hours": "Mo-Su 08:00-22:00",
-    "website": "https://www.benedict.co.il/pages/בנדיקט-רוטשילד",
-    "name:en": "Benedict",
-    "name:he": "בנדיקט רוטשילד"
+    "cuisine": "bagel, pancake, salad",
+    "opening_hours": "Su-Sa 07:00-16:00",
+    "website": "https://www.nola-b.co.il/",
+    "name:en": "NOLA American Bakery",
+    "name:he": "NOLA American Bakery"
    },
    "popularity": 0
   },
   {
-   "id": "node/902619087",
-   "name": "Baba Yaga",
-   "category": "restaurant",
-   "lat": 32.069314,
-   "lon": 34.7647525,
-   "tags": {
-    "cuisine": "seafood, russian",
-    "website": "https://www.babayaga.co.il/",
-    "name:ru": "Баба Яга",
-    "name:en": "Baba Yaga",
-    "name:he": "באבא יאגה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/904508209",
-   "name": "Cafe Nimrod",
-   "category": "cafe",
-   "lat": 32.0971841,
-   "lon": 34.7734926,
-   "tags": {
-    "cuisine": "coffee_shop",
-    "opening_hours": "Su-Sa 08:00-01:30",
-    "website": "https://cafenimrod.com",
-    "name:en": "Cafe Nimrod",
-    "name:he": "קפה נמרוד"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/1386787886",
-   "name": "sun",
-   "category": "restaurant",
-   "lat": 32.0875618,
-   "lon": 34.8039019,
-   "tags": {
-    "cuisine": "shawarma",
-    "opening_hours": "Mo-Th, Su 11:00-00:00",
-    "website": "https://shemesh-rg.co.il/",
-    "name:en": "sun",
-    "name:he": "שמש"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/1989338503",
-   "name": "Petrozilia",
-   "category": "restaurant",
-   "lat": 32.0642403,
-   "lon": 34.7748144,
-   "tags": {
-    "cuisine": "meat",
-    "opening_hours": "Su-Th 11:00-18:00",
-    "website": "https://petrozilia.co.il/",
-    "name:en": "Petrozilia",
-    "name:he": "פטרוזיליה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/2079180765",
-   "name": "Anita Gelato",
-   "category": "cafe",
-   "lat": 32.0626968,
-   "lon": 34.7664412,
-   "tags": {
-    "opening_hours": "Mo-Su 08:00-24:00",
-    "website": "https://www.anita-gelato.com/our-locations/tel-aviv-neve-tsedek-40-shabazi-st/",
-    "name:en": "Anita Gelato",
-    "name:he": "אניטה",
-    "cuisine": "ice_cream"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/2079195330",
-   "name": "Men Tenten",
-   "category": "restaurant",
-   "lat": 32.064139,
-   "lon": 34.771453,
-   "tags": {
-    "cuisine": "japanese, ramen, sushi",
-    "opening_hours": "Sa-Tu 12:00-01:00,  We, Fr 12:00-02:00,  Th 12:00-03:00",
-    "website": "https://www.mentententlv.com",
-    "name:en": "Men Tenten",
-    "name:he": "מנטנטן"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/2079202591",
-   "name": "Makom Shel Basar (The Place for Meat)",
-   "category": "restaurant",
-   "lat": 32.063542,
-   "lon": 34.768453,
-   "tags": {
-    "cuisine": "steak_house, local",
-    "opening_hours": "Mo-Sa 12:00-00:00",
-    "website": "http://www.makomshelbasar.rest-e.co.il",
-    "name:en": "Makom Shel Basar (The Place for Meat)",
-    "name:he": "מקום של בשר"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/2322594229",
-   "name": "Max Brenner",
-   "category": "cafe",
-   "lat": 32.064101,
-   "lon": 34.7741859,
-   "tags": {
-    "cuisine": "chocolate",
-    "opening_hours": "Su-We 09:00-00:00,  Th-Fr 09:00-02:00,  Sa 09:00-00:00",
-    "website": "https://max-brenner.co.il",
-    "name:en": "Max Brenner",
-    "name:he": "מקס ברנר"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/2821415024",
-   "name": "Abushdid",
-   "category": "restaurant",
-   "lat": 32.061867,
-   "lon": 34.7759127,
-   "tags": {
-    "cuisine": "middle_eastern",
-    "opening_hours": "19:00-02:30",
-    "website": "https://www.facebook.com/abushdid",
-    "name:en": "Abushdid",
-    "name:he": "אבושדיד"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/3928116060",
-   "name": "הבית התאילנדי",
-   "category": "restaurant",
-   "lat": 32.0776757,
-   "lon": 34.7682139,
-   "tags": {
-    "cuisine": "thai",
-    "opening_hours": "12:00 - 23:00",
-    "wikidata": "Q6827573",
-    "website": "https://www.thai-house.co.il/",
-    "name:he": "הבית התאילנדי"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/4666623690",
-   "name": "claro;",
-   "category": "restaurant",
-   "lat": 32.0704572,
-   "lon": 34.7878981,
-   "tags": {
-    "cuisine": "mediterranean",
-    "opening_hours": "Su-Th 12:00-02:00,  Fr-Sa 09:00-02:00",
-    "website": "https://www.clarotlv.com/",
-    "name:en": "claro, ",
-    "name:he": "קלארו"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/4900327064",
-   "name": "Tamara",
-   "category": "cafe",
-   "lat": 32.082187,
-   "lon": 34.7712168,
-   "tags": {
-    "opening_hours": "Mo-Su 10:00-00:00",
-    "website": "https://facebook.com/tamara.telaviv",
-    "name:en": "Tamara",
-    "name:he": "תמרה",
-    "cuisine": "ice_cream"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/5604755602",
-   "name": "26 hamburger gourmet",
-   "category": "restaurant",
-   "lat": 32.062671,
-   "lon": 34.7771146,
-   "tags": {
-    "cuisine": "burger",
-    "opening_hours": "Su-Sa 12:00-00:00",
-    "website": "https://www.hamburgergourmet26.com",
-    "name:en": "26 hamburger gourmet",
-    "name:he": "המבורגר גורמה 26"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/5604815954",
-   "name": "Cafe Barzilay",
-   "category": "cafe",
-   "lat": 32.0623776,
-   "lon": 34.7752236,
-   "tags": {
-    "cuisine": "coffee_shop",
-    "opening_hours": "Sa-Th 07:00-20:00,  Fr 07:00-15:00",
-    "website": "https://coffeeorg.co/",
-    "name:en": "Cafe Barzilay",
-    "name:he": "קפה ברזילי"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/6041389430",
-   "name": "Goomba",
-   "category": "restaurant",
-   "lat": 32.0689043,
-   "lon": 34.7936347,
-   "tags": {
-    "cuisine": "italian",
-    "opening_hours": "Su-Sa 12:00-23:00",
-    "website": "https://goomba.co.il/tel-aviv/",
-    "name:en": "Goomba",
-    "name:he": "גומבה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/6106433727",
-   "name": "Prozdor",
-   "category": "restaurant",
-   "lat": 32.0790777,
-   "lon": 34.7685429,
-   "tags": {
-    "cuisine": "burger",
-    "opening_hours": "Mo-Su 12:00-00:00",
-    "website": "https://www.prozdor.co.il/",
-    "name:en": "Prozdor",
-    "name:he": "פרוזדור"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/6150200748",
+   "id": "geo/6150200748",
    "name": "SUSU & Sons",
    "category": "restaurant",
    "lat": 32.0845692,
@@ -1192,7 +907,7 @@
    "popularity": 0
   },
   {
-   "id": "node/6406434987",
+   "id": "geo/6406434987",
    "name": "Goocha",
    "category": "restaurant",
    "lat": 32.0846943,
@@ -1207,82 +922,37 @@
    "popularity": 0
   },
   {
-   "id": "node/6578423186",
-   "name": "TORII",
-   "category": "restaurant",
-   "lat": 32.0752021,
-   "lon": 34.8088752,
-   "tags": {
-    "cuisine": "asian",
-    "opening_hours": "Su-Sa 12:00-24:00",
-    "website": "https://torii.co.il/טורי-גבעתיים/",
-    "name:en": "TORII",
-    "name:he": "טורי סושי בר"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/8302822753",
-   "name": "Deda",
-   "category": "restaurant",
-   "lat": 32.0760993,
-   "lon": 34.7679253,
-   "tags": {
-    "cuisine": "georgian",
-    "website": "https://www.deda.co.il/",
-    "name:ru": "Деда",
-    "name:en": "Deda",
-    "name:he": "דדה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/9667740517",
-   "name": "Yonita",
+   "id": "geo/5619074223",
+   "name": "Loveat",
    "category": "cafe",
-   "lat": 32.0683934,
-   "lon": 34.7698243,
+   "lat": 32.0893585,
+   "lon": 34.7756754,
    "tags": {
-    "cuisine": "Israeli",
-    "opening_hours": "Mo, Tu, Su 08:30-16:30,  We-Fr 08:30-17:00",
-    "website": "https://yonita.click2eat.co.il",
-    "name:en": "Yonita",
-    "name:he": "יוניתה"
+    "cuisine": "sandwich",
+    "opening_hours": "Sa 08:00-17:00,  Mo-Th, Su 07:00-18:00,  Fr 07:00-16:00",
+    "website": "https://loveat.co.il/",
+    "name:en": "Loveat",
+    "name:he": "Loveat"
    },
    "popularity": 0
   },
   {
-   "id": "node/9833787217",
-   "name": "Port 19",
-   "category": "restaurant",
-   "lat": 32.0612969,
-   "lon": 34.7702486,
+   "id": "geo/11169886012",
+   "name": "Aroma Espresso Bar",
+   "category": "cafe",
+   "lat": 32.0816034,
+   "lon": 34.789293,
    "tags": {
-    "cuisine": "burger, hot_dog",
-    "opening_hours": "Su 12:00-23:00,  Mo-Fr 12:00-03:00,  Sa 12:00-00:00",
-    "website": "https://port-19.co.il/",
-    "name:en": "Port 19",
-    "name:he": "פורט 19"
+    "cuisine": "coffee_shop",
+    "opening_hours": "Su-Th 06:30-22:00,  Fr 06:30-16:30",
+    "website": "https://www.aroma.co.il/store/%d7%95%d7%99%d7%a6%d7%9e%d7%9f-%d7%a1%d7%99%d7%98%d7%99-%d7%90%d7%99%d7%9b%d7%99%d7%9c%d7%95%d7%91/",
+    "name:en": "Aroma Espresso Bar",
+    "name:he": "ארומה"
    },
    "popularity": 0
   },
   {
-   "id": "node/10034263918",
-   "name": "Meet Bar Burger - Dizengoff",
-   "category": "restaurant",
-   "lat": 32.0783465,
-   "lon": 34.773627,
-   "tags": {
-    "cuisine": "burger",
-    "opening_hours": "Mo-Su 12:00-00:00",
-    "website": "https://www.mbburgers.com",
-    "name:en": "Meet Bar Burger - Dizengoff",
-    "name:he": "מיט בר בורגר - דיזינגוף"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/10969247136",
+   "id": "geo/10969247136",
    "name": "Halevantini",
    "category": "restaurant",
    "lat": 32.08701,
@@ -1297,377 +967,82 @@
    "popularity": 0
   },
   {
-   "id": "node/11684986013",
-   "name": "Jango",
-   "category": "restaurant",
-   "lat": 32.0702658,
-   "lon": 34.7696476,
-   "tags": {
-    "cuisine": "burger, meat",
-    "opening_hours": "Su-Th 18:00-00:00,  Fr-Sa 12:00-00:00",
-    "website": "https://www.jango-telaviv.co.il/",
-    "name:en": "Jango",
-    "name:he": "ג'אנגו"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12114473827",
-   "name": "Trigger Meat & Wine",
-   "category": "restaurant",
-   "lat": 32.0652524,
-   "lon": 34.771668,
-   "tags": {
-    "cuisine": "meat",
-    "opening_hours": "Su-Sa 12:00-23:00",
-    "website": "https://www.trigertlv.co.il",
-    "name:en": "Trigger Meat & Wine",
-    "name:he": "טריגר בשר ויין"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12114477414",
-   "name": "Goshen",
-   "category": "restaurant",
-   "lat": 32.0655981,
-   "lon": 34.7706239,
-   "tags": {
-    "cuisine": "meat",
-    "opening_hours": "Su-Th 12:00-22:30,  Sa (sunset+01:00)+",
-    "website": "https://goshentlv.co.il/",
-    "name:en": "Goshen",
-    "name:he": "גשן"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12434574007",
-   "name": "Lava",
-   "category": "restaurant",
-   "lat": 32.0609276,
-   "lon": 34.7702121,
-   "tags": {
-    "cuisine": "italian",
-    "opening_hours": "Su-Tu 18:00-23:00,  We-Sa 18:00-24:00",
-    "website": "https://www.instagram.com/lavatelaviv/",
-    "name:en": "Lava",
-    "name:he": "לאבה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12588113205",
-   "name": "Kansai",
-   "category": "restaurant",
-   "lat": 32.0686512,
-   "lon": 34.7942192,
-   "tags": {
-    "cuisine": "sushi",
-    "opening_hours": "Su-Th 11:00-23:00,  Sa (sunset+01:00)-23:00",
-    "website": "https://kansai.co.il/telaviv/",
-    "name:en": "Kansai",
-    "name:he": "קנסאי"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12737262824",
-   "name": "Zozobra",
-   "category": "restaurant",
-   "lat": 32.0692572,
-   "lon": 34.7853729,
-   "tags": {
-    "cuisine": "asian",
-    "opening_hours": "Su-We 12:00-22:00,  Th-Sa 12:00-22:30",
-    "website": "https://zozobra.co.il/",
-    "name:en": "Zozobra",
-    "name:he": "זוזוברה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/558702490",
-   "name": "Mul-Yam",
-   "category": "restaurant",
-   "lat": 32.1003492,
-   "lon": 34.7746207,
-   "tags": {
-    "cuisine": "fish",
-    "wikidata": "Q6933698",
-    "name:en": "Mul-Yam",
-    "name:he": "מול-ים"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/1207157736",
-   "name": "Fish Market by Meatos",
-   "category": "restaurant",
-   "lat": 32.0774314,
-   "lon": 34.7894711,
-   "tags": {
-    "cuisine": "seafood, greek",
-    "website": "https://fishmarket-tlv.co.il/",
-    "name:en": "Fish Market by Meatos",
-    "name:he": "פיש מרקט מבית מיטוס"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/1368786620",
-   "name": "Montana Ice Cream",
+   "id": "geo/11169880831",
+   "name": "Roladin",
    "category": "cafe",
-   "lat": 32.0990118,
-   "lon": 34.7760179,
+   "lat": 32.0816593,
+   "lon": 34.7897501,
    "tags": {
-    "wikidata": "Q6976511",
-    "name:en": "Montana Ice Cream",
-    "name:he": "גלידה מונטנה",
+    "cuisine": "coffee_shop",
+    "opening_hours": "Su-Th 06:30-21:00,  Fr 06:30-15:00",
+    "website": "https://www.roladin.co.il/%D7%A1%D7%A0%D7%99%D7%A4%D7%99%D7%9D/%D7%90%D7%99%D7%9B%D7%99%D7%9C%D7%95%D7%91-%D7%95%D7%99%D7%99%D7%A6%D7%9E%D7%9F-%D7%A1%D7%99%D7%98%D7%99/",
+    "name:en": "Roladin",
+    "name:he": "רולדין"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/10932046652",
+   "name": "Kapara Mio",
+   "category": "restaurant",
+   "lat": 32.0778393,
+   "lon": 34.7779888,
+   "tags": {
+    "cuisine": "italian, pasta, salad",
+    "opening_hours": "Su-Th 12:30-16:30, 17:00-23:30,  Sa 18:00-23:30,  ",
+    "website": "https://www.instagram.com/kaparamio/",
+    "name:en": "Kapara Mio",
+    "name:he": "Kapara Mio"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/10969248308",
+   "name": "Mochikva",
+   "category": "cafe",
+   "lat": 32.0827708,
+   "lon": 34.7712232,
+   "tags": {
+    "cuisine": "bubble_tea",
+    "opening_hours": "Su-Th 12:00-21:00,  Fr 11:00-15:30",
+    "website": "https://www.mochikva.com",
+    "name:en": "Mochikva",
+    "name:he": "Mochikva"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4900327064",
+   "name": "Tamara",
+   "category": "cafe",
+   "lat": 32.082187,
+   "lon": 34.7712168,
+   "tags": {
+    "opening_hours": "Mo-Su 10:00-00:00",
+    "website": "https://facebook.com/tamara.telaviv",
+    "name:en": "Tamara",
+    "name:he": "תמרה",
     "cuisine": "ice_cream"
    },
    "popularity": 0
   },
   {
-   "id": "node/2079011985",
-   "name": "Magazzino",
+   "id": "geo/10034263918",
+   "name": "Meet Bar Burger - Dizengoff",
    "category": "restaurant",
-   "lat": 32.0635477,
-   "lon": 34.7794789,
-   "tags": {
-    "cuisine": "italian, cake, dessert",
-    "opening_hours": "Su-Sa 12:00-00:00",
-    "website": "https://www.magazzino.co.il",
-    "name:en": "Magazzino"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/2142604529",
-   "name": "Panama Pizza",
-   "category": "restaurant",
-   "lat": 32.0939525,
-   "lon": 34.7832313,
-   "tags": {
-    "cuisine": "pizza",
-    "website": "https://www.panamapizza.co.il/",
-    "name:en": "Panama Pizza",
-    "name:he": "פנמה פיצה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/2288503811",
-   "name": "M25",
-   "category": "restaurant",
-   "lat": 32.1068319,
-   "lon": 34.7971188,
-   "tags": {
-    "cuisine": "burger, steak_house, kebab, grill",
-    "opening_hours": "Mo-Sa 12:00-23:00",
-    "website": "https://m25meat.co.il/brodetzki/",
-    "name:en": "M25"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/3465151092",
-   "name": "Piazza Rustico",
-   "category": "restaurant",
-   "lat": 32.0730337,
-   "lon": 34.7862995,
-   "tags": {
-    "cuisine": "italian",
-    "opening_hours": "Su-Sa 12:00-22:00",
-    "website": "https://www.rustico.co.il/",
-    "name:en": "Piazza Rustico"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/4253786262",
-   "name": "בית איטלקי",
-   "category": "restaurant",
-   "lat": 32.0618538,
-   "lon": 34.7669901,
-   "tags": {
-    "cuisine": "italian",
-    "opening_hours": "09:00-23:30",
-    "website": "http://www.italian-house.co.il/mobile/",
-    "name:he": "בית איטלקי"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/4263469840",
-   "name": "Breakfast at Riverside",
-   "category": "cafe",
-   "lat": 32.0966111,
-   "lon": 34.7794174,
-   "tags": {
-    "cuisine": "breakfast",
-    "opening_hours": "09:30-13:00,  Sa-Su off",
-    "website": "https://www.riverside.co.il/",
-    "name:en": "Breakfast at Riverside"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/4421914369",
-   "name": "Shaurma Roch-haIr",
-   "category": "restaurant",
-   "lat": 32.0597281,
-   "lon": 34.7786851,
-   "tags": {
-    "cuisine": "regional",
-    "opening_hours": "10:00-23:00",
-    "name:en": "Shaurma Roch-haIr",
-    "name:he": "שווארמה ראש העיר"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/4422814389",
-   "name": "Taqueria",
-   "category": "restaurant",
-   "lat": 32.0628943,
-   "lon": 34.7765626,
-   "tags": {
-    "cuisine": "mexican",
-    "opening_hours": "Su-Sa 12:00-24:00",
-    "website": "https://www.taqueria.co.il/",
-    "name:en": "Taqueria"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/4486596789",
-   "name": "BBB",
-   "category": "restaurant",
-   "lat": 32.0694669,
-   "lon": 34.7937823,
+   "lat": 32.0783465,
+   "lon": 34.773627,
    "tags": {
     "cuisine": "burger",
-    "website": "https://burgus.co.il/?item=24&section=3",
-    "name:en": "BBB",
-    "name:he": "בורגוס בורגר בר"
+    "opening_hours": "Mo-Su 12:00-00:00",
+    "website": "https://www.mbburgers.com",
+    "name:en": "Meet Bar Burger - Dizengoff",
+    "name:he": "מיט בר בורגר - דיזינגוף"
    },
    "popularity": 0
   },
   {
-   "id": "node/4958503425",
-   "name": "Minna Tomei",
-   "category": "restaurant",
-   "lat": 32.0704848,
-   "lon": 34.7865199,
-   "tags": {
-    "cuisine": "asian",
-    "opening_hours": "Su-Sa 12:00-00:00",
-    "name:en": "Minna Tomei",
-    "name:he": "מינה טומיי"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/5273498821",
-   "name": "Saluf and Sons",
-   "category": "restaurant",
-   "lat": 32.0601965,
-   "lon": 34.7725002,
-   "tags": {
-    "cuisine": "yemenite",
-    "opening_hours": "Su-Th 11:00-17:00,  Fr 09:00-16:00",
-    "website": "https://salufandsons.co.il",
-    "name:he": "סאלוף ובניו"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/5600793021",
-   "name": "Arte Italian Ice-cream",
-   "category": "cafe",
-   "lat": 32.0683252,
-   "lon": 34.7701261,
-   "tags": {
-    "website": "https://arteglideria.com/",
-    "name:en": "Arte Italian Ice-cream",
-    "name:he": "ארטה גלידה",
-    "cuisine": "ice_cream"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/5604815956",
-   "name": "Azura",
-   "category": "restaurant",
-   "lat": 32.0625446,
-   "lon": 34.7751965,
-   "tags": {
-    "cuisine": "turkish",
-    "opening_hours": "Su-Th 09:00-17:00,  Fr 11:00-16:00",
-    "name:en": "Azura",
-    "name:he": "אזורה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/5619074223",
-   "name": "Loveat",
-   "category": "cafe",
-   "lat": 32.0893585,
-   "lon": 34.7756754,
-   "tags": {
-    "cuisine": "sandwich",
-    "opening_hours": "Sa 08:00-17:00,  Mo-Th, Su 07:00-18:00,  Fr 07:00-16:00",
-    "website": "https://loveat.co.il/",
-    "name:en": "Loveat"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/5920233936",
-   "name": "Sumesa",
-   "category": "restaurant",
-   "lat": 32.0828111,
-   "lon": 34.799941,
-   "tags": {
-    "cuisine": "mediterranean",
-    "website": "https://sumesa.co.il/",
-    "name:en": "Sumesa",
-    "name:he": "סומסה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/6005282986",
-   "name": "Balinjera",
-   "category": "restaurant",
-   "lat": 32.0698574,
-   "lon": 34.7665593,
-   "tags": {
-    "cuisine": "ethiopian",
-    "opening_hours": "Su-Th 12:00-23:00,  Fr 11:00-17:00,  Sa 09:15-23:30",
-    "website": "https://balinjera.com/",
-    "name:en": "Balinjera"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/7069646328",
-   "name": "HaTraklin",
-   "category": "restaurant",
-   "lat": 32.0616522,
-   "lon": 34.7686466,
-   "tags": {
-    "cuisine": "steak_house",
-    "website": "https://hatraklin.co.il/",
-    "name:en": "HaTraklin",
-    "name:he": "הטרקלין"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/7088100847",
+   "id": "geo/7088100847",
    "name": "Fat Cow",
    "category": "restaurant",
    "lat": 32.09463,
@@ -1675,41 +1050,28 @@
    "tags": {
     "cuisine": "burger",
     "opening_hours": "Su-Sa 12:00-24:00",
-    "wikidata": "Q96249637",
-    "name:en": "Fat Cow"
+    "name:en": "Fat Cow",
+    "name:he": "Fat Cow",
+    "website": "https://www.fatcow.co.il"
    },
    "popularity": 0
   },
   {
-   "id": "node/8518709288",
-   "name": "Cafe Haruzim",
-   "category": "cafe",
-   "lat": 32.0896719,
-   "lon": 34.8070775,
-   "tags": {
-    "cuisine": "coffee_shop",
-    "opening_hours": "Mo-Th, Su 07:00-20:00,  Fr 07:00-14:00,  Sa 07:00-18:00",
-    "name:en": "Cafe Haruzim",
-    "name:he": "קפה חרוזים"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/9190590717",
-   "name": "Japanika",
+   "id": "geo/4486515206",
+   "name": "The Streets",
    "category": "restaurant",
-   "lat": 32.0825799,
-   "lon": 34.8017347,
+   "lat": 32.0850605,
+   "lon": 34.7819181,
    "tags": {
-    "cuisine": "asian, japanese",
-    "website": "https://www.japanika.net/",
-    "name:en": "Japanika",
-    "name:he": "ג'פניקה"
+    "cuisine": "breakfast",
+    "website": "http://thestreets.co.il/streets-ibn-gbirol/",
+    "name:en": "The Streets",
+    "name:he": "The Streets"
    },
    "popularity": 0
   },
   {
-   "id": "node/9350046743",
+   "id": "geo/9350046743",
    "name": "Metuka",
    "category": "cafe",
    "lat": 32.0849534,
@@ -1723,105 +1085,7 @@
    "popularity": 0
   },
   {
-   "id": "node/9597836918",
-   "name": "Olivery",
-   "category": "restaurant",
-   "lat": 32.0765597,
-   "lon": 34.7856456,
-   "tags": {
-    "cuisine": "italian, pasta, pizza, seafood, spanish",
-    "website": "https://www.olivery.co.il",
-    "name:en": "Olivery",
-    "name:he": "אוליברי"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/10279175910",
-   "name": "Coffee Point",
-   "category": "cafe",
-   "lat": 32.0904411,
-   "lon": 34.7760033,
-   "tags": {
-    "cuisine": "breakfast, cake, coffee_shop, local, russian",
-    "opening_hours": "Su-Th 07:00-19:00,  Fr 07:00-15:00",
-    "name:en": "Coffee Point",
-    "name:he": "קפה פוינט"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/10778245405",
-   "name": "Pizza Lila",
-   "category": "restaurant",
-   "lat": 32.0603782,
-   "lon": 34.7721035,
-   "tags": {
-    "cuisine": "pizza",
-    "opening_hours": "Sa-Th 09:00-23:00",
-    "name:en": "Pizza Lila",
-    "name:he": "פיצה לילה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/10931741105",
-   "name": "The Green Roll: Vegan Sushi Bar",
-   "category": "restaurant",
-   "lat": 32.0638509,
-   "lon": 34.7711146,
-   "tags": {
-    "cuisine": "japanese, sushi",
-    "website": "https://thegreenroll.co.il",
-    "name:en": "The Green Roll: Vegan Sushi Bar",
-    "name:he": "גרין רול סושי בק"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/10932046652",
-   "name": "Kapara Mio",
-   "category": "restaurant",
-   "lat": 32.0778393,
-   "lon": 34.7779888,
-   "tags": {
-    "cuisine": "italian, pasta, salad",
-    "opening_hours": "Su-Th 12:30-16:30, 17:00-23:30,  Sa 18:00-23:30,  ",
-    "website": "https://www.instagram.com/kaparamio/",
-    "name:en": "Kapara Mio"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/10969248308",
-   "name": "Mochikva",
-   "category": "cafe",
-   "lat": 32.0827708,
-   "lon": 34.7712232,
-   "tags": {
-    "cuisine": "bubble_tea",
-    "opening_hours": "Su-Th 12:00-21:00,  Fr 11:00-15:30",
-    "website": "https://www.mochikva.com",
-    "name:en": "Mochikva"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/11032180205",
-   "name": "Lai Fu",
-   "category": "restaurant",
-   "lat": 32.0767097,
-   "lon": 34.7704277,
-   "tags": {
-    "cuisine": "japanese",
-    "website": "https://laifu.co.il/",
-    "name:en": "Lai Fu",
-    "name:he": "ליי פו"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/11361520669",
+   "id": "geo/11361520669",
    "name": "Esterica",
    "category": "restaurant",
    "lat": 32.0872136,
@@ -1835,105 +1099,35 @@
    "popularity": 0
   },
   {
-   "id": "node/11607487058",
-   "name": "Frame Chef & Sushi Bar",
-   "category": "restaurant",
-   "lat": 32.0645061,
-   "lon": 34.7861616,
+   "id": "geo/12809524285",
+   "name": "Cafe Dizengoff",
+   "category": "cafe",
+   "lat": 32.0857649,
+   "lon": 34.7747866,
    "tags": {
-    "cuisine": "cafe, sushi, burger",
-    "website": "https://frame-sushibar.co.il/",
-    "name:en": "Frame Chef & Sushi Bar",
-    "name:he": "פריים שף וסושי"
+    "opening_hours": "Su-Sa 08:00-00:00",
+    "website": "https://www.cafe-dizengoff.com/",
+    "name:en": "Cafe Dizengoff",
+    "name:he": "קפה דיזנגוף"
    },
    "popularity": 0
   },
   {
-   "id": "node/11681574120",
-   "name": "Eats Cafeteria",
+   "id": "geo/11198410837",
+   "name": "Geleteria Siciliana",
    "category": "cafe",
-   "lat": 32.0693868,
-   "lon": 34.7724078,
+   "lat": 32.0847988,
+   "lon": 34.7745601,
    "tags": {
-    "cuisine": "coffee_shop",
-    "website": "https://www.eatscafeteria.com",
-    "name:en": "Eats Cafeteria",
-    "name:he": "איטס קפיטריה"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12116666623",
-   "name": "Cassata",
-   "category": "cafe",
-   "lat": 32.0608449,
-   "lon": 34.7688807,
-   "tags": {
-    "opening_hours": "Su-We 12:00-24:00, Th 12:00-01:00, Fr 11:00-24:00",
-    "name:en": "Cassata",
-    "name:he": "קסטה",
+    "opening_hours": "Su-Sa 11:00-00:00",
+    "website": "http://Geleteria.co.il",
+    "name:en": "Geleteria Siciliana",
     "cuisine": "ice_cream"
    },
    "popularity": 0
   },
   {
-   "id": "node/12190019847",
-   "name": "NOLA American Bakery",
-   "category": "cafe",
-   "lat": 32.0871766,
-   "lon": 34.7747817,
-   "tags": {
-    "cuisine": "bagel, pancake, salad",
-    "opening_hours": "Su-Sa 07:00-16:00",
-    "website": "https://www.nola-b.co.il/",
-    "name:en": "NOLA American Bakery"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12505185832",
-   "name": "Paradiso Del Gelato",
-   "category": "cafe",
-   "lat": 32.0709116,
-   "lon": 34.7708417,
-   "tags": {
-    "opening_hours": "Su-Mo 10:30-21:30,  Tu-Th, Sa 10:30-21:30,  Fr 10:30-22:30",
-    "name:en": "Paradiso Del Gelato",
-    "name:he": "פרדיסו דל ג׳לטו",
-    "cuisine": "ice_cream"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12588129401",
-   "name": "Middle East",
-   "category": "restaurant",
-   "lat": 32.0684759,
-   "lon": 34.7938489,
-   "tags": {
-    "cuisine": "middle_eastern",
-    "opening_hours": "Su-Th 10:00-17:00",
-    "name:en": "Middle East",
-    "name:he": "מידל איסט"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12593349659",
-   "name": "Guido",
-   "category": "restaurant",
-   "lat": 32.0844056,
-   "lon": 34.7736355,
-   "tags": {
-    "cuisine": "italian",
-    "opening_hours": "Su-Sa 12:00-23:00",
-    "name:en": "Guido",
-    "name:he": "גווידו"
-   },
-   "popularity": 0
-  },
-  {
-   "id": "node/12809538406",
+   "id": "geo/12809538406",
    "name": "Kirsh Cafe",
    "category": "cafe",
    "lat": 32.0862449,
@@ -1947,21 +1141,493 @@
    "popularity": 0
   },
   {
-   "id": "node/12825521124",
-   "name": "Riva Reno",
-   "category": "cafe",
-   "lat": 32.0689775,
-   "lon": 34.7701333,
+   "id": "geo/777400974",
+   "name": "Meat Bar",
+   "category": "restaurant",
+   "lat": 32.0791936,
+   "lon": 34.7801891,
    "tags": {
-    "opening_hours": "Sa-We 12:00-00:00, Th-Fr 12:00-02:00",
-    "name:en": "Riva Reno",
-    "name:he": "ריבה רנו",
-    "cuisine": "ice_cream"
+    "opening_hours": "Fr-We 12:00-23:30,  Th 12:00-00:00",
+    "website": "https://meatbar.co.il/%D7%9E%D7%99%D7%98%D7%91%D7%A8-%D7%AA%D7%9C-%D7%90%D7%91%D7%99%D7%91/",
+    "name:en": "Meat Bar",
+    "name:he": "Meat Bar"
    },
    "popularity": 0
   },
   {
-   "id": "node/352905218",
+   "id": "geo/12593349659",
+   "name": "Guido",
+   "category": "restaurant",
+   "lat": 32.0844056,
+   "lon": 34.7736355,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Su-Sa 12:00-23:00",
+    "name:en": "Guido",
+    "name:he": "גווידו"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/10279175910",
+   "name": "Coffee Point",
+   "category": "cafe",
+   "lat": 32.0904411,
+   "lon": 34.7760033,
+   "tags": {
+    "cuisine": "breakfast, cake, coffee_shop, local, russian",
+    "opening_hours": "Su-Th 07:00-19:00,  Fr 07:00-15:00",
+    "name:en": "Coffee Point",
+    "name:he": "קפה פוינט"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13201707102",
+   "name": "Anicca",
+   "category": "cafe",
+   "lat": 32.0816342,
+   "lon": 34.7739638,
+   "tags": {
+    "opening_hours": "Su-Th 08:30-23:00,  Fr 8:30-16:30",
+    "website": "https://www.anicca.co.il/",
+    "name:en": "Anicca",
+    "name:he": "אניצ'ה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4988213724",
+   "name": "Anastasia",
+   "category": "restaurant",
+   "lat": 32.0795681,
+   "lon": 34.7749563,
+   "tags": {
+    "opening_hours": "Mo-Th, Su 08:30-22:00,  Fr 08:30-16:30,  Sa 09:30-16:00",
+    "website": "https://www.anastasiatlv.co.il",
+    "name:en": "Anastasia",
+    "name:he": "אנסטסיה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9865541170",
+   "name": "HaOgen",
+   "category": "cafe",
+   "lat": 32.0798913,
+   "lon": 34.7744058,
+   "tags": {
+    "opening_hours": "Su-To 07:00-19:00,  Fr 07:00-13:00",
+    "website": "https://haogentlv.com/עברית",
+    "name:en": "HaOgen",
+    "name:he": "העוגן"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2142604529",
+   "name": "Panama Pizza",
+   "category": "restaurant",
+   "lat": 32.0939525,
+   "lon": 34.7832313,
+   "tags": {
+    "cuisine": "pizza",
+    "website": "https://www.panamapizza.co.il/",
+    "name:en": "Panama Pizza",
+    "name:he": "פנמה פיצה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1717768353",
+   "name": "Zorik",
+   "category": "cafe",
+   "lat": 32.0937119,
+   "lon": 34.7850833,
+   "tags": {
+    "opening_hours": "06:00-01:30",
+    "website": "https://www.cafezorik.co.il/",
+    "name:en": "Zorik",
+    "name:he": "זוריק"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5291178728",
+   "name": "Cofix",
+   "category": "cafe",
+   "lat": 32.0789883,
+   "lon": 34.7743682,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "name:ru": "Кофикс",
+    "name:en": "Cofix",
+    "name:he": "קופיקס"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1717768356",
+   "name": "Timothy Cafe",
+   "category": "cafe",
+   "lat": 32.0942105,
+   "lon": 34.7833009,
+   "tags": {
+    "opening_hours": "07:15-23:00",
+    "website": "https://www.facebook.com/timothycafetlv/",
+    "name:en": "Timothy Cafe",
+    "name:he": "קפה טימותי"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6994403485",
+   "name": "Cafelix",
+   "category": "cafe",
+   "lat": 32.0774155,
+   "lon": 34.7766313,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "opening_hours": "Mo-Su 07:00-19:00",
+    "website": "https://cafelix.de/",
+    "name:en": "Cafelix"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2079006787",
+   "name": "Malka",
+   "category": "restaurant",
+   "lat": 32.07829,
+   "lon": 34.788954,
+   "tags": {
+    "opening_hours": "Su-Th 12:00-16:00,18:00-00:00",
+    "website": "https://ontopo.co.il/malka",
+    "name:en": "Malka",
+    "name:he": "מלכה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9597836918",
+   "name": "Olivery",
+   "category": "restaurant",
+   "lat": 32.0765597,
+   "lon": 34.7856456,
+   "tags": {
+    "cuisine": "italian, pasta, pizza, seafood, spanish",
+    "website": "https://www.olivery.co.il",
+    "name:en": "Olivery",
+    "name:he": "אוליברי"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5288387421",
+   "name": "Wok Republic",
+   "category": "restaurant",
+   "lat": 32.0753396,
+   "lon": 34.7825448,
+   "tags": {
+    "cuisine": "asian",
+    "opening_hours": "Mo-We, Su 11:00-00:00,  Th-Sa 11:00-02:00",
+    "website": "https://wok-republic.com",
+    "name:en": "Wok Republic"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/450524210",
+   "name": "Ernesto",
+   "category": "restaurant",
+   "lat": 32.0816185,
+   "lon": 34.7708627,
+   "tags": {
+    "cuisine": "italian",
+    "opening_hours": "Mo-Su 12:30-23:30",
+    "name:en": "Ernesto",
+    "name:he": "Ernesto"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1207157736",
+   "name": "Fish Market by Meatos",
+   "category": "restaurant",
+   "lat": 32.0774314,
+   "lon": 34.7894711,
+   "tags": {
+    "cuisine": "seafood, greek",
+    "website": "https://fishmarket-tlv.co.il/",
+    "name:en": "Fish Market by Meatos",
+    "name:he": "פיש מרקט מבית מיטוס"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6771850686",
+   "name": "Jekyll and Hyde",
+   "category": "cafe",
+   "lat": 32.0775739,
+   "lon": 34.7738632,
+   "tags": {
+    "opening_hours": "Mo-Th 08:00-00:00,  Fr 09:00-22:00,  Sa 10:30-00:30,  Su 09:00-00:00",
+    "website": "https://www.facebook.com/Hydetlv/",
+    "name:en": "Jekyll and Hyde",
+    "name:he": "Jekyll and Hyde"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7194886836",
+   "name": "Alternative",
+   "category": "restaurant",
+   "lat": 32.0750294,
+   "lon": 34.7838325,
+   "tags": {
+    "opening_hours": "Su-Th 07:30-24:00,  Fr 07:00-15:30,  Sa 20:00-24:00",
+    "website": "http://alter-native.co.il",
+    "name:en": "Alternative",
+    "name:he": "אלתרנתיב"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2488604195",
+   "name": "Eazy Cafe",
+   "category": "cafe",
+   "lat": 32.0857652,
+   "lon": 34.779067,
+   "tags": {
+    "website": "https://www.eazycafe.co.il/",
+    "name:en": "Eazy Cafe",
+    "name:he": "Eazy Cafe"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12722235801",
+   "name": "Café Eva",
+   "category": "cafe",
+   "lat": 32.0887442,
+   "lon": 34.7822777,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "name:en": "Café Eva",
+    "name:he": "קפה אווה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2079042219",
+   "name": "Hamanya cafe",
+   "category": "cafe",
+   "lat": 32.089902,
+   "lon": 34.780465,
+   "tags": {
+    "opening_hours": "Su-Th 07:00-22:00,  Fr 07:00-15:00",
+    "name:en": "Hamanya cafe",
+    "name:he": "Hamanya cafe"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13301622273",
+   "name": "Eats Cafeteria",
+   "category": "cafe",
+   "lat": 32.0837848,
+   "lon": 34.7763077,
+   "tags": {
+    "website": "https://www.eatscafeteria.com/ben-gurion",
+    "name:en": "Eats Cafeteria",
+    "name:he": "איטס"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2837962901",
+   "name": "PokeShop",
+   "category": "restaurant",
+   "lat": 32.079391,
+   "lon": 34.7815197,
+   "tags": {
+    "cuisine": "hawaiian",
+    "name:en": "PokeShop",
+    "name:he": "PokeShop"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/777400975",
+   "name": "Gusto",
+   "category": "restaurant",
+   "lat": 32.0793622,
+   "lon": 34.7797523,
+   "tags": {
+    "cuisine": "italian",
+    "name:en": "Gusto",
+    "name:he": "גוסטו"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12593361312",
+   "name": "Yan",
+   "category": "restaurant",
+   "lat": 32.0843086,
+   "lon": 34.7740535,
+   "tags": {
+    "cuisine": "sushi",
+    "opening_hours": "Su-Fr 12:00-00:00,  Sa 13:00-00:00",
+    "website": "https://www.yansushi.co.il/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/6814321296",
+   "name": "GaliRoma Pizza",
+   "category": "cafe",
+   "lat": 32.0827736,
+   "lon": 34.7738308,
+   "tags": {
+    "cuisine": "pizza",
+    "website": "http://galiromapizza.co.il",
+    "name:en": "GaliRoma Pizza"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11085880105",
+   "name": "Keton",
+   "category": "restaurant",
+   "lat": 32.0827711,
+   "lon": 34.773819,
+   "tags": {
+    "cuisine": "jewish",
+    "name:ru": "Китон",
+    "name:he": "Keton"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9312382295",
+   "name": "Landwer",
+   "category": "cafe",
+   "lat": 32.0919948,
+   "lon": 34.7853185,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "name:en": "Landwer",
+    "name:he": "לנדוור"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1626824915",
+   "name": "Cafe Cafe",
+   "category": "cafe",
+   "lat": 32.0871319,
+   "lon": 34.773355,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "name:en": "Cafe Cafe",
+    "name:he": "קפה קפה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5413705423",
+   "name": "Shila",
+   "category": "restaurant",
+   "lat": 32.0882388,
+   "lon": 34.7735452,
+   "tags": {
+    "opening_hours": "Mo-Su 12:30-00:00",
+    "website": "https://www.shila-rest.co.il/",
+    "name:en": "Shila"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2079003726",
+   "name": "DosaBar",
+   "category": "restaurant",
+   "lat": 32.088771,
+   "lon": 34.773785,
+   "tags": {
+    "opening_hours": "Su-Th 12:00-23:00,  Fr 11:00-16:00",
+    "name:en": "DosaBar",
+    "name:he": "DosaBar"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/8628150461",
+   "name": "Nonno Angelo",
+   "category": "restaurant",
+   "lat": 32.0876634,
+   "lon": 34.7731377,
+   "tags": {
+    "cuisine": "pizza",
+    "opening_hours": "Su-Th 12:00-23:30",
+    "website": "https://www.nonnoangelo.co.il/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7677654260",
+   "name": "Nahat",
+   "category": "cafe",
+   "lat": 32.0798781,
+   "lon": 34.7752713,
+   "tags": {
+    "website": "https://www.nahatcoffee.com/",
+    "name:en": "Nahat",
+    "name:he": "Nahat"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/454907312",
+   "name": "לחם ושות",
+   "category": "restaurant",
+   "lat": 32.0847177,
+   "lon": 34.772513,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "opening_hours": "Mo-Th,Sa-Su 09:00-21:30,  Fr 09:00-17:30",
+    "name:he": "לחם ושות"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7107309806",
+   "name": "Abu Zaki",
+   "category": "restaurant",
+   "lat": 32.0855122,
+   "lon": 34.7724841,
+   "tags": {
+    "cuisine": "arab",
+    "name:en": "Abu Zaki",
+    "name:he": "Abu Zaki"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2587900912",
+   "name": "Atza",
+   "category": "restaurant",
+   "lat": 32.0846796,
+   "lon": 34.7724986,
+   "tags": {
+    "cuisine": "japanese",
+    "name:en": "Atza",
+    "name:he": "אצה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/352905218",
    "name": "Pizzafino",
    "category": "restaurant",
    "lat": 32.0894598,
@@ -1974,15 +1640,274 @@
    "popularity": 0
   },
   {
-   "id": "node/450524210",
-   "name": "Ernesto",
-   "category": "restaurant",
-   "lat": 32.0816185,
-   "lon": 34.7708627,
+   "id": "geo/11063336012",
+   "name": "Fika",
+   "category": "cafe",
+   "lat": 32.0819252,
+   "lon": 34.772565,
    "tags": {
-    "cuisine": "italian",
-    "opening_hours": "Mo-Su 12:30-23:30",
-    "name:en": "Ernesto"
+    "website": "https://www.fika.co.il/",
+    "name:en": "Fika",
+    "name:he": "פיקה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/454388595",
+   "name": "Golda",
+   "category": "cafe",
+   "lat": 32.0832292,
+   "lon": 34.7717258,
+   "tags": {
+    "cuisine": "ice_cream",
+    "name:en": "Golda",
+    "name:he": "Golda"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/10784964980",
+   "name": "Arcaffe",
+   "category": "cafe",
+   "lat": 32.0782902,
+   "lon": 34.7886358,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "name:en": "Arcaffe",
+    "name:he": "ארקפה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4377141791",
+   "name": "Piazza",
+   "category": "restaurant",
+   "lat": 32.0792187,
+   "lon": 34.7737492,
+   "tags": {
+    "opening_hours": "Mo-Su 12:00-00:00",
+    "name:en": "Piazza",
+    "name:he": "פיאצה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/14132970082",
+   "name": "Maison Kayser",
+   "category": "cafe",
+   "lat": 32.0784265,
+   "lon": 34.7744723,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "opening_hours": "Su-Th 07:30-20:00,  Fr 07:30-17:00,  Sa 08:00-20:00",
+    "website": "https://www.kayser.co.il"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5288387321",
+   "name": "Indira",
+   "category": "restaurant",
+   "lat": 32.0753443,
+   "lon": 34.782607,
+   "tags": {
+    "cuisine": "indian",
+    "name:en": "Indira",
+    "name:he": "אינדירה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2468151850",
+   "name": "La Shuk",
+   "category": "restaurant",
+   "lat": 32.0774643,
+   "lon": 34.7745049,
+   "tags": {
+    "opening_hours": "Mo-Su 12:00-23:30",
+    "name:en": "La Shuk",
+    "name:he": "לה-שוק"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5547241521",
+   "name": "Fu Sushi",
+   "category": "restaurant",
+   "lat": 32.0944414,
+   "lon": 34.7767524,
+   "tags": {
+    "cuisine": "japanese",
+    "name:en": "Fu Sushi",
+    "name:he": "פו סושי"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/149384937",
+   "name": "Amora Mio",
+   "category": "restaurant",
+   "lat": 32.0834474,
+   "lon": 34.7816799,
+   "tags": {
+    "name:en": "Amora Mio",
+    "name:he": "אמורה מיו"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2488604194",
+   "name": "Cafe Arlosorov",
+   "category": "cafe",
+   "lat": 32.0861604,
+   "lon": 34.7788166,
+   "tags": {
+    "name:en": "Cafe Arlosorov",
+    "name:he": "Cafe Arlosorov"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4033655490",
+   "name": "Bar Gurion",
+   "category": "restaurant",
+   "lat": 32.0817447,
+   "lon": 34.7815183,
+   "tags": {
+    "name:en": "Bar Gurion",
+    "name:he": "בר גוריון"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7658729885",
+   "name": "Olivery",
+   "category": "restaurant",
+   "lat": 32.0892306,
+   "lon": 34.7823884,
+   "tags": {
+    "cuisine": "italian, italian_pizza",
+    "name:en": "Olivery"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2079181976",
+   "name": "Rustico",
+   "category": "restaurant",
+   "lat": 32.089704,
+   "lon": 34.77993,
+   "tags": {
+    "name:en": "Rustico",
+    "name:he": "רוסטיקו"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/8638095777",
+   "name": "Ze Sushi Basel",
+   "category": "restaurant",
+   "lat": 32.0899288,
+   "lon": 34.7802927,
+   "tags": {
+    "cuisine": "japanese",
+    "website": "https://zesushi.co.il"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/636947192",
+   "name": "Divinna",
+   "category": "restaurant",
+   "lat": 32.0899506,
+   "lon": 34.7802331,
+   "tags": {
+    "name:en": "Divinna",
+    "name:he": "דיווינה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/746735332",
+   "name": "Sushi Basel",
+   "category": "restaurant",
+   "lat": 32.0900778,
+   "lon": 34.7802545,
+   "tags": {
+    "name:en": "Sushi Basel",
+    "name:he": "סושי בזל"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/651304178",
+   "name": "Cafe Lulu",
+   "category": "cafe",
+   "lat": 32.0909139,
+   "lon": 34.7800214,
+   "tags": {
+    "name:en": "Cafe Lulu",
+    "name:he": "Lulu קפה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1626825015",
+   "name": "Atnachta",
+   "category": "cafe",
+   "lat": 32.0856483,
+   "lon": 34.7748002,
+   "tags": {
+    "name:en": "Atnachta",
+    "name:he": "אתנחתה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12977855392",
+   "name": "We Like You Too",
+   "category": "cafe",
+   "lat": 32.084328,
+   "lon": 34.7744503,
+   "tags": {
+    "opening_hours": "Su-Th 07:30-19:00,  Fr 07:30-17:00,  Sa 08:00-19:00",
+    "website": "https://wlyt.co.il/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11088954278",
+   "name": "Bethlehem",
+   "category": "cafe",
+   "lat": 32.0834192,
+   "lon": 34.7893331,
+   "tags": {
+    "name:en": "Bethlehem",
+    "name:he": "בית לחם"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/10825033512",
+   "name": "Lucha",
+   "category": "cafe",
+   "lat": 32.0830325,
+   "lon": 34.7892753,
+   "tags": {
+    "name:en": "Lucha",
+    "name:he": "לוצ'ה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1643304646",
+   "name": "Cafe Masaryk",
+   "category": "cafe",
+   "lat": 32.078883,
+   "lon": 34.7790224,
+   "tags": {
+    "name:en": "Cafe Masaryk",
+    "name:he": "קפה מסריק"
    },
    "popularity": 0
   }

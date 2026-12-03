@@ -75,6 +75,7 @@ def _patch(monkeypatch, sights, food, legacy=None):
 
     async def fake_legacy(*a, **k):
         return legacy or []
+    monkeypatch.delenv("GEOAPIFY_API_KEY", raising=False)  # food goes to (fake) Overpass
     monkeypatch.setattr(places_mod, "fetch_wikidata_sights", fake_sights)
     monkeypatch.setattr(places_mod, "fetch_overpass", fake_overpass)
     monkeypatch.setattr(places_mod, "fetch_places", fake_legacy)
@@ -105,5 +106,5 @@ def test_wikidata_down_falls_back_to_overpass(monkeypatch):
 
 def test_both_down_lists_both_reasons(monkeypatch):
     _patch(monkeypatch, SightsUnavailable("wikidata -> HTTP 503"), PlacesUnavailable("overpass -> HTTP 504"))
-    with pytest.raises(PlacesUnavailable, match="wikidata -> HTTP 503; overpass -> HTTP 504"):
+    with pytest.raises(PlacesUnavailable, match="wikidata -> HTTP 503; food: overpass -> HTTP 504"):
         asyncio.run(fetch_city_places(None, 41.89, 12.48))

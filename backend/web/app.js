@@ -71,6 +71,8 @@ const STRINGS = {
     website: "Сайт ↗", hours: "Часы работы", cuisineLabel: "Кухня",
     loadingInfo: "Загружаю описание…", noInfo: "Описания в Википедии пока нет.",
     infoDown: "Не удалось загрузить описание.",
+    w_sights: "Достопримечательности сейчас не загрузились, поэтому в маршруте только еда. Попробуй построить его ещё раз позже.",
+    dataCredit: "Данные: OpenStreetMap, Wikidata, Википедия · Кафе: ",
     w_food: "Кафе и рестораны сейчас не загрузились, поэтому в маршруте только достопримечательности. Попробуй построить его ещё раз позже.", credit: "Фото и текст: Википедия, лицензия CC BY-SA",
   },
   en: {
@@ -103,6 +105,8 @@ const STRINGS = {
     website: "Website ↗", hours: "Opening hours", cuisineLabel: "Cuisine",
     loadingInfo: "Loading description…", noInfo: "No Wikipedia description yet.",
     infoDown: "Couldn't load the description.",
+    w_sights: "Sights didn't load right now, so this route has food only. Try building it again later.",
+    dataCredit: "Data: OpenStreetMap, Wikidata, Wikipedia · Cafés: ",
     w_food: "Cafés and restaurants didn't load right now, so this route has sights only. Try building it again later.", credit: "Photo and text: Wikipedia, CC BY-SA",
   },
   he: {
@@ -136,6 +140,8 @@ const STRINGS = {
     website: "אתר ↗", hours: "שעות פתיחה", cuisineLabel: "מטבח",
     loadingInfo: "טוען תיאור…", noInfo: "אין עדיין תיאור בוויקיפדיה.",
     infoDown: "לא ניתן לטעון את התיאור.",
+    w_sights: "האתרים לא נטענו כרגע, ולכן המסלול כולל רק אוכל. נסה לבנות אותו שוב מאוחר יותר.",
+    dataCredit: "נתונים: OpenStreetMap, Wikidata, ויקיפדיה · בתי קפה: ",
     w_food: "בתי הקפה והמסעדות לא נטענו כרגע, ולכן המסלול כולל רק אתרים. נסה לבנות אותו שוב מאוחר יותר.", credit: "תמונה וטקסט: ויקיפדיה, רישיון CC BY-SA",
   },
 };
@@ -148,7 +154,7 @@ const ERROR_KEYS = {
 };
 
 // Server warning codes (plan still built, something is missing) -> text keys
-const WARNING_KEYS = { food_unavailable: "w_food" };
+const WARNING_KEYS = { food_unavailable: "w_food", sights_unavailable: "w_sights" };
 
 function detectLang() {
   try {
@@ -506,6 +512,15 @@ function renderList() {
     });
     box.append(card);
   });
+
+  // Data credits; the Geoapify free plan requires a visible "Powered by Geoapify" link
+  const credit = el("p", "credit", t("dataCredit"));
+  const geo = el("a", null, "Powered by Geoapify");
+  geo.href = "https://www.geoapify.com/";
+  geo.target = "_blank";
+  geo.rel = "noopener";
+  credit.append(geo);
+  box.append(credit);
   box.scrollTop = 0;
 }
 

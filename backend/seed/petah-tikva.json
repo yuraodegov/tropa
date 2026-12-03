@@ -1,0 +1,1669 @@
+{
+ "names": [
+  "petah tikva"
+ ],
+ "display": "פתח תקווה, נפת פתח תקווה, מחוז המרכז, ישראל",
+ "lat": 32.0877639,
+ "lon": 34.8859985,
+ "places": [
+  {
+   "id": "wd/Q30279944",
+   "name": "Schneider Children's Medical Center of Israel",
+   "category": "sight",
+   "lat": 32.088104,
+   "lon": 34.867504,
+   "tags": {
+    "wikidata": "Q30279944",
+    "name:en": "Schneider Children's Medical Center of Israel",
+    "name:ru": "Детский медицинский центр Шнайдер",
+    "name:he": "מרכז שניידר לרפואת ילדים בישראל"
+   },
+   "popularity": 7
+  },
+  {
+   "id": "wd/Q4304514",
+   "name": "Petah-Tikva Footbridge",
+   "category": "sight",
+   "lat": 32.091555555,
+   "lon": 34.86635,
+   "tags": {
+    "wikidata": "Q4304514",
+    "name:en": "Petah-Tikva Footbridge",
+    "name:ru": "Струнный мост (Петах-Тиква)",
+    "name:he": "גשר המיתרים (פתח תקווה)"
+   },
+   "popularity": 5
+  },
+  {
+   "id": "wd/Q4779536",
+   "name": "Aphek",
+   "category": "sight",
+   "lat": 32.0833,
+   "lon": 34.8833,
+   "tags": {
+    "wikidata": "Q4779536",
+    "name:en": "Aphek",
+    "name:he": "אפק"
+   },
+   "popularity": 5
+  },
+  {
+   "id": "wd/Q6969558",
+   "name": "Great Synagogue",
+   "category": "sight",
+   "lat": 32.08903333,
+   "lon": 34.88461111,
+   "tags": {
+    "wikidata": "Q6969558",
+    "name:en": "Great Synagogue",
+    "name:he": "בית הכנסת הגדול (פתח תקווה)"
+   },
+   "popularity": 5
+  },
+  {
+   "id": "wd/Q12408529",
+   "name": "Kfar Avraham",
+   "category": "sight",
+   "lat": 32.094888888,
+   "lon": 34.897277777,
+   "tags": {
+    "wikidata": "Q12408529",
+    "name:en": "Kfar Avraham",
+    "name:ru": "Кфар-Авраам",
+    "name:he": "כפר אברהם"
+   },
+   "popularity": 5
+  },
+  {
+   "id": "wd/Q5349575",
+   "name": "Ein Ganim",
+   "category": "sight",
+   "lat": 32.085111111,
+   "lon": 34.896333333,
+   "tags": {
+    "wikidata": "Q5349575",
+    "name:en": "Ein Ganim",
+    "name:he": "עין גנים"
+   },
+   "popularity": 4
+  },
+  {
+   "id": "wd/Q7040466",
+   "name": "Yarkon Railway",
+   "category": "sight",
+   "lat": 32.110833333,
+   "lon": 34.879722222,
+   "tags": {
+    "wikidata": "Q7040466",
+    "name:en": "Yarkon Railway",
+    "name:he": "מסילת הירקון"
+   },
+   "popularity": 4
+  },
+  {
+   "id": "wd/Q12408356",
+   "name": "Lomjer Yeshiva",
+   "category": "sight",
+   "lat": 32.085194444,
+   "lon": 34.883694444,
+   "tags": {
+    "wikidata": "Q12408356",
+    "name:en": "Lomjer Yeshiva",
+    "name:he": "ישיבת לומז'ה"
+   },
+   "popularity": 4
+  },
+  {
+   "id": "wd/Q4694897",
+   "name": "Ahad HaAm High School",
+   "category": "sight",
+   "lat": 32.1001,
+   "lon": 34.872,
+   "tags": {
+    "wikidata": "Q4694897",
+    "name:en": "Ahad HaAm High School",
+    "name:he": "בית הספר השש שנתי על שם  אחד העם"
+   },
+   "popularity": 3
+  },
+  {
+   "id": "wd/Q6607590",
+   "name": "Petah Tikva Museum of Art",
+   "category": "museum",
+   "lat": 32.085277777,
+   "lon": 34.8725,
+   "tags": {
+    "wikidata": "Q6607590",
+    "name:en": "Petah Tikva Museum of Art",
+    "name:he": "מוזיאון פתח תקווה לאמנות"
+   },
+   "popularity": 3
+  },
+  {
+   "id": "wd/Q7012728",
+   "name": "Ohr Yisrael Yeshiva Petach Tikva",
+   "category": "sight",
+   "lat": 32.084416666,
+   "lon": 34.878888888,
+   "tags": {
+    "wikidata": "Q7012728",
+    "name:en": "Ohr Yisrael Yeshiva Petach Tikva",
+    "name:he": "ישיבת אור ישראל"
+   },
+   "popularity": 3
+  },
+  {
+   "id": "wd/Q7032738",
+   "name": "Naẖal Mazor",
+   "category": "sight",
+   "lat": 32.10312,
+   "lon": 34.90695,
+   "tags": {
+    "wikidata": "Q7032738",
+    "name:en": "Naẖal Mazor",
+    "name:he": "נחל מזור"
+   },
+   "popularity": 3
+  },
+  {
+   "id": "wd/Q7033804",
+   "name": "Kfar Ganim",
+   "category": "sight",
+   "lat": 32.07825,
+   "lon": 34.871111111,
+   "tags": {
+    "wikidata": "Q7033804",
+    "name:en": "Kfar Ganim",
+    "name:he": "כפר גנים"
+   },
+   "popularity": 3
+  },
+  {
+   "id": "wd/Q7048206",
+   "name": "Mulabbis",
+   "category": "sight",
+   "lat": 32.10057778,
+   "lon": 34.87961944,
+   "tags": {
+    "wikidata": "Q7048206",
+    "name:en": "Mulabbis",
+    "name:he": "אומלבס"
+   },
+   "popularity": 3
+  },
+  {
+   "id": "wd/Q28402740",
+   "name": "Hapoel Ground, Petah Tikva",
+   "category": "sight",
+   "lat": 32.09266667,
+   "lon": 34.8935,
+   "tags": {
+    "wikidata": "Q28402740",
+    "name:en": "Hapoel Ground, Petah Tikva",
+    "name:he": "מגרש הפועל בפתח תקווה"
+   },
+   "popularity": 3
+  },
+  {
+   "id": "wd/Q45176630",
+   "name": "Petah-Tikva Center for the Performing Arts",
+   "category": "sight",
+   "lat": 32.094638888,
+   "lon": 34.889166666,
+   "tags": {
+    "wikidata": "Q45176630",
+    "name:en": "Petah-Tikva Center for the Performing Arts",
+    "name:he": "היכל התרבות פתח תקווה"
+   },
+   "popularity": 3
+  },
+  {
+   "id": "wd/Q5213056",
+   "name": "Dan Academic Center",
+   "category": "sight",
+   "lat": 32.08876,
+   "lon": 34.856641,
+   "tags": {
+    "wikidata": "Q5213056",
+    "name:en": "Dan Academic Center",
+    "name:he": "מרכז אקדמי דן"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q6564021",
+   "name": "Maḥaneh Yehudah",
+   "category": "sight",
+   "lat": 32.081555555,
+   "lon": 34.895944444,
+   "tags": {
+    "wikidata": "Q6564021",
+    "name:en": "Maḥaneh Yehudah",
+    "name:he": "מחנה יהודה (פתח תקווה)"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q6691167",
+   "name": "Kiryat Matalon",
+   "category": "sight",
+   "lat": 32.08969167,
+   "lon": 34.85539167,
+   "tags": {
+    "wikidata": "Q6691167",
+    "name:en": "Kiryat Matalon",
+    "name:he": "קריית מטלון"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q6958598",
+   "name": "Segula Cemetery",
+   "category": "sight",
+   "lat": 32.102777777,
+   "lon": 34.8875,
+   "tags": {
+    "wikidata": "Q6958598",
+    "name:en": "Segula Cemetery",
+    "name:ru": "Сгула",
+    "name:he": "בית הקברות סגולה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q6978476",
+   "name": "Hadar Ganim",
+   "category": "sight",
+   "lat": 32.07583333,
+   "lon": 34.91111111,
+   "tags": {
+    "wikidata": "Q6978476",
+    "name:en": "Hadar Ganim",
+    "name:he": "הדר גנים-עמישב"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q7034423",
+   "name": "Sirkin base",
+   "category": "sight",
+   "lat": 32.08861111,
+   "lon": 34.91555556,
+   "tags": {
+    "wikidata": "Q7034423",
+    "name:en": "Sirkin base",
+    "name:he": "מחנה סירקין"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q7068758",
+   "name": "Netzach Yisrael school in Petah Tikva",
+   "category": "sight",
+   "lat": 32.087065,
+   "lon": 34.884998,
+   "tags": {
+    "wikidata": "Q7068758",
+    "name:en": "Netzach Yisrael school in Petah Tikva",
+    "name:he": "נצח ישראל (פתח תקווה)"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q12409819",
+   "name": "Naẖal ‘Ezer",
+   "category": "sight",
+   "lat": 32.095833333,
+   "lon": 34.911111111,
+   "tags": {
+    "wikidata": "Q12409819",
+    "name:en": "Naẖal ‘Ezer",
+    "name:he": "נחל עזר"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q12411701",
+   "name": "שכונת אם המושבות",
+   "category": "sight",
+   "lat": 32.10222222,
+   "lon": 34.87333333,
+   "tags": {
+    "wikidata": "Q12411701",
+    "name:he": "שכונת אם המושבות"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q16130225",
+   "name": "Swatitzky House",
+   "category": "sight",
+   "lat": 32.089138888,
+   "lon": 34.881666666,
+   "tags": {
+    "wikidata": "Q16130225",
+    "name:en": "Swatitzky House",
+    "name:he": "בית סווטיצקי"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q23699881",
+   "name": "Hakenyon Hagadol",
+   "category": "sight",
+   "lat": 32.093305555,
+   "lon": 34.865583333,
+   "tags": {
+    "wikidata": "Q23699881",
+    "name:en": "Hakenyon Hagadol",
+    "name:he": "עופר הקניון הגדול"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q24264216",
+   "name": "Petah Tikva Printing House",
+   "category": "sight",
+   "lat": 32.0875,
+   "lon": 34.883194444,
+   "tags": {
+    "wikidata": "Q24264216",
+    "name:en": "Petah Tikva Printing House",
+    "name:he": "בית הדפוס (פתח תקווה)"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q25494536",
+   "name": "Volunteers' Square",
+   "category": "sight",
+   "lat": 32.0895,
+   "lon": 34.880944444,
+   "tags": {
+    "wikidata": "Q25494536",
+    "name:en": "Volunteers' Square",
+    "name:he": "אנדרטת שער הברון"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q25496474",
+   "name": "Founders' Square, Petah Tikva",
+   "category": "sight",
+   "lat": 32.089666666,
+   "lon": 34.885583333,
+   "tags": {
+    "wikidata": "Q25496474",
+    "name:en": "Founders' Square, Petah Tikva",
+    "name:he": "כיכר המייסדים"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q28402738",
+   "name": "Maccabi Ground, Petah Tikva",
+   "category": "sight",
+   "lat": 32.09405556,
+   "lon": 34.88983333,
+   "tags": {
+    "wikidata": "Q28402738",
+    "name:en": "Maccabi Ground, Petah Tikva",
+    "name:he": "מגרש מכבי בפתח תקווה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q38882839",
+   "name": "Petah Tikva Zoo",
+   "category": "sight",
+   "lat": 32.087666666,
+   "lon": 34.873861111,
+   "tags": {
+    "wikidata": "Q38882839",
+    "name:en": "Petah Tikva Zoo",
+    "name:he": "גן החי בפתח תקווה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q41808705",
+   "name": "Park Petah Tikva",
+   "category": "park",
+   "lat": 32.093305555,
+   "lon": 34.868166666,
+   "tags": {
+    "wikidata": "Q41808705",
+    "name:en": "Park Petah Tikva",
+    "name:he": "פארק פתח תקווה על שם איציק אוחיון"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q41964913",
+   "name": "Yad Le Banim park",
+   "category": "park",
+   "lat": 32.086666666,
+   "lon": 34.873416666,
+   "tags": {
+    "wikidata": "Q41964913",
+    "name:en": "Yad Le Banim park",
+    "name:he": "פארק יד לבנים"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q47466492",
+   "name": "Lampert Yard",
+   "category": "sight",
+   "lat": 32.088469,
+   "lon": 34.883459,
+   "tags": {
+    "wikidata": "Q47466492",
+    "name:en": "Lampert Yard",
+    "name:he": "חצר למפרט"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q47466520",
+   "name": "Avraham Shapira's House",
+   "category": "sight",
+   "lat": 32.084993,
+   "lon": 34.885433,
+   "tags": {
+    "wikidata": "Q47466520",
+    "name:en": "Avraham Shapira's House",
+    "name:he": "בית אברהם שפירא"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q55648636",
+   "name": "Ecological Lake, Petah Tikva",
+   "category": "sight",
+   "lat": 32.0947268,
+   "lon": 34.8687422,
+   "tags": {
+    "wikidata": "Q55648636",
+    "name:en": "Ecological Lake, Petah Tikva",
+    "name:he": "האגם האקולוגי בפתח תקווה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q55649150",
+   "name": "Gan haNassi",
+   "category": "park",
+   "lat": 32.080889311,
+   "lon": 34.883198983,
+   "tags": {
+    "wikidata": "Q55649150",
+    "name:en": "Gan haNassi",
+    "name:he": "גן הנשיא"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q61473578",
+   "name": "Segula Junction",
+   "category": "sight",
+   "lat": 32.102,
+   "lon": 34.897916666,
+   "tags": {
+    "wikidata": "Q61473578",
+    "name:en": "Segula Junction",
+    "name:he": "צומת סגולה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q67105625",
+   "name": "JCA PICA school",
+   "category": "sight",
+   "lat": 32.086562235,
+   "lon": 34.881578404,
+   "tags": {
+    "wikidata": "Q67105625",
+    "name:en": "JCA PICA school",
+    "name:he": "בית הספר יק\"א פיק\"א"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q86004734",
+   "name": "אם המושבות החדשה",
+   "category": "sight",
+   "lat": 32.10222222,
+   "lon": 34.87333333,
+   "tags": {
+    "wikidata": "Q86004734",
+    "name:he": "אם המושבות החדשה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q92153350",
+   "name": "Lahman Estate and the Winery",
+   "category": "sight",
+   "lat": 32.090047,
+   "lon": 34.886935,
+   "tags": {
+    "wikidata": "Q92153350",
+    "name:en": "Lahman Estate and the Winery",
+    "name:he": "אחוזת לחמן והיקב"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q92154489",
+   "name": "Helbna Neiditz House",
+   "category": "sight",
+   "lat": 32.08794,
+   "lon": 34.882944,
+   "tags": {
+    "wikidata": "Q92154489",
+    "name:en": "Helbna Neiditz House",
+    "name:he": "בית חלבנה ניידיץ"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q95687476",
+   "name": "Yad la-Banim in Petah Tikva",
+   "category": "museum",
+   "lat": 32.082691292,
+   "lon": 34.873734078,
+   "tags": {
+    "wikidata": "Q95687476",
+    "name:en": "Yad la-Banim in Petah Tikva",
+    "name:he": "בית יד לבנים פתח תקווה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q98129124",
+   "name": "Moshe Arens Terminal",
+   "category": "sight",
+   "lat": 32.097968893,
+   "lon": 34.885600806,
+   "tags": {
+    "wikidata": "Q98129124",
+    "name:en": "Moshe Arens Terminal",
+    "name:he": "מסוף משה ארנס"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q98550141",
+   "name": "Giv'at HaShlosha dining room",
+   "category": "sight",
+   "lat": 32.084104,
+   "lon": 34.872078,
+   "tags": {
+    "wikidata": "Q98550141",
+    "name:en": "Giv'at HaShlosha dining room",
+    "name:he": "חדר האוכל של גבעת השלושה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q105061274",
+   "name": "Terminal Yotam and Yoav",
+   "category": "sight",
+   "lat": 32.092381401,
+   "lon": 34.865532256,
+   "tags": {
+    "wikidata": "Q105061274",
+    "name:en": "Terminal Yotam and Yoav",
+    "name:he": "מסוף יותם ויואב"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q105393403",
+   "name": "Municipal Conservatory of Petah-Tikva",
+   "category": "sight",
+   "lat": 32.10290305,
+   "lon": 34.883631763,
+   "tags": {
+    "wikidata": "Q105393403",
+    "name:en": "Municipal Conservatory of Petah-Tikva",
+    "name:he": "קונסרבטוריון פתח תקווה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q112324396",
+   "name": "מוזיאון ראשונים לתולדות פתח תקווה",
+   "category": "sight",
+   "lat": 32.085255373,
+   "lon": 34.872483869,
+   "tags": {
+    "wikidata": "Q112324396",
+    "name:he": "מוזיאון ראשונים לתולדות פתח תקווה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q113012086",
+   "name": "Petah Tikva Military cemetery",
+   "category": "sight",
+   "lat": 32.102114,
+   "lon": 34.889321,
+   "tags": {
+    "wikidata": "Q113012086",
+    "name:en": "Petah Tikva Military cemetery",
+    "name:he": "בית הקברות הצבאי בפתח תקווה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q118342474",
+   "name": "Man and Environment Museum",
+   "category": "sight",
+   "lat": 32.088431224,
+   "lon": 34.873085252,
+   "tags": {
+    "wikidata": "Q118342474",
+    "name:en": "Man and Environment Museum",
+    "name:he": "מוזיאון האדם והסביבה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q131737438",
+   "name": "Yemini House",
+   "category": "sight",
+   "lat": 32.0837533,
+   "lon": 34.8859748,
+   "tags": {
+    "wikidata": "Q131737438",
+    "name:en": "Yemini House",
+    "name:he": "בית ימיני"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "wd/Q139568393",
+   "name": "Killing of Yemanu Binyamin Zelka",
+   "category": "sight",
+   "lat": 32.074004503,
+   "lon": 34.870369151,
+   "tags": {
+    "wikidata": "Q139568393",
+    "name:en": "Killing of Yemanu Binyamin Zelka",
+    "name:he": "רצח ימנו זלקה"
+   },
+   "popularity": 2
+  },
+  {
+   "id": "geo/2921708612",
+   "name": "Domino's",
+   "category": "restaurant",
+   "lat": 32.0859908,
+   "lon": 34.8831677,
+   "tags": {
+    "cuisine": "pizza",
+    "opening_hours": "Mo-Th, Su 10:30-23:30,  Fr off,  Sa 21:00-00:00",
+    "website": "https://www.domino-pt.co.il/",
+    "name:en": "Domino's",
+    "name:he": "Pizza Domino"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2364678924",
+   "name": "Burgers Bar Petah Tikva",
+   "category": "restaurant",
+   "lat": 32.085028,
+   "lon": 34.8825685,
+   "tags": {
+    "cuisine": "burger",
+    "website": "https://www.burgersbar.co.il/",
+    "name:en": "Burgers Bar Petah Tikva",
+    "name:he": "בורגרס בר פתח תקוה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5852988594",
+   "name": "Roladin",
+   "category": "cafe",
+   "lat": 32.0887279,
+   "lon": 34.86768,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "opening_hours": "Su-Th 06:00-21:00,  Fr 06:00-14:00",
+    "name:en": "Roladin",
+    "name:he": "רולדין"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11565612926",
+   "name": "Kapao",
+   "category": "restaurant",
+   "lat": 32.0912759,
+   "lon": 34.8601545,
+   "tags": {
+    "cuisine": "thai",
+    "website": "https://www.kapao.co.il",
+    "name:en": "Kapao",
+    "name:he": "קפאו"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/14078352301",
+   "name": "Benedict",
+   "category": "restaurant",
+   "lat": 32.0844698,
+   "lon": 34.8562036,
+   "tags": {
+    "opening_hours": "Su-Mo 08:00-16:00,  Tu-Sa 08:00-21:00",
+    "website": "https://www.benedict.co.il/",
+    "name:en": "Benedict",
+    "name:he": "בנדיקט"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2364682757",
+   "name": "לה קרנה",
+   "category": "restaurant",
+   "lat": 32.0900768,
+   "lon": 34.8861551,
+   "tags": {
+    "cuisine": "sandwich",
+    "website": "https://www.facebook.com/lacarne.il",
+    "name:he": "לה קרנה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5209343724",
+   "name": "Yo Mi",
+   "category": "restaurant",
+   "lat": 32.0906604,
+   "lon": 34.8854654,
+   "tags": {
+    "cuisine": "asian",
+    "name:en": "Yo Mi",
+    "name:he": "יומי סושי ליין"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4731982732",
+   "name": "Sova",
+   "category": "restaurant",
+   "lat": 32.0931201,
+   "lon": 34.8858311,
+   "tags": {
+    "name:ru": "Сова",
+    "name:en": "Sova",
+    "name:he": "סובה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4735712730",
+   "name": "Melody",
+   "category": "restaurant",
+   "lat": 32.0957793,
+   "lon": 34.8859028,
+   "tags": {
+    "name:ru": "Мелодия",
+    "name:en": "Melody",
+    "name:he": "מלודיה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4735733709",
+   "name": "Robinson",
+   "category": "restaurant",
+   "lat": 32.0973436,
+   "lon": 34.8841072,
+   "tags": {
+    "name:ru": "Робинзон",
+    "name:en": "Robinson",
+    "name:he": "רובינסון"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4735738642",
+   "name": "Kamelot",
+   "category": "restaurant",
+   "lat": 32.0973007,
+   "lon": 34.8830384,
+   "tags": {
+    "name:ru": "Камелот",
+    "name:en": "Kamelot",
+    "name:he": "קמלוט"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13011278339",
+   "name": "Wok Republic",
+   "category": "restaurant",
+   "lat": 32.0975305,
+   "lon": 34.8817056,
+   "tags": {
+    "cuisine": "asian",
+    "website": "https://www.wok-republic.com/",
+    "name:he": "ווק רפבליק"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13011370889",
+   "name": "Burder Station",
+   "category": "restaurant",
+   "lat": 32.0975779,
+   "lon": 34.8816944,
+   "tags": {
+    "cuisine": "burger",
+    "website": "https://www.burgerstation.co.il/",
+    "name:he": "בורגר סטיישן"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2852294945",
+   "name": "Landwer",
+   "category": "cafe",
+   "lat": 32.0982199,
+   "lon": 34.8813681,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "name:en": "Landwer",
+    "name:he": "לנדוור"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2888961346",
+   "name": "HaSushia",
+   "category": "restaurant",
+   "lat": 32.0982705,
+   "lon": 34.8814104,
+   "tags": {
+    "cuisine": "sushi",
+    "name:en": "HaSushia",
+    "name:he": "הסושיה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2888963993",
+   "name": "Vaniglia",
+   "category": "cafe",
+   "lat": 32.0983454,
+   "lon": 34.8814479,
+   "tags": {
+    "name:en": "Vaniglia",
+    "name:he": "וניליה",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2499241966",
+   "name": "Aroma",
+   "category": "cafe",
+   "lat": 32.0992823,
+   "lon": 34.8751068,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "name:en": "Aroma",
+    "name:he": "ארומה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4828911835",
+   "name": "Black",
+   "category": "restaurant",
+   "lat": 32.0930279,
+   "lon": 34.8650863,
+   "tags": {
+    "cuisine": "burger",
+    "name:en": "Black",
+    "name:he": "בלאק"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11565612922",
+   "name": "Eatalia",
+   "category": "restaurant",
+   "lat": 32.0910594,
+   "lon": 34.8612319,
+   "tags": {
+    "cuisine": "italian",
+    "name:en": "Eatalia",
+    "name:he": "איטליה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11565612911",
+   "name": "Siciliana",
+   "category": "cafe",
+   "lat": 32.0908089,
+   "lon": 34.8610696,
+   "tags": {
+    "name:en": "Siciliana",
+    "name:he": "סיציליאנית",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/3749077676",
+   "name": "BBB",
+   "category": "restaurant",
+   "lat": 32.087246,
+   "lon": 34.8605828,
+   "tags": {
+    "cuisine": "burger",
+    "name:en": "BBB",
+    "name:he": "BBB"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2499199277",
+   "name": "Cafe Cafe",
+   "category": "cafe",
+   "lat": 32.095394,
+   "lon": 34.8620916,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "name:en": "Cafe Cafe",
+    "name:he": "קפה קפה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11159943453",
+   "name": "Jetlek",
+   "category": "cafe",
+   "lat": 32.0897273,
+   "lon": 34.8602795,
+   "tags": {
+    "name:en": "Jetlek",
+    "name:he": "ג'טלק",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1244229749",
+   "name": "bocado",
+   "category": "cafe",
+   "lat": 32.0911527,
+   "lon": 34.86038,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "name:en": "bocado",
+    "name:he": "בוקאדו"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11159943445",
+   "name": "Tamara",
+   "category": "cafe",
+   "lat": 32.0900313,
+   "lon": 34.8600462,
+   "tags": {
+    "cuisine": "frozen_yogurt",
+    "name:en": "Tamara",
+    "name:he": "תמרה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11159943443",
+   "name": "Vivino",
+   "category": "restaurant",
+   "lat": 32.0897154,
+   "lon": 34.8599483,
+   "tags": {
+    "cuisine": "italian",
+    "name:en": "Vivino",
+    "name:he": "ויוינו"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11159943442",
+   "name": "Mexicana",
+   "category": "restaurant",
+   "lat": 32.0898407,
+   "lon": 34.8596473,
+   "tags": {
+    "cuisine": "mexican",
+    "name:en": "Mexicana",
+    "name:he": "מקסיקנה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/1791247874",
+   "name": "Triola",
+   "category": "restaurant",
+   "lat": 32.0898877,
+   "lon": 34.8593182,
+   "tags": {
+    "cuisine": "italian",
+    "name:en": "Triola",
+    "name:he": "טריולה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9900763707",
+   "name": "Max Brenner",
+   "category": "cafe",
+   "lat": 32.0873638,
+   "lon": 34.8588884,
+   "tags": {
+    "cuisine": "chocolate",
+    "name:en": "Max Brenner",
+    "name:he": "מקס ברנר"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9900763708",
+   "name": "Golda",
+   "category": "cafe",
+   "lat": 32.0872418,
+   "lon": 34.8588715,
+   "tags": {
+    "name:en": "Golda",
+    "name:he": "גולדה",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13722760893",
+   "name": "Thai Chu",
+   "category": "restaurant",
+   "lat": 32.0896533,
+   "lon": 34.8587178,
+   "tags": {
+    "cuisine": "thai",
+    "name:en": "Thai Chu",
+    "name:he": "תאי צ'ו"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12324673266",
+   "name": "Giraffe",
+   "category": "restaurant",
+   "lat": 32.0872026,
+   "lon": 34.8585737,
+   "tags": {
+    "cuisine": "asian",
+    "name:en": "Giraffe",
+    "name:he": "ג'ירף"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9533979757",
+   "name": "Ruben",
+   "category": "restaurant",
+   "lat": 32.0861188,
+   "lon": 34.8586337,
+   "tags": {
+    "cuisine": "burger, sandwich, steak_house",
+    "opening_hours": "Su-We 12:00-24:00, Sa 19:00-01:00, Fr 12:00-15:30, Th 12:00-13:00",
+    "name:he": "רובן"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13722760900",
+   "name": "Pitmaster",
+   "category": "restaurant",
+   "lat": 32.0901295,
+   "lon": 34.8584485,
+   "tags": {
+    "cuisine": "meat",
+    "name:en": "Pitmaster",
+    "name:he": "פיטמאסטר"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4356022694",
+   "name": "אנאל",
+   "category": "restaurant",
+   "lat": 32.088008,
+   "lon": 34.885608,
+   "tags": {
+    "cuisine": "ethiopian",
+    "name:he": "אנאל"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4358996945",
+   "name": "Coffee Don",
+   "category": "cafe",
+   "lat": 32.0879534,
+   "lon": 34.8874332,
+   "tags": {
+    "name:en": "Coffee Don",
+    "name:he": "קופי דון"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4420354267",
+   "name": "גלידריית היכל",
+   "category": "cafe",
+   "lat": 32.0865668,
+   "lon": 34.8870045,
+   "tags": {
+    "name:he": "גלידריית היכל",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12861637533",
+   "name": "Cafe Hola",
+   "category": "cafe",
+   "lat": 32.087099,
+   "lon": 34.8875656,
+   "tags": {
+    "name:en": "Cafe Hola",
+    "name:he": "קפה הולה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4313454088",
+   "name": "מאכלי ישראל",
+   "category": "restaurant",
+   "lat": 32.0897368,
+   "lon": 34.88464,
+   "tags": {
+    "cuisine": "israeli",
+    "name:he": "מאכלי ישראל"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/3615549014",
+   "name": "מתוק כמו גלידה",
+   "category": "cafe",
+   "lat": 32.0880164,
+   "lon": 34.8826232,
+   "tags": {
+    "name:he": "מתוק כמו גלידה",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12502067509",
+   "name": "Uzbekistan",
+   "category": "restaurant",
+   "lat": 32.0924503,
+   "lon": 34.885678,
+   "tags": {
+    "name:en": "Uzbekistan",
+    "name:he": "אוזבקיסטן"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4331160651",
+   "name": "גלידריית יגאל",
+   "category": "cafe",
+   "lat": 32.086403,
+   "lon": 34.8781109,
+   "tags": {
+    "name:he": "גלידריית יגאל",
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9739272428",
+   "name": "Pizza Hut",
+   "category": "restaurant",
+   "lat": 32.0984251,
+   "lon": 34.8872798,
+   "tags": {
+    "cuisine": "pizza",
+    "name:he": "Pizza Hut"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13011370885",
+   "name": "לחמנינה",
+   "category": "cafe",
+   "lat": 32.0986532,
+   "lon": 34.8815166,
+   "tags": {
+    "cuisine": "coffee_shop",
+    "website": "https://www.lachmanina.co.il/"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7990828185",
+   "name": "Illan's cafe",
+   "category": "cafe",
+   "lat": 32.0901918,
+   "lon": 34.8674661,
+   "tags": {
+    "name:en": "Illan's cafe",
+    "name:he": "ילנס"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4927641431",
+   "name": "Pizza Kid",
+   "category": "restaurant",
+   "lat": 32.0777098,
+   "lon": 34.906189,
+   "tags": {
+    "name:en": "Pizza Kid",
+    "name:he": "Pizza Kid"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13254419135",
+   "name": "Dabush",
+   "category": "cafe",
+   "lat": 32.0907755,
+   "lon": 34.861361,
+   "tags": {
+    "name:en": "Dabush",
+    "name:he": "דבוש"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11565612910",
+   "name": "Hummus Eliyahu",
+   "category": "restaurant",
+   "lat": 32.0908294,
+   "lon": 34.8612077,
+   "tags": {
+    "name:en": "Hummus Eliyahu",
+    "name:he": "חומוס אליהו"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/979277408",
+   "name": "Cacao Cafe",
+   "category": "cafe",
+   "lat": 32.088356,
+   "lon": 34.8603756,
+   "tags": {
+    "name:en": "Cacao Cafe",
+    "name:he": "Cacao Cafe"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11565612905",
+   "name": "Sumsum",
+   "category": "restaurant",
+   "lat": 32.0906103,
+   "lon": 34.860314,
+   "tags": {
+    "name:en": "Sumsum",
+    "name:he": "שומשום"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9900763705",
+   "name": "Goomba",
+   "category": "restaurant",
+   "lat": 32.0888871,
+   "lon": 34.8591025,
+   "tags": {
+    "name:en": "Goomba",
+    "name:he": "גומבה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/3749077674",
+   "name": "Japanika",
+   "category": "restaurant",
+   "lat": 32.0863394,
+   "lon": 34.858675,
+   "tags": {
+    "name:en": "Japanika",
+    "name:he": "ג'פניקה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7058783308",
+   "name": "Muchi Express",
+   "category": "restaurant",
+   "lat": 32.0864028,
+   "lon": 34.8585929,
+   "tags": {
+    "name:en": "Muchi Express",
+    "name:he": "מוכי אקספרס"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9374991459",
+   "name": "Ragazzi",
+   "category": "restaurant",
+   "lat": 32.0865515,
+   "lon": 34.8585349,
+   "tags": {
+    "cuisine": "pizza",
+    "opening_hours": "Mo-Su 17:00-24:00"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/3749077681",
+   "name": "River",
+   "category": "restaurant",
+   "lat": 32.0857203,
+   "lon": 34.8585795,
+   "tags": {
+    "name:en": "River",
+    "name:he": "ריבר"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9900763706",
+   "name": "Jems Beer Factory",
+   "category": "restaurant",
+   "lat": 32.0888646,
+   "lon": 34.8582195,
+   "tags": {
+    "name:en": "Jems Beer Factory",
+    "name:he": "ג'מס"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4813778200",
+   "name": "Shapira",
+   "category": "restaurant",
+   "lat": 32.104044,
+   "lon": 34.8642817,
+   "tags": {
+    "name:en": "Shapira",
+    "name:he": "שפירא"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4599876025",
+   "name": "SalaTeam",
+   "category": "restaurant",
+   "lat": 32.091113,
+   "lon": 34.8559894,
+   "tags": {
+    "name:en": "SalaTeam",
+    "name:he": "SalaTeam"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/3990565223",
+   "name": "Elite Coffee",
+   "category": "cafe",
+   "lat": 32.106114,
+   "lon": 34.8629369,
+   "tags": {
+    "name:en": "Elite Coffee",
+    "name:he": "קפה עלית"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/5629043629",
+   "name": "האחים חירק",
+   "category": "restaurant",
+   "lat": 32.0913274,
+   "lon": 34.8872574,
+   "tags": {
+    "name:he": "האחים חירק"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4377145903",
+   "name": "מסעדת אור-דניאל וברך",
+   "category": "restaurant",
+   "lat": 32.0904553,
+   "lon": 34.88051,
+   "tags": {
+    "name:he": "מסעדת אור-דניאל וברך"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4319273828",
+   "name": "נוסטלגיה",
+   "category": "cafe",
+   "lat": 32.0945994,
+   "lon": 34.8871274,
+   "tags": {
+    "name:he": "נוסטלגיה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11061951866",
+   "name": "joya",
+   "category": "restaurant",
+   "lat": 32.0977054,
+   "lon": 34.8829001,
+   "tags": {
+    "cuisine": "italian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/2852298070",
+   "name": "אחלה",
+   "category": "restaurant",
+   "lat": 32.0979325,
+   "lon": 34.8837318,
+   "tags": {
+    "name:he": "אחלה"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/11061951861",
+   "name": "Popolo",
+   "category": "restaurant",
+   "lat": 32.0977202,
+   "lon": 34.8818068,
+   "tags": {
+    "cuisine": "pizza"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/9900779465",
+   "name": "בית הפנקייק המקורי",
+   "category": "restaurant",
+   "lat": 32.0977184,
+   "lon": 34.881698,
+   "tags": {
+    "name:he": "בית הפנקייק המקורי"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12672932739",
+   "name": "freshop",
+   "category": "cafe",
+   "lat": 32.0935634,
+   "lon": 34.8658509,
+   "tags": {
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4828911826",
+   "name": "I'm Good",
+   "category": "cafe",
+   "lat": 32.09264,
+   "lon": 34.8655148,
+   "tags": {
+    "cuisine": "ice_cream"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12673106754",
+   "name": "Mr. Corn",
+   "category": "cafe",
+   "lat": 32.0927124,
+   "lon": 34.8654715,
+   "tags": {
+    "website": "mrcorn.co.il"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12673036741",
+   "name": "OshiOoshi",
+   "category": "restaurant",
+   "lat": 32.0926492,
+   "lon": 34.8654268,
+   "tags": {
+    "cuisine": "sushi"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/4742693285",
+   "name": "פונדקי איילון",
+   "category": "restaurant",
+   "lat": 32.0911093,
+   "lon": 34.8650053,
+   "tags": {
+    "name:he": "פונדקי איילון"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/12672910323",
+   "name": "T Lab Wissottzky",
+   "category": "cafe",
+   "lat": 32.0925465,
+   "lon": 34.8651354,
+   "tags": {
+    "cuisine": "coffee_shop"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13254400360",
+   "name": "Go Noodles!",
+   "category": "restaurant",
+   "lat": 32.0907234,
+   "lon": 34.8613702,
+   "tags": {
+    "cuisine": "asian"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/7058783307",
+   "name": "מרלה סינגר",
+   "category": "restaurant",
+   "lat": 32.0863948,
+   "lon": 34.8586586,
+   "tags": {
+    "name:he": "מרלה סינגר"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13020625558",
+   "name": "עגלת קפה",
+   "category": "cafe",
+   "lat": 32.1087971,
+   "lon": 34.8676756,
+   "tags": {
+    "cuisine": "coffee_shop"
+   },
+   "popularity": 0
+  },
+  {
+   "id": "geo/13043425691",
+   "name": "חומוס כספי",
+   "category": "restaurant",
+   "lat": 32.0986661,
+   "lon": 34.8816832,
+   "tags": {},
+   "popularity": 0
+  },
+  {
+   "id": "geo/12676316970",
+   "name": "המקום של נועם",
+   "category": "restaurant",
+   "lat": 32.0981937,
+   "lon": 34.876586,
+   "tags": {},
+   "popularity": 0
+  },
+  {
+   "id": "geo/12673109540",
+   "name": "Biga",
+   "category": "cafe",
+   "lat": 32.0928304,
+   "lon": 34.8658535,
+   "tags": {},
+   "popularity": 0
+  },
+  {
+   "id": "geo/12673079785",
+   "name": "Tea Bar",
+   "category": "cafe",
+   "lat": 32.0926388,
+   "lon": 34.8656262,
+   "tags": {},
+   "popularity": 0
+  },
+  {
+   "id": "geo/211934343",
+   "name": "מפגש התאומים",
+   "category": "restaurant",
+   "lat": 32.1019668,
+   "lon": 34.864171,
+   "tags": {},
+   "popularity": 0
+  }
+ ]
+}

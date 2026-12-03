@@ -189,3 +189,6 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
   background: #3a2f12; color: #f3d98a; border-radius: 12px; padding: 10px 14px;
   font-size: 14px; margin-bottom: 12px;
 }
+
+.stops .credit { margin-top: 18px; }
+.credit a { color: var(--muted); }

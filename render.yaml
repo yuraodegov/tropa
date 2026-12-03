@@ -22,3 +22,6 @@ services:
       # asks for the value in the dashboard, so the e-mail never goes to git.
       - key: USER_AGENT
         sync: false
+      # Restaurants/cafes source; value set in the dashboard, never in git
+      - key: GEOAPIFY_API_KEY
+        sync: false
