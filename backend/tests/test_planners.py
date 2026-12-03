@@ -165,3 +165,60 @@ def test_hebrew_titles_and_cuisine():
     days = asyncio.run(RulePlanner().plan(req, _rome_real()))
     assert days[0].title.startswith("יום 1:")
     assert cuisine_text("coffee_shop, pizza", "he") == "בית קפה, פיצה"
+
+
+# --- Meals, interest filter, food walk -------------------------------------
+
+def _food(i, lat, lon, cat, cuisine):
+    return Place(id=f"f/{i}", name=f"F{i}", category=cat, lat=lat, lon=lon,
+                 tags={"cuisine": cuisine})
+
+
+def _rome_with_food():
+    food = [
+        _food(1, 41.8930, 12.4835, "cafe", "coffee_shop"),       # near Capitoline (start)
+        _food(2, 41.8915, 12.4870, "restaurant", "italian"),     # Forum/Palatine
+        _food(3, 41.8899, 12.4915, "cafe", "ice_cream"),         # Arch
+        _food(4, 41.8905, 12.4930, "restaurant", "roman"),       # Colosseum
+        _food(5, 41.8985, 12.4760, "cafe", "breakfast"),         # Pantheon
+        _food(6, 41.8995, 12.4740, "restaurant", "pizza"),
+        _food(7, 41.9005, 12.4825, "cafe", "ice_cream"),
+        _food(8, 41.8960, 12.4725, "restaurant", "regional"),
+    ]
+    return _rome_real() + food
+
+
+def test_meal_slots_shape():
+    from app.planners.rule import meal_slots
+    assert meal_slots(5) == {-1: ["breakfast"], 1: ["lunch"], 3: ["cafe"], 4: ["dinner"]}
+    assert meal_slots(1) == {-1: ["breakfast"], 0: ["lunch", "dinner"]}
+
+
+def test_day_has_breakfast_lunch_dinner_in_order():
+    req = PlanRequest(city="Rome", days=1, interests=["history"], lang="en")
+    day = asyncio.run(RulePlanner().plan(req, _rome_with_food()))[0]
+    notes = [s.note for s in day.stops]
+    assert notes[0].startswith("Breakfast")
+    meals = [m for n in notes for m in ("Breakfast", "Lunch", "Dinner") if n.startswith(m)]
+    assert meals == ["Breakfast", "Lunch", "Dinner"]
+    assert day.stops[-1].place.category == "restaurant"
+
+
+def test_food_only_gives_a_food_walk():
+    req = PlanRequest(city="Rome", days=1, interests=["food"], lang="ru")
+    day = asyncio.run(RulePlanner().plan(req, _rome_with_food()))[0]
+    cats = [s.place.category for s in day.stops]
+    food_stops = sum(c in ("cafe", "restaurant") for c in cats)
+    assert food_stops >= 4                     # breakfast, lunch, dessert, dinner
+    assert len(cats) - food_stops <= 1         # at most one sight in between
+    assert day.title == "День 1: гастрономическая прогулка"
+    assert day.stops[0].note.startswith("Завтрак")
+
+
+def test_interest_filter_keeps_only_asked_kinds_when_enough():
+    from app.planners.rule import filter_by_interest
+    parks = [Place(id=f"p/{i}", name=f"P{i}", category="park", lat=0, lon=0) for i in range(3)]
+    churches = [Place(id=f"c/{i}", name=f"C{i}", category="sight", lat=0, lon=0) for i in range(5)]
+    assert {p.category for p in filter_by_interest(parks + churches, ["nature"], 1)} == {"park"}
+    # 2 days need >= 6 matches: only 3 parks -> keep everything rather than an empty day
+    assert len(filter_by_interest(parks + churches, ["nature"], 2)) == 8

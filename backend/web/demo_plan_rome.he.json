@@ -9,6 +9,22 @@
    "stops": [
     {
      "place": {
+      "id": "demo/f8",
+      "name": "Roscioli Caffè",
+      "category": "cafe",
+      "lat": 41.8935,
+      "lon": 12.474,
+      "tags": {
+       "cuisine": "breakfast"
+      },
+      "popularity": 0
+     },
+     "note": "ארוחת בוקר. מטבח: ארוחות בוקר.",
+     "walk_from_prev_m": 0,
+     "walk_from_prev_min": 0
+    },
+    {
+     "place": {
       "id": "demo/4",
       "name": "המוזיאונים הקפיטוליניים",
       "category": "museum",
@@ -18,8 +34,8 @@
       "popularity": 70
      },
      "note": "כדאי להקדיש שעה–שעתיים.",
-     "walk_from_prev_m": 0,
-     "walk_from_prev_min": 0
+     "walk_from_prev_m": 947,
+     "walk_from_prev_min": 12
     },
     {
      "place": {
@@ -28,11 +44,29 @@
       "category": "sight",
       "lat": 41.8925,
       "lon": 12.4853,
-      "tags": {},
+      "tags": {
+       "wikidata": "Q180212"
+      },
       "popularity": 90
      },
      "note": "",
      "walk_from_prev_m": 293,
+     "walk_from_prev_min": 4
+    },
+    {
+     "place": {
+      "id": "demo/f4",
+      "name": "La Taverna dei Fori Imperiali",
+      "category": "restaurant",
+      "lat": 41.8936,
+      "lon": 12.4878,
+      "tags": {
+       "cuisine": "italian"
+      },
+      "popularity": 0
+     },
+     "note": "ארוחת צהריים. מטבח: איטלקי.",
+     "walk_from_prev_m": 312,
      "walk_from_prev_min": 4
     },
     {
@@ -46,8 +80,8 @@
       "popularity": 80
      },
      "note": "",
-     "walk_from_prev_m": 507,
-     "walk_from_prev_min": 6
+     "walk_from_prev_m": 608,
+     "walk_from_prev_min": 8
     },
     {
      "place": {
@@ -65,6 +99,38 @@
     },
     {
      "place": {
+      "id": "demo/f3",
+      "name": "Caffè Propaganda",
+      "category": "cafe",
+      "lat": 41.8902,
+      "lon": 12.4955,
+      "tags": {
+       "cuisine": "coffee_shop"
+      },
+      "popularity": 0
+     },
+     "note": "הפסקת קפה. מטבח: בית קפה.",
+     "walk_from_prev_m": 530,
+     "walk_from_prev_min": 7
+    },
+    {
+     "place": {
+      "id": "demo/0",
+      "name": "הקולוסיאום",
+      "category": "sight",
+      "lat": 41.8902,
+      "lon": 12.4922,
+      "tags": {
+       "wikidata": "Q10285"
+      },
+      "popularity": 150
+     },
+     "note": "",
+     "walk_from_prev_m": 355,
+     "walk_from_prev_min": 4
+    },
+    {
+     "place": {
       "id": "demo/f6",
       "name": "Li Rioni",
       "category": "restaurant",
@@ -75,47 +141,33 @@
       },
       "popularity": 0
      },
-     "note": "ארוחת צהריים. מטבח: פיצה.",
-     "walk_from_prev_m": 552,
-     "walk_from_prev_min": 7
-    },
-    {
-     "place": {
-      "id": "demo/0",
-      "name": "הקולוסיאום",
-      "category": "sight",
-      "lat": 41.8902,
-      "lon": 12.4922,
-      "tags": {},
-      "popularity": 150
-     },
-     "note": "",
+     "note": "ארוחת ערב בסוף היום. מטבח: פיצה.",
      "walk_from_prev_m": 394,
      "walk_from_prev_min": 5
-    },
-    {
-     "place": {
-      "id": "demo/f4",
-      "name": "La Taverna dei Fori Imperiali",
-      "category": "restaurant",
-      "lat": 41.8936,
-      "lon": 12.4878,
-      "tags": {
-       "cuisine": "italian"
-      },
-      "popularity": 0
-     },
-     "note": "ארוחת ערב בסוף היום. מטבח: איטלקי.",
-     "walk_from_prev_m": 682,
-     "walk_from_prev_min": 9
     }
    ],
-   "total_walk_km": 2.8
+   "total_walk_km": 3.8
   },
   {
    "day": 2,
    "title": "יום 2: הפנתאון והסביבה",
    "stops": [
+    {
+     "place": {
+      "id": "demo/f1",
+      "name": "Antico Caffè Greco",
+      "category": "cafe",
+      "lat": 41.9056,
+      "lon": 12.4815,
+      "tags": {
+       "cuisine": "coffee_shop"
+      },
+      "popularity": 0
+     },
+     "note": "ארוחת בוקר. מטבח: בית קפה.",
+     "walk_from_prev_m": 0,
+     "walk_from_prev_min": 0
+    },
     {
      "place": {
       "id": "demo/9",
@@ -127,8 +179,8 @@
       "popularity": 80
      },
      "note": "",
-     "walk_from_prev_m": 0,
-     "walk_from_prev_min": 0
+     "walk_from_prev_m": 151,
+     "walk_from_prev_min": 2
     },
     {
      "place": {
@@ -137,7 +189,9 @@
       "category": "sight",
       "lat": 41.9009,
       "lon": 12.4833,
-      "tags": {},
+      "tags": {
+       "wikidata": "Q186282"
+      },
       "popularity": 100
      },
      "note": "",
@@ -146,19 +200,19 @@
     },
     {
      "place": {
-      "id": "demo/f0",
-      "name": "Sant'Eustachio Il Caffè",
-      "category": "cafe",
-      "lat": 41.8983,
-      "lon": 12.4755,
+      "id": "demo/f2",
+      "name": "Armando al Pantheon",
+      "category": "restaurant",
+      "lat": 41.899,
+      "lon": 12.4768,
       "tags": {
-       "cuisine": "coffee_shop"
+       "cuisine": "italian"
       },
       "popularity": 0
      },
-     "note": "הפסקת קפה. מטבח: בית קפה.",
-     "walk_from_prev_m": 920,
-     "walk_from_prev_min": 11
+     "note": "ארוחת צהריים. מטבח: איטלקי.",
+     "walk_from_prev_m": 751,
+     "walk_from_prev_min": 9
     },
     {
      "place": {
@@ -167,12 +221,14 @@
       "category": "sight",
       "lat": 41.8986,
       "lon": 12.4769,
-      "tags": {},
+      "tags": {
+       "wikidata": "Q99309"
+      },
       "popularity": 140
      },
      "note": "",
-     "walk_from_prev_m": 157,
-     "walk_from_prev_min": 2
+     "walk_from_prev_m": 59,
+     "walk_from_prev_min": 1
     },
     {
      "place": {
@@ -190,19 +246,19 @@
     },
     {
      "place": {
-      "id": "demo/f5",
-      "name": "Ristorante Pancrazio",
-      "category": "restaurant",
-      "lat": 41.8955,
-      "lon": 12.4725,
+      "id": "demo/f0",
+      "name": "Sant'Eustachio Il Caffè",
+      "category": "cafe",
+      "lat": 41.8983,
+      "lon": 12.4755,
       "tags": {
-       "cuisine": "italian"
+       "cuisine": "coffee_shop"
       },
       "popularity": 0
      },
-     "note": "ארוחת צהריים. מטבח: איטלקי.",
-     "walk_from_prev_m": 539,
-     "walk_from_prev_min": 7
+     "note": "הפסקת קפה. מטבח: בית קפה.",
+     "walk_from_prev_m": 289,
+     "walk_from_prev_min": 4
     },
     {
      "place": {
@@ -215,28 +271,28 @@
       "popularity": 40
      },
      "note": "",
-     "walk_from_prev_m": 35,
-     "walk_from_prev_min": 1
+     "walk_from_prev_m": 528,
+     "walk_from_prev_min": 7
     },
     {
      "place": {
-      "id": "demo/f2",
-      "name": "Armando al Pantheon",
+      "id": "demo/f5",
+      "name": "Ristorante Pancrazio",
       "category": "restaurant",
-      "lat": 41.899,
-      "lon": 12.4768,
+      "lat": 41.8955,
+      "lon": 12.4725,
       "tags": {
        "cuisine": "italian"
       },
       "popularity": 0
      },
      "note": "ארוחת ערב בסוף היום. מטבח: איטלקי.",
-     "walk_from_prev_m": 698,
-     "walk_from_prev_min": 9
+     "walk_from_prev_m": 35,
+     "walk_from_prev_min": 1
     }
    ],
-   "total_walk_km": 3.5
+   "total_walk_km": 3.0
   }
  ],
- "candidates_count": 18
+ "candidates_count": 20
 }

@@ -152,3 +152,33 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 
 /* MapLibre's own controls on the dark page */
 .maplibregl-ctrl-attrib { font-size: 11px; }
+
+/* ---- Place card (bottom sheet) ---- */
+.sheet { position: fixed; inset: 0; z-index: 50; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
+.sheet-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 85vh; overflow-y: auto;
+  background: var(--surface); border-radius: 20px 20px 0 0;
+  padding-bottom: calc(20px + var(--safe-bottom));
+  animation: sheet-up .22s ease-out;
+}
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
+@media (min-width: 900px) {
+  .sheet-panel { left: auto; right: 24px; bottom: 24px; width: 420px; border-radius: 20px; }
+}
+.sheet-close {
+  position: absolute; top: 10px; inset-inline-end: 10px; z-index: 1;
+  background: rgba(18, 24, 20, .75); color: #fff; font-size: 18px;
+}
+.sheet-img { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 20px 20px 0 0; }
+.sheet-body { padding: 18px 20px 0; }
+.sheet-body h2 { margin: 0 0 2px; font-size: 21px; padding-inline-end: 40px; }
+.sheet-body .cat { color: var(--muted); font-size: 14px; }
+.sheet-body .note { margin: 10px 0 0; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; font-size: 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.extract { margin: 14px 0 0; line-height: 1.55; }
+.sheet-links { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.btn.small { padding: 10px 16px; font-size: 15px; text-align: center; text-decoration: none; display: block; }
+.credit { font-size: 12px; color: var(--muted); margin: 14px 0 0; }

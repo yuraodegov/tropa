@@ -21,6 +21,7 @@ Android app (Kotlin + Compose + map)
         ▼
 Backend (Python FastAPI)  ── holds all API keys, never in the APK
    ├── places.py   Nominatim + Overpass  → candidate POIs, ranked by Wikidata fame
+   ├── placeinfo.py  photo + description from Wikipedia (GET /place-info)
    ├── cache.py    JSON file cache (backend/cache/, 7 days) for the slow free APIs
    ├── planners/   PLANNER=rule|gemini|claude → ordered days
    │     ├── base.py    interface, shared prompt, output validation

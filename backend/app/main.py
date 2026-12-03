@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .cache import FOREVER_S, cache_get, cache_put
 from .models import Place, PlanRequest, PlanResponse
+from .placeinfo import QID_RE, InfoUnavailable, NoInfo, fetch_place_info
 from .places import (CityNotFound, GeocoderUnavailable, PlacesUnavailable, RegionTooLarge,
                      fetch_places, geocode_city)
 from .planners import PlannerError, make_planner
@@ -46,7 +47,7 @@ async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
 
 
 # Bump when the places query or ranking changes, so old cache entries are ignored
-PLACES_CACHE_VERSION = "v3"  # v3: name:ru/en/he tags kept
+PLACES_CACHE_VERSION = "v4"  # v4: ice cream, website tag, more food
 
 
 @app.get("/health")
@@ -111,6 +112,31 @@ async def plan(req: PlanRequest) -> PlanResponse:
 
     return PlanResponse(city=req.city, center_lat=lat, center_lon=lon,
                         days=days, candidates_count=len(places))
+
+
+INFO_TTL_S = 30 * 24 * 3600  # Wikipedia lead texts and photos rarely change
+
+
+@app.get("/place-info")
+async def place_info(wikidata: str, lang: str = "en") -> dict:
+    """Photo + short description for the place card (Wikipedia via Wikidata id)."""
+    if not QID_RE.match(wikidata):
+        raise api_error(422, "bad_id", "wikidata must look like Q12345")
+    if lang not in ("ru", "en", "he"):
+        lang = "en"
+    key = f"info_v1_{wikidata}_{lang}"
+    cached = cache_get(key, ttl_s=INFO_TTL_S)
+    if cached:
+        return cached
+    async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=20) as http:
+        try:
+            info = await fetch_place_info(http, wikidata, lang)
+        except NoInfo:
+            raise api_error(404, "no_info", "No Wikipedia article or photo for this place")
+        except InfoUnavailable as e:
+            raise api_error(503, "info_down", f"Wikipedia unavailable: {e}")
+    cache_put(key, info)
+    return info
 
 
 async def load_places(http: httpx.AsyncClient, city: str,

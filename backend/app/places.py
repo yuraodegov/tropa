@@ -27,7 +27,8 @@ RADIUS_M = 3000
 # Hard caps keep the LLM prompt small (cost) and focused (quality).
 # Sights are cut by popularity, so famous places are never dropped.
 MAX_SIGHTS = 60
-MAX_FOOD = 40
+# More food than sights: a food walk needs several options per meal and area
+MAX_FOOD = 80
 
 WIKIDATA_URL = "https://www.wikidata.org/w/api.php"
 WIKIDATA_BATCH = 50      # wbgetentities accepts at most 50 ids per call
@@ -120,6 +121,7 @@ def _build_query(lat: float, lon: float) -> str:
   nwr["historic"~"^(monument|castle|ruins|archaeological_site|memorial)$"]["name"]["wikidata"]{around};
   nwr["leisure"="park"]["name"]["wikidata"]{around};
   nwr["amenity"~"^(restaurant|cafe)$"]["name"]["cuisine"]{around};
+  nwr["amenity"="ice_cream"]["name"]{around};
 );
 out center tags;
 """
@@ -129,6 +131,8 @@ def _category(tags: dict[str, str]) -> str:
     amenity = tags.get("amenity")
     if amenity in ("restaurant", "cafe"):
         return amenity
+    if amenity == "ice_cream":  # gelato shop: a "cafe" stop for the planner
+        return "cafe"
     tourism = tags.get("tourism")
     if tourism in ("museum", "gallery"):
         return "museum"
@@ -141,6 +145,7 @@ def _category(tags: dict[str, str]) -> str:
 
 # Only tags that help the LLM decide; drop the rest to save tokens
 _USEFUL_TAGS = ("cuisine", "opening_hours", "historic", "tourism", "wikipedia", "wikidata", "fee",
+                "website",
                 # Names in the app's languages: shown instead of the local name when present
                 "name:ru", "name:en", "name:he")
 
@@ -171,6 +176,8 @@ def parse_overpass(elements: list[dict]) -> list[Place]:
             # OSM writes multi-values as "a;b"; make them readable once, here
             tags={k: tags[k].replace(";", ", ") for k in _USEFUL_TAGS if k in tags},
         )
+        if tags.get("amenity") == "ice_cream" and "cuisine" not in place.tags:
+            place.tags["cuisine"] = "ice_cream"
         places.append(place)
     return places
 
@@ -181,6 +188,9 @@ def rank_and_cap(places: list[Place]) -> list[Place]:
     food = [p for p in places if p.category in ("restaurant", "cafe")]
     # sorted() is stable: equal popularity keeps Overpass order
     sights = sorted(sights, key=lambda p: -p.popularity)
+    # Food has no fame signal; well-described places (hours, site, wiki) are
+    # usually the established ones, so they survive the cap first
+    food = sorted(food, key=lambda p: -len(p.tags))
     return sights[:MAX_SIGHTS] + food[:MAX_FOOD]
 
 

@@ -8,6 +8,7 @@
 
 // Same server that serves this page, so no address to configure
 const API_PLAN = "/plan";
+const API_INFO = "/place-info";
 const DEMO_URL = (lang) => `/demo_plan_rome.${lang}.json`;
 // OpenFreeMap: free vector tiles from OSM, no key (same style as Android)
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -66,6 +67,10 @@ const STRINGS = {
     e_timeout: "Сервер не ответил за 6 минут. Попробуй позже.",
     e_server: "Ошибка сервера {status}: {msg}", e_demo: "Не удалось загрузить демо.",
     noDetails: "без описания",
+    close: "Закрыть", readMore: "Читать в Википедии ↗", openGmaps: "Фото, отзывы, меню — Google Maps ↗",
+    website: "Сайт ↗", hours: "Часы работы", cuisineLabel: "Кухня",
+    loadingInfo: "Загружаю описание…", noInfo: "Описания в Википедии пока нет.",
+    infoDown: "Не удалось загрузить описание.", credit: "Фото и текст: Википедия, лицензия CC BY-SA",
   },
   en: {
     appName: "Tropa", settings: "Settings", language: "Language",
@@ -93,6 +98,10 @@ const STRINGS = {
     e_timeout: "The server didn't answer within 6 minutes. Try again later.",
     e_server: "Server error {status}: {msg}", e_demo: "Couldn't load the demo.",
     noDetails: "no details",
+    close: "Close", readMore: "Read on Wikipedia ↗", openGmaps: "Photos, reviews, menu — Google Maps ↗",
+    website: "Website ↗", hours: "Opening hours", cuisineLabel: "Cuisine",
+    loadingInfo: "Loading description…", noInfo: "No Wikipedia description yet.",
+    infoDown: "Couldn't load the description.", credit: "Photo and text: Wikipedia, CC BY-SA",
   },
   he: {
     // Brand stays in Latin letters in Hebrew; see the note in the chat about "טרופה"
@@ -121,6 +130,10 @@ const STRINGS = {
     e_timeout: "השרת לא ענה תוך 6 דקות. נסה שוב מאוחר יותר.",
     e_server: "שגיאת שרת {status}: {msg}", e_demo: "לא ניתן לטעון את ההדגמה.",
     noDetails: "ללא פירוט",
+    close: "סגור", readMore: "לקריאה בוויקיפדיה ↗", openGmaps: "תמונות, ביקורות, תפריט — Google Maps ↗",
+    website: "אתר ↗", hours: "שעות פתיחה", cuisineLabel: "מטבח",
+    loadingInfo: "טוען תיאור…", noInfo: "אין עדיין תיאור בוויקיפדיה.",
+    infoDown: "לא ניתן לטעון את התיאור.", credit: "תמונה וטקסט: ויקיפדיה, רישיון CC BY-SA",
   },
 };
 
@@ -264,6 +277,7 @@ window.addEventListener("popstate", () => {
 });
 
 function backToForm() {
+  closeSheet();
   // Clear before aborting: buildPlan sees state.abort !== its own and stays silent
   const running = state.abort;
   state.abort = null;
@@ -468,7 +482,10 @@ function renderList() {
     body.append(go);
     card.append(body);
 
-    card.addEventListener("click", () => focusStop(i, { flyMap: true, scrollList: false }));
+    card.addEventListener("click", () => {
+      focusStop(i, { flyMap: true, scrollList: false });
+      openSheet(stop);
+    });
     box.append(card);
   });
   box.scrollTop = 0;
@@ -547,7 +564,9 @@ function ensureMap() {
 
     map.on("click", "stop-circles", (e) => {
       const i = e.features?.[0]?.properties?.i;
-      if (i !== undefined) focusStop(Number(i), { flyMap: false, scrollList: true });
+      if (i === undefined) return;
+      focusStop(Number(i), { flyMap: false, scrollList: true });
+      openSheet(currentDay().stops[Number(i)]);
     });
     map.on("mouseenter", "stop-circles", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "stop-circles", () => { map.getCanvas().style.cursor = ""; });
@@ -607,6 +626,127 @@ function updateHereBanner() {
 }
 
 // ---------------------------------------------------------------------------
+// Place card: photo + description (Wikipedia) or food details (OSM tags)
+// ---------------------------------------------------------------------------
+
+const infoCache = new Map(); // "Q123|ru" -> info, or null for "no article"
+let sheetToken = 0;          // ignores answers that arrive after the card changed
+
+/** Only http(s) links from map data: a "javascript:" URL in OSM must never become a link. */
+function safeUrl(url) {
+  if (!url) return null;
+  const full = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+  try {
+    const u = new URL(full);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function linkButton(text, href) {
+  const a = el("a", "btn outline small", text);
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener";
+  return a;
+}
+
+function gmapsSearchUrl(place) {
+  const p = new URLSearchParams({ api: "1", query: `${place.name}, ${state.plan?.city ?? ""}` });
+  return `https://www.google.com/maps/search/?${p}`;
+}
+
+function openSheet(stop) {
+  const place = stop.place;
+  const token = ++sheetToken;
+  const category = CATEGORY_EMOJI[place.category] ? place.category : "sight";
+
+  $("sheet-name").textContent = `${CATEGORY_EMOJI[category]} ${place.name}`;
+  $("sheet-cat").textContent = t(`c_${category}`);
+  $("sheet-note").textContent = stop.note || "";
+  $("sheet-note").hidden = !stop.note;
+  $("sheet-img").hidden = true;
+  $("sheet-img").removeAttribute("src");
+  $("sheet-credit").hidden = true;
+
+  // Facts from OpenStreetMap: what a hungry walker needs at a glance
+  const facts = $("sheet-facts");
+  facts.replaceChildren();
+  const addFact = (label, value) => {
+    facts.append(el("dt", null, label), el("dd", null, value));
+  };
+  // Cuisine is already in the note, translated; only hours are new information here
+  if (place.tags?.opening_hours) addFact(t("hours"), place.tags.opening_hours);
+
+  const links = $("sheet-links");
+  links.replaceChildren(linkButton(t("gmaps"), directionsUrl(place)));
+  const site = safeUrl(place.tags?.website);
+  if (site) links.append(linkButton(t("website"), site));
+  if (isFood(place)) links.append(linkButton(t("openGmaps"), gmapsSearchUrl(place)));
+
+  const extract = $("sheet-extract");
+  const qid = place.tags?.wikidata;
+  if (qid) {
+    extract.textContent = t("loadingInfo");
+    extract.className = "extract muted";
+    loadInfo(qid).then((info) => {
+      if (token !== sheetToken) return; // the user already opened another place
+      fillInfo(info);
+    });
+  } else {
+    // Restaurants and cafes rarely have Wikipedia pages: Google Maps link covers them
+    extract.textContent = isFood(place) ? "" : t("noInfo");
+    extract.className = "extract muted";
+  }
+
+  $("sheet").hidden = false;
+  document.querySelector(".sheet-panel").scrollTop = 0;
+}
+
+async function loadInfo(qid) {
+  const key = `${qid}|${lang}`;
+  if (infoCache.has(key)) return infoCache.get(key);
+  try {
+    const resp = await fetch(`${API_INFO}?${new URLSearchParams({ wikidata: qid, lang })}`);
+    if (resp.status === 404) { infoCache.set(key, null); return null; }
+    if (!resp.ok) return { error: true };           // not cached: may work next time
+    const info = await resp.json();
+    infoCache.set(key, info);
+    return info;
+  } catch {
+    return { error: true };
+  }
+}
+
+function fillInfo(info) {
+  const extract = $("sheet-extract");
+  if (!info || info.error) {
+    extract.textContent = info?.error ? t("infoDown") : t("noInfo");
+    extract.className = "extract muted";
+    return;
+  }
+  extract.textContent = info.extract || "";
+  extract.className = "extract";
+  const img = $("sheet-img");
+  const src = safeUrl(info.image);
+  if (src) {
+    img.src = src;
+    img.alt = info.title || "";
+    img.hidden = false;
+    img.onerror = () => { img.hidden = true; };
+  }
+  const wiki = safeUrl(info.url);
+  if (wiki) $("sheet-links").append(linkButton(t("readMore"), wiki));
+  $("sheet-credit").hidden = false;
+}
+
+function closeSheet() {
+  sheetToken++;
+  $("sheet").hidden = true;
+}
+
+// ---------------------------------------------------------------------------
 // Start
 // ---------------------------------------------------------------------------
 
@@ -622,6 +762,9 @@ $("btn-retry").addEventListener("click", buildPlan);
 $("btn-error-demo").addEventListener("click", showDemo);
 $("btn-error-back").addEventListener("click", backToForm);
 $("btn-back").addEventListener("click", goBack);
+$("sheet-close").addEventListener("click", closeSheet);
+$("sheet-backdrop").addEventListener("click", closeSheet);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
 // After a page reload the browser may still hold one of our entries: drop it
 if (history.state?.view) history.replaceState(null, "");

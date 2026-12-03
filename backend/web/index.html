@@ -99,6 +99,24 @@
     </div>
   </section>
 
+  <!-- Place card: slides up over the plan when a stop or a marker is tapped -->
+  <div id="sheet" class="sheet" hidden>
+    <div id="sheet-backdrop" class="sheet-backdrop"></div>
+    <article class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+      <button id="sheet-close" class="icon-btn sheet-close" data-i18n-label="close">✕</button>
+      <img id="sheet-img" class="sheet-img" alt="" hidden>
+      <div class="sheet-body">
+        <h2 id="sheet-name"></h2>
+        <div id="sheet-cat" class="cat"></div>
+        <p id="sheet-note" class="note"></p>
+        <dl id="sheet-facts" class="facts"></dl>
+        <p id="sheet-extract" class="extract"></p>
+        <div id="sheet-links" class="sheet-links"></div>
+        <p id="sheet-credit" class="credit" data-i18n="credit" hidden></p>
+      </div>
+    </article>
+  </div>
+
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="/app.js"></script>
 </body>
