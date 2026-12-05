@@ -138,3 +138,18 @@ git add seed && git commit -m "Seed cities" && git push
 
 A seeded city is answered without Nominatim/Overpass. Re-run the command to refresh
 a city (names typed before, e.g. "Рим", are kept).
+
+## Docker (local stack: backend + Redis)
+
+```powershell
+docker compose up --build -d     # build the image and start both containers
+docker compose ps                # both should be "healthy"
+docker compose logs -f backend   # follow the backend log (Ctrl+C to stop following)
+docker compose down              # stop (Redis data stays in the "redis-data" volume)
+```
+
+- `backend/Dockerfile`: two-stage build, runs as a non-root user, has a HEALTHCHECK on `/health`.
+- With `REDIS_URL` set the cache lives in Redis (shared, survives app restarts);
+  without it (Render, local dev) the cache is JSON files. A Redis outage falls back to files.
+- Secrets come from `backend/.env` via `env_file`; `.dockerignore` keeps `.env` out of the image.
+- Tests: `pip install -r backend/requirements-dev.txt` (pytest is not in the image).

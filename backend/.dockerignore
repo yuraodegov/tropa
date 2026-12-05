@@ -1,0 +1,10 @@
+# Files that must never go into the image (secrets) or are useless there
+.env
+.venv/
+cache/
+tests/
+.pytest_cache/
+.pytest_tmp/
+**/__pycache__/
+*.pyc
+requirements-dev.txt

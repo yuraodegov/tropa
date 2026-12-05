@@ -86,3 +86,18 @@ def test_api_key_is_redacted_in_logs(caplog):
                     "HTTP/1.1 200 OK")
     text = caplog.text
     assert "SECRET123" not in text and "apiKey=***" in text
+
+
+def test_parse_features_survives_messy_osm_data():
+    # Real case (Minsk): Geoapify sent a numeric name, which crashed the whole /plan
+    features = [
+        {"properties": {"name": 1, "lat": 53.9, "lon": 27.56, "categories": ["catering.cafe"],
+                        "datasource": {"raw": {"name:en": 1, "cuisine": 5}}}},
+        {"properties": {"name": "Broken", "lat": "not-a-number", "lon": 27.5}},  # skipped
+        {"properties": None},                                                    # skipped
+        {"properties": {"name": "Kitchen", "lat": 53.9, "lon": 27.57,
+                        "categories": ["catering.restaurant"]}},
+    ]
+    places = parse_features(features)
+    assert [p.name for p in places] == ["1", "Kitchen"]
+    assert places[0].tags["cuisine"] == "5" and places[0].category == "cafe"

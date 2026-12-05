@@ -33,33 +33,50 @@ def _cuisine_from_categories(categories: list[str]) -> str:
     return ", ".join(dict.fromkeys(subtypes))
 
 
+def _text(value) -> str:
+    """OSM data is messy: a name can arrive as a number (e.g. a cafe called 1)."""
+    return str(value).strip() if value is not None else ""
+
+
+def _parse_one(f: dict) -> Place | None:
+    p = f.get("properties") or {}
+    name, lat, lon = _text(p.get("name")), p.get("lat"), p.get("lon")
+    if not name or lat is None or lon is None:
+        return None
+    categories = [c for c in (p.get("categories") or []) if isinstance(c, str)]
+    raw = (p.get("datasource") or {}).get("raw") or {}
+    tags = {k: _text(raw[k]).replace(";", ", ") for k in RAW_TAGS if raw.get(k)}
+    if "cuisine" not in tags:
+        cuisine = _cuisine_from_categories(categories)
+        if "catering.ice_cream" in categories:
+            cuisine = "ice_cream"
+        if cuisine:
+            tags["cuisine"] = cuisine
+    if "website" not in tags and p.get("website"):
+        tags["website"] = _text(p["website"])
+    osm_id = raw.get("osm_id")
+    return Place(
+        id=f"geo/{osm_id or p.get('place_id') or name}",
+        name=_text(raw.get("name:en")) or name,
+        category="cafe" if CAFE_CATEGORIES & set(categories) else "restaurant",
+        lat=float(lat), lon=float(lon), tags=tags,
+    )
+
+
 def parse_features(features: list[dict]) -> list[Place]:
     places: list[Place] = []
     seen: set[str] = set()
     for f in features:
-        p = f.get("properties", {})
-        name, lat, lon = p.get("name"), p.get("lat"), p.get("lon")
-        if not name or lat is None or lon is None or name.casefold() in seen:
+        try:
+            place = _parse_one(f)
+        except (TypeError, ValueError, AttributeError) as e:
+            # One broken record must not cost us the whole city's food
+            log.warning("geoapify: skipped bad feature (%s: %s)", type(e).__name__, e)
             continue
-        seen.add(name.casefold())
-        categories = p.get("categories", [])
-        raw = (p.get("datasource") or {}).get("raw") or {}
-        tags = {k: str(raw[k]).replace(";", ", ") for k in RAW_TAGS if raw.get(k)}
-        if "cuisine" not in tags:
-            cuisine = _cuisine_from_categories(categories)
-            if "catering.ice_cream" in categories:
-                cuisine = "ice_cream"
-            if cuisine:
-                tags["cuisine"] = cuisine
-        if "website" not in tags and p.get("website"):
-            tags["website"] = p["website"]
-        osm_id = raw.get("osm_id")
-        places.append(Place(
-            id=f"geo/{osm_id or p.get('place_id', name)}",
-            name=raw.get("name:en") or name,
-            category="cafe" if CAFE_CATEGORIES & set(categories) else "restaurant",
-            lat=float(lat), lon=float(lon), tags=tags,
-        ))
+        if place is None or place.name.casefold() in seen:
+            continue
+        seen.add(place.name.casefold())
+        places.append(place)
     return places
 
 

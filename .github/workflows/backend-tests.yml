@@ -22,7 +22,7 @@ jobs:
           cache-dependency-path: backend/requirements.txt
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
 
       # Tests are offline: no network calls, no API key needed
       - name: Run tests
