@@ -1,0 +1,85 @@
+# The FastAPI backend: 2 replicas behind one Service, sharing the Redis cache.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tropa-backend
+  namespace: tropa
+  labels: {app: tropa-backend}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: tropa-backend}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0    # never drop below 2 ready pods during an update
+      maxSurge: 1
+  template:
+    metadata:
+      labels: {app: tropa-backend}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001   # the "tropa" user from the Dockerfile
+        runAsGroup: 10001
+      containers:
+        - name: backend
+          # Pinned to a CI build (sha-<commit>), never :latest - so every
+          # deploy is reproducible and a rollback is just an older tag
+          image: yuraodegov/tropa-backend:sha-ab3f9a6
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          # Last source wins on duplicate keys: the ConfigMap overrides .env
+          envFrom:
+            - secretRef:
+                name: tropa-secrets
+            - configMapRef:
+                name: tropa-config
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: cache          # file-cache fallback if Redis is down
+              mountPath: /app/cache
+            - name: tmp
+              mountPath: /tmp
+          # startup: give the app up to 30 s to boot before the other probes start
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 2
+            failureThreshold: 15
+          # readiness: only ready pods get traffic from the Service
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+          # liveness: a stuck pod is restarted
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 384Mi}
+      volumes:
+        - name: cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tropa-backend
+  namespace: tropa
+  labels: {app: tropa-backend}
+spec:
+  type: ClusterIP
+  selector: {app: tropa-backend}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

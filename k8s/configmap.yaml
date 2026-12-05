@@ -1,0 +1,11 @@
+# Non-secret settings. Secrets (Geoapify key, USER_AGENT with contact email)
+# go to the "tropa-secrets" Secret, created from backend/.env - never committed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tropa-config
+  namespace: tropa
+data:
+  PLANNER: "rule"
+  # "redis" = the DNS name of the Redis Service in this namespace
+  REDIS_URL: "redis://redis:6379/0"
