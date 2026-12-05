@@ -7,7 +7,8 @@ import pytest
 from app.models import Place, PlanRequest
 from app.planners import PlannerError, make_planner
 from app.planners.gemini import GeminiPlanner, to_gemini_schema
-from app.planners.rule import RulePlanner, pick_days, score
+from app.planners.rule import (RulePlanner, day_minutes, meals_for_hours, plan_sight_days,
+                               route_m, score)
 
 
 def _sight(i: int, lat: float, lon: float, cat: str = "sight") -> Place:
@@ -54,15 +55,61 @@ def _rome_real() -> list[Place]:
             for i, (n, la, lo, pop, c) in enumerate(ROME)]
 
 
-def test_pick_days_anchors_on_famous_and_stays_compact():
+def _ranked(places):
+    return sorted(places, key=lambda p: -score(p, []))
+
+
+def test_days_start_from_the_most_famous_and_split_by_area():
+    days = plan_sight_days(_ranked(_rome_real()), 2, 8)
+    names = [{p.name for p in d} for d in days]
+    assert "Colosseum" in names[0] and "Roman Forum" in names[0]
+    assert "Pantheon" in names[1] and "Trevi Fountain" in names[1]
+    assert not names[0] & names[1]
+
+
+def test_rating_order_wins_over_proximity():
+    """Short day: the famous sights are taken, the obscure one is skipped."""
     places = _rome_real()
-    ranked = sorted(places, key=lambda p: -score(p, []))
-    groups = pick_days(ranked, 2)
-    names = [[p.name for p in g] for g in groups]
-    assert names[0][0] == "Colosseum"
-    assert names[1][0] == "Pantheon"
-    assert "Roman Forum" in names[0] and "Trevi Fountain" in names[1]
-    assert all("Museo dei Bersaglieri" not in day for day in names)
+    day = plan_sight_days(_ranked(places), 1, 4)[0]
+    names = {p.name for p in day}
+    assert {"Colosseum", "Pantheon"} <= names
+    assert "Museo dei Bersaglieri" not in names
+    assert day_minutes(day, meals_for_hours(4)) <= 4 * 60
+
+
+def test_more_hours_more_sights():
+    ranked = _ranked(_rome_real())
+    short = plan_sight_days(ranked, 1, 3)[0]
+    long = plan_sight_days(ranked, 1, 10)[0]
+    assert len(long) > len(short)
+
+
+def test_route_has_no_crossings():
+    """Four corners of a square: the walk goes around, not across."""
+    corners = [_sight(i, 41.90 + la, 12.48 + lo) for i, (la, lo) in
+               enumerate([(0, 0), (0.005, 0.005), (0, 0.005), (0.005, 0)])]
+    from app.planners.rule import best_route
+    route = best_route(corners)
+    around = 2 * haversine(corners[0], corners[2]) + haversine(corners[0], corners[3])
+    assert route_m(route) <= around + 1   # three sides, no diagonals
+
+
+def haversine(a, b):
+    from app.geo import haversine_m
+    return haversine_m(a.lat, a.lon, b.lat, b.lon)
+
+
+def test_meals_follow_hours():
+    assert meals_for_hours(9) == ["breakfast", "lunch", "cafe", "dinner"]
+    assert meals_for_hours(5) == ["lunch", "cafe"]
+    assert meals_for_hours(2.5) == ["cafe"]
+
+
+def test_five_hour_walk_has_no_breakfast_or_dinner():
+    req = PlanRequest(city="Rome", days=1, interests=["history"], lang="en", hours=5)
+    day = asyncio.run(RulePlanner().plan(req, _rome_with_food()))[0]
+    notes = " ".join(s.note for s in day.stops)
+    assert "Lunch" in notes and "Breakfast" not in notes and "Dinner" not in notes
 
 
 def test_rule_planner_rome_days_are_walkable():
@@ -71,7 +118,7 @@ def test_rule_planner_rome_days_are_walkable():
     assert len(days) == 2
     assert days[0].title == "День 1: Colosseum и окрестности"
     for d in days:
-        assert d.total_walk_km < 4.0  # was 13.3 km before anchors + radius
+        assert d.total_walk_km < 6.0  # was 13.3 km before areas per day
 
 
 def test_interest_boost_changes_ranking():
@@ -192,6 +239,8 @@ def test_meal_slots_shape():
     from app.planners.rule import meal_slots
     assert meal_slots(5) == {-1: ["breakfast"], 1: ["lunch"], 3: ["cafe"], 4: ["dinner"]}
     assert meal_slots(1) == {-1: ["breakfast"], 0: ["lunch", "dinner"]}
+    assert meal_slots(4, ["lunch", "cafe"]) == {1: ["lunch"], 2: ["cafe"]}
+    assert meal_slots(3, ["cafe"]) == {1: ["cafe"]}
 
 
 def test_day_has_breakfast_lunch_dinner_in_order():

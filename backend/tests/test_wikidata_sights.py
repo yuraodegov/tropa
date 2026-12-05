@@ -108,3 +108,11 @@ def test_both_down_lists_both_reasons(monkeypatch):
     _patch(monkeypatch, SightsUnavailable("wikidata -> HTTP 503"), PlacesUnavailable("overpass -> HTTP 504"))
     with pytest.raises(PlacesUnavailable, match="wikidata -> HTTP 503; food: overpass -> HTTP 504"):
         asyncio.run(fetch_city_places(None, 41.89, 12.48))
+
+
+def test_query_drops_companies_and_metro_systems():
+    q = build_query(53.9, 27.56, 3000)
+    # Belarusian Railway (industry/HQ) and Minsk Metro (number of stations) are not sights
+    for prop in ("P452", "P159", "P1103"):
+        assert f"wdt:{prop} []" in q
+    assert "wd:Q5503" in q

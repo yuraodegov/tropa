@@ -2,27 +2,36 @@
 
 Steps:
 1. Score sights: fame (Wikidata popularity) boosted by the traveller's interests.
-2. Each day is anchored on the best unused sight that is far enough from the
-   other days' anchors; the day takes only sights within a walking radius of it.
-3. Order each day by nearest neighbour, then slot meals into the walk:
-   breakfast -> sights -> lunch -> sights -> coffee -> sight -> dinner,
-   each meal picked with the smallest detour from where the walker is.
+2. Split the city into one area per day around the most famous sights that are
+   far enough apart (each sight goes to the area of its closest "seed").
+3. Fill each day in rating order: the most famous sight first, then the next one,
+   as long as the day still fits the time budget (walking + visits + meals).
+   A far-away famous place is taken if there is time for it, an obscure place
+   next door only if there is time left after the famous ones.
+4. Order the chosen sights for the shortest walk (nearest neighbour + 2-opt),
+   then slot meals into the walk where the walker will be.
 
 Only "food" selected (no sight interests) = a food walk instead: breakfast,
 lunch, dessert and dinner in a dense food area, at most one sight in between.
 """
 import math
 
-from ..geo import haversine_m
+from ..geo import WALK_DETOUR_FACTOR, WALK_SPEED_M_PER_MIN, haversine_m
 from ..models import Day, Place, PlanRequest
 from .base import assemble_days
 
-SIGHTS_PER_DAY = 5
-# A day stays inside this circle around its anchor: ~15 min walk edge to center
+DEFAULT_HOURS = 8.0
+MAX_SIGHTS_PER_DAY = 10
+# Only the best candidates are tried for a day: obscure places never win anyway
+DAY_CANDIDATES = 60
+# Food-walk area around its food street: ~15 min walk edge to center
 DAY_RADIUS_M = 1200
-# Used only if the anchor has too few neighbours (sparse city)
-DAY_RADIUS_WIDE_M = 2000
 MIN_SIGHTS_PER_DAY = 3
+# Minutes spent at a place (rough averages, enough to judge "does it fit the day")
+VISIT_MIN = {"museum": 90, "sight": 30, "viewpoint": 15, "park": 30}
+MEAL_MIN = {"breakfast": 30, "lunch": 60, "cafe": 20, "dessert": 20, "dinner": 75}
+MEAL_DETOUR_MIN = 8  # a meal is rarely exactly on the way
+ALL_MEALS = ("breakfast", "lunch", "cafe", "dinner")
 # Anchors of different days must be this far apart, so days cover different areas
 ANCHOR_MIN_SEP_M = 1500
 # Max extra distance (straight line) a coffee or a meal may add to the route;
@@ -169,28 +178,66 @@ def filter_by_interest(sights: list[Place], interests: list[str], days: int) -> 
     return matching if len(matching) >= days * MIN_SIGHTS_PER_DAY else sights
 
 
-def pick_days(ranked: list[Place], days: int) -> list[list[Place]]:
-    """Choose an anchor per day and the best sights within walking radius of it."""
-    used: set[str] = set()
-    anchors: list[Place] = []
-    groups: list[list[Place]] = []
+def meals_for_hours(hours: float) -> list[str]:
+    """Which meals a walk of this length needs: a 5-hour walk has no breakfast."""
+    if hours >= 8:
+        return list(ALL_MEALS)
+    if hours >= 6:
+        return ["lunch", "cafe", "dinner"]
+    if hours >= 4:
+        return ["lunch", "cafe"]
+    if hours >= 2:
+        return ["cafe"]
+    return []
+
+
+def choose_seeds(ranked: list[Place], days: int) -> list[Place]:
+    """One seed per day: the best sight far enough from the previous seeds."""
+    seeds: list[Place] = []
     for _ in range(days):
-        free = [p for p in ranked if p.id not in used]
+        free = [p for p in ranked if p not in seeds]
         if not free:
             break
-        # Best free sight far enough from previous anchors; else just the best free
-        anchor = next((p for p in free
-                       if all(_dist(p, a) >= ANCHOR_MIN_SEP_M for a in anchors)), free[0])
-        group: list[Place] = []
-        for radius in (DAY_RADIUS_M, DAY_RADIUS_WIDE_M):
-            # `free` is already ranked, so the first matches are the best ones
-            group = [p for p in free if _dist(p, anchor) <= radius][:SIGHTS_PER_DAY]
-            if len(group) >= MIN_SIGHTS_PER_DAY:
-                break
-        anchors.append(anchor)
-        used.update(p.id for p in group)
-        groups.append(group)
-    return groups
+        seeds.append(next((p for p in free
+                           if all(_dist(p, s) >= ANCHOR_MIN_SEP_M for s in seeds)), free[0]))
+    return seeds
+
+
+def route_m(route: list[Place]) -> float:
+    return sum(_dist(a, b) for a, b in zip(route, route[1:]))
+
+
+def day_minutes(route: list[Place], meals: list[str]) -> float:
+    """Estimated length of a day: walking + time at each sight + meals."""
+    walk = route_m(route) * WALK_DETOUR_FACTOR / WALK_SPEED_M_PER_MIN
+    visits = sum(VISIT_MIN.get(p.category, 30) for p in route)
+    food = sum(MEAL_MIN[m] + MEAL_DETOUR_MIN for m in meals)
+    return walk + visits + food
+
+
+def cheapest_insertion(route: list[Place], place: Place) -> list[Place]:
+    """Put `place` where it lengthens the walk least (start, end or between two stops)."""
+    best, best_cost = None, float("inf")
+    for i in range(len(route) + 1):
+        trial = route[:i] + [place] + route[i:]
+        cost = route_m(trial)
+        if cost < best_cost:
+            best, best_cost = trial, cost
+    return best
+
+
+def two_opt(route: list[Place]) -> list[Place]:
+    """Remove crossings: reverse a piece of the path while that makes it shorter."""
+    best = list(route)
+    improved = True
+    while improved:
+        improved = False
+        for i in range(len(best) - 1):
+            for k in range(i + 1, len(best)):
+                trial = best[:i] + best[i:k + 1][::-1] + best[k + 1:]
+                if route_m(trial) < route_m(best) - 1:
+                    best, improved = trial, True
+    return best
 
 
 def nearest_neighbour_order(group: list[Place]) -> list[Place]:
@@ -207,6 +254,44 @@ def nearest_neighbour_order(group: list[Place]) -> list[Place]:
         route.append(current)
         left.remove(current)
     return route
+
+
+def best_route(group: list[Place]) -> list[Place]:
+    return two_opt(nearest_neighbour_order(group))
+
+
+def plan_sight_days(ranked: list[Place], days: int, hours: float) -> list[list[Place]]:
+    """Routes per day, most famous sights first, each day within `hours`."""
+    budget = hours * 60
+    meals = meals_for_hours(hours)
+    seeds = choose_seeds(ranked, days)
+    if not seeds:
+        return []
+    area = {p.id: min(range(len(seeds)), key=lambda i: _dist(p, seeds[i])) for p in ranked}
+    used: set[str] = set()
+    routes: list[list[Place]] = [[] for _ in seeds]
+
+    def fill(d: int, candidates: list[Place]) -> None:
+        route = routes[d]
+        for place in candidates[:DAY_CANDIDATES]:
+            if len(route) >= MAX_SIGHTS_PER_DAY:
+                break
+            if place.id in used:
+                continue
+            trial = cheapest_insertion(route, place)
+            # The day's best sight is always taken, even if the budget is tiny
+            if not route or day_minutes(trial, meals) <= budget:
+                route = two_opt(trial)
+                used.add(place.id)
+        routes[d] = route
+
+    # Pass 1: each day only in its own area, so day 1 cannot eat day 2's sights
+    for d in range(len(seeds)):
+        fill(d, [p for p in ranked if area[p.id] == d])
+    # Pass 2: time left in a day? Add the best remaining sights from anywhere
+    for d in range(len(seeds)):
+        fill(d, [p for p in ranked if p.id not in used])
+    return routes
 
 
 # --- Meals ----------------------------------------------------------------
@@ -249,19 +334,26 @@ def _pick_food(here: Place | None, nxt: Place | None, food: list[Place], used: s
     return best if detour(best) <= MAX_FOOD_DETOUR_M else None
 
 
-def meal_slots(n_sights: int) -> dict[int, list[str]]:
+def meal_slots(n_sights: int, meals=ALL_MEALS) -> dict[int, list[str]]:
     """Which meals go after which sight. Key -1 = before the first sight.
 
-    5 sights: breakfast, S1, S2, lunch, S3, S4, coffee, S5, dinner.
+    5 sights, all meals: breakfast, S1, S2, lunch, S3, S4, coffee, S5, dinner.
+    Shorter walks have fewer meals (see meals_for_hours).
     """
-    slots: dict[int, list[str]] = {-1: ["breakfast"]}
+    slots: dict[int, list[str]] = {}
+    if "breakfast" in meals:
+        slots[-1] = ["breakfast"]
     last = n_sights - 1
     lunch_after = max(0, n_sights // 2 - 1)
-    slots.setdefault(lunch_after, []).append("lunch")
-    coffee_after = n_sights - 2
-    if coffee_after > lunch_after:
-        slots.setdefault(coffee_after, []).append("cafe")
-    slots.setdefault(last, []).append("dinner")
+    if "lunch" in meals:
+        slots.setdefault(lunch_after, []).append("lunch")
+    if "cafe" in meals:
+        if "lunch" not in meals:
+            slots.setdefault(max(0, (n_sights - 1) // 2), []).append("cafe")
+        elif n_sights - 2 > lunch_after:
+            slots.setdefault(n_sights - 2, []).append("cafe")
+    if "dinner" in meals:
+        slots.setdefault(last, []).append("dinner")
     return slots
 
 
@@ -273,9 +365,9 @@ def _food_note(place: Place, meal: str, text: dict, lang: str) -> str:
 
 
 def sights_day(route: list[Place], food: list[Place], used: set[str],
-               text: dict, lang: str) -> list[dict]:
+               text: dict, lang: str, meals=ALL_MEALS) -> list[dict]:
     """Sights in walking order with meals slotted where the walker will be."""
-    slots = meal_slots(len(route))
+    slots = meal_slots(len(route), meals)
     stops: list[dict] = []
     for idx in range(-1, len(route)):
         if idx >= 0:
@@ -368,17 +460,17 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
     sights = filter_by_interest(sights, req.interests, req.days)
     # Stable sort: equal scores keep input order, so results are reproducible
     ranked = sorted(sights, key=lambda p: -score(p, req.interests))
-    groups = pick_days(ranked, req.days)
+    hours = req.hours or DEFAULT_HOURS
+    meals = meals_for_hours(hours)
 
     used: set[str] = set()
     raw_days: list[dict] = []
-    for n, group in enumerate(g for g in groups if g):
+    for n, route in enumerate(r for r in plan_sight_days(ranked, req.days, hours) if r):
         # Title names the day's most important sight, not the first stop
-        title_place = group[0]
-        route = nearest_neighbour_order(group)
+        title_place = max(route, key=lambda p: score(p, req.interests))
         raw_days.append({"day": n + 1,
                          "title": text["title"].format(n=n + 1, a=title_place.name),
-                         "stops": sights_day(route, food, used, text, req.lang)})
+                         "stops": sights_day(route, food, used, text, req.lang, meals)})
     return raw_days
 
 

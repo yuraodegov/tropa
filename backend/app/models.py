@@ -8,6 +8,11 @@ class PlanRequest(BaseModel):
     interests: list[str] = Field(default_factory=list, max_length=8,
                                  examples=[["history", "food"]])
     lang: str = Field(default="ru", pattern="^(ru|en|he)$")
+    # Time for the city per day, transfers included (e.g. a cruise stop: 9 hours)
+    hours: float = Field(default=8, ge=2, le=14, examples=[8])
+    # Optional place you come from and go back to: a cruise port, a hotel outside town
+    start: str | None = Field(default=None, max_length=120, examples=["Civitavecchia"])
+    return_to_start: bool = True
 
 
 class Place(BaseModel):
@@ -34,6 +39,19 @@ class Day(BaseModel):
     total_walk_km: float = 0.0
 
 
+class Transfer(BaseModel):
+    """Trip from the start point (e.g. a cruise port) to the city and back."""
+    from_name: str
+    from_lat: float
+    from_lon: float
+    distance_km: float
+    drive_min: int        # by car, from OSRM (or a rough estimate if it was down)
+    one_way_min: int      # what the plan reserves: drive + margin for transit/waiting
+    round_trip: bool
+    walk_hours: float     # what is left for the city itself
+    source: str           # "osrm" | "estimate"
+
+
 class PlanResponse(BaseModel):
     city: str
     center_lat: float
@@ -42,3 +60,4 @@ class PlanResponse(BaseModel):
     candidates_count: int
     # Soft problems the app should mention, e.g. "food_unavailable"
     warnings: list[str] = Field(default_factory=list)
+    transfer: Transfer | None = None

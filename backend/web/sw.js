@@ -1,12 +1,12 @@
 // Service worker: keeps the app shell on the phone, so the site opens
 // (and shows saved plans) even without internet. API calls always go to the network.
-const CACHE = "tropa-shell-v7"; // bump the number after changing shell files
+const CACHE = "tropa-shell-v8"; // bump the number after changing shell files
 // Map library from the CDN: cached too, so saved plans show a map offline
 // (map tiles themselves are cached by the browser as you look at them)
 const CDN_PREFIX = "https://unpkg.com/maplibre-gl@";
 const SHELL = [
   "/", "/index.html", "/style.css", "/app.js", "/manifest.webmanifest",
-  "/demo_plan_rome.ru.json", "/demo_plan_rome.en.json", "/demo_plan_rome.he.json", "/icons/icon-192.png", "/icons/icon-512.png",
+  "/icons/icon-192.png", "/icons/icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {

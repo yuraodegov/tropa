@@ -33,13 +33,28 @@
         <input id="days" type="range" min="1" max="5" step="1" value="2">
       </label>
 
+      <!-- Time for the city per day; with a start point the transfers come out of it -->
+      <label class="field">
+        <span id="hours-label"></span>
+        <input id="hours" type="range" min="2" max="14" step="1" value="8">
+      </label>
+
+      <!-- Optional: cruise port, hotel out of town... -> transfer to the city and back -->
+      <label class="field">
+        <span data-i18n="start"></span>
+        <input id="start" type="text" autocomplete="off" data-i18n-ph="startPh">
+      </label>
+      <label id="return-row" class="check" hidden>
+        <input id="return" type="checkbox" checked>
+        <span data-i18n="returnBack"></span>
+      </label>
+
       <div class="field">
         <span data-i18n="interests"></span>
         <div id="interests" class="chips"></div>
       </div>
 
       <button id="btn-build" class="btn primary" data-i18n="build"></button>
-      <button id="btn-demo" class="btn text" data-i18n="demo"></button>
 
       <div id="saved-block" hidden>
         <h2 data-i18n="saved"></h2>
@@ -77,7 +92,6 @@
     <!-- Technical reason (which service failed and how): small, for debugging -->
     <p id="error-detail" class="muted small-text" hidden></p>
     <button id="btn-retry" class="btn primary" data-i18n="retry"></button>
-    <button id="btn-error-demo" class="btn outline" data-i18n="demo"></button>
     <button id="btn-error-back" class="btn text" data-i18n="back"></button>
   </section>
 

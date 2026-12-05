@@ -65,27 +65,32 @@ class RegionTooLarge(Exception):
 TOO_LARGE_TYPES = {"country", "state", "region", "province", "state_district", "continent"}
 
 
-async def _nominatim(client: httpx.AsyncClient, city: str) -> tuple[float, float, str] | None:
+async def _nominatim(client: httpx.AsyncClient, city: str,
+                     any_place: bool = False) -> tuple[float, float, str] | None:
     resp = await client.get(NOMINATIM_URL, params={"q": city, "format": "jsonv2", "limit": 1})
     resp.raise_for_status()
     data = resp.json()
     if not data:
         return None
-    if data[0].get("addresstype") in TOO_LARGE_TYPES:
+    if not any_place and data[0].get("addresstype") in TOO_LARGE_TYPES:
         raise RegionTooLarge(data[0].get("name") or city)
     return float(data[0]["lat"]), float(data[0]["lon"]), data[0]["display_name"]
 
 
-async def _photon(client: httpx.AsyncClient, city: str) -> tuple[float, float, str] | None:
+async def _photon(client: httpx.AsyncClient, city: str,
+                  any_place: bool = False) -> tuple[float, float, str] | None:
     # osm_tag=place: prefer cities/towns over shops or streets with the same name
-    resp = await client.get(PHOTON_URL, params={"q": city, "limit": 1, "osm_tag": "place"})
+    params = {"q": city, "limit": 1}
+    if not any_place:
+        params["osm_tag"] = "place"
+    resp = await client.get(PHOTON_URL, params=params)
     resp.raise_for_status()
     features = resp.json().get("features", [])
     if not features:
         return None
     lon, lat = features[0]["geometry"]["coordinates"]  # GeoJSON order: [lon, lat]
     props = features[0].get("properties", {})
-    if props.get("type") in TOO_LARGE_TYPES:
+    if not any_place and props.get("type") in TOO_LARGE_TYPES:
         raise RegionTooLarge(props.get("name") or city)
     name = ", ".join(x for x in (props.get("name"), props.get("country")) if x)
     return float(lat), float(lon), name
@@ -94,8 +99,11 @@ async def _photon(client: httpx.AsyncClient, city: str) -> tuple[float, float, s
 GEOCODERS = (("nominatim", _nominatim), ("photon", _photon))
 
 
-async def geocode_city(client: httpx.AsyncClient, city: str) -> tuple[float, float, str]:
+async def geocode_city(client: httpx.AsyncClient, city: str,
+                       any_place: bool = False) -> tuple[float, float, str]:
     """Return (lat, lon, display_name) of the city center.
+
+    any_place=True: any named point (a port, a station, a hotel), not only a city.
 
     Tries each geocoder in order. "Not found" from a working service is final;
     errors (blocked, 5xx, bad JSON, timeout) move on to the next service.
@@ -103,7 +111,7 @@ async def geocode_city(client: httpx.AsyncClient, city: str) -> tuple[float, flo
     errors: list[str] = []
     for name, geocode in GEOCODERS:
         try:
-            result = await geocode(client, city)
+            result = await geocode(client, city, any_place)
         except (httpx.HTTPError, ValueError, KeyError, IndexError) as e:
             # HTTPStatusError's text is long; the status code is what matters
             reason = (f"HTTP {e.response.status_code}" if isinstance(e, httpx.HTTPStatusError)

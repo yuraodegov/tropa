@@ -17,9 +17,12 @@ def test_static_files_served():
     manifest = client.get("/manifest.webmanifest")
     assert manifest.status_code == 200
     assert manifest.headers["content-type"].startswith("application/manifest+json")
-    for lang, city in (("ru", "Рим"), ("en", "Rome"), ("he", "רומא")):
-        demo = client.get(f"/demo_plan_rome.{lang}.json").json()
-        assert demo["city"] == city and len(demo["days"]) == 2
+
+
+def test_form_has_hours_and_start_and_no_demo():
+    html = client.get("/").text
+    assert 'id="hours"' in html and 'id="start"' in html
+    assert "demo" not in html.lower()
 
 
 def test_api_still_wins_over_static_mount():

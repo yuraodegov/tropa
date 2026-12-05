@@ -14,12 +14,13 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .cache import FOREVER_S, cache_get, cache_put
-from .models import Place, PlanRequest, PlanResponse
+from .models import Place, PlanRequest, PlanResponse, Transfer
 from .seed import find_by_name, find_by_point, load_seeds, seed_places
 from .placeinfo import QID_RE, InfoUnavailable, NoInfo, fetch_place_info
 from .places import (CityNotFound, GeocoderUnavailable, PlacesUnavailable, RegionTooLarge,
                      fetch_city_places, geocode_city)
 from .planners import PlannerError, make_planner
+from .transfer import StartTooFar, drive_estimate, one_way_minutes, walk_hours
 
 load_dotenv()
 
@@ -76,7 +77,7 @@ async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
 
 
 # Bump when the places query or ranking changes, so old cache entries are ignored
-PLACES_CACHE_VERSION = "v5"  # v5: sights from Wikidata SPARQL
+PLACES_CACHE_VERSION = "v6"  # v6: companies and metro systems are not sights
 
 
 @app.get("/health")
@@ -121,6 +122,12 @@ async def plan(req: PlanRequest) -> PlanResponse:
         log.info("geocode %s -> %.4f,%.4f%s (%.1fs)", req.city, lat, lon,
                  " [cache]" if cached_geo else "", time.monotonic() - t0)
 
+        transfer = None
+        if req.start and req.start.strip():
+            # Before the slow places fetch: a typo in the port name fails fast
+            transfer = await get_transfer(http, req, lat, lon)
+            req = req.model_copy(update={"hours": transfer.walk_hours})
+
         places, source, warnings = await load_places(http, req.city, lat, lon)
         log.info("places: %d candidates [%s] (%.1fs)", len(places), source,
                  time.monotonic() - t0)
@@ -142,7 +149,53 @@ async def plan(req: PlanRequest) -> PlanResponse:
     log.info("plan[%s]: %d days (%.1fs total)", planner.name, len(days), time.monotonic() - t0)
 
     return PlanResponse(city=req.city, center_lat=lat, center_lon=lon,
-                        days=days, candidates_count=len(places), warnings=warnings)
+                        days=days, candidates_count=len(places), warnings=warnings,
+                        transfer=transfer)
+
+
+# Less than this in the city after the transfers is not a walk worth planning
+MIN_WALK_HOURS = 1.5
+
+
+async def get_transfer(http: httpx.AsyncClient, req: PlanRequest,
+                       city_lat: float, city_lon: float) -> Transfer:
+    """Geocode the start point, estimate the drive, work out the hours left."""
+    start = req.start.strip()
+    geo_key = f"geo_any_v1_{start}"
+    cached = cache_get(geo_key)
+    if cached:
+        s_lat, s_lon = cached
+    else:
+        try:
+            s_lat, s_lon, _ = await geocode_city(http, start, any_place=True)
+        except CityNotFound:
+            raise api_error(404, "start_not_found", f"Start point not found: {start}")
+        except GeocoderUnavailable as e:
+            raise api_error(503, "geocoder_down", f"Geocoding service unavailable: {e}")
+        cache_put(geo_key, [s_lat, s_lon])
+
+    drive_key = f"drive_v1_{s_lat:.3f}_{s_lon:.3f}_{city_lat:.3f}_{city_lon:.3f}"
+    cached = cache_get(drive_key, ttl_s=30 * 24 * 3600)
+    if cached:
+        km, minutes, source = cached
+    else:
+        try:
+            km, minutes, source = await drive_estimate(http, s_lat, s_lon, city_lat, city_lon)
+        except StartTooFar as e:
+            raise api_error(422, "start_too_far", f"Start point is {e.km:.0f} km from the city")
+        if source == "osrm":  # a rough fallback is not worth keeping
+            cache_put(drive_key, [km, minutes, source])
+
+    one_way = one_way_minutes(minutes)
+    left = walk_hours(req.hours, one_way, req.return_to_start)
+    log.info("transfer %s -> %s: %.0f km, drive %d min [%s], %.1f h left",
+             start, req.city, km, minutes, source, left)
+    if left < MIN_WALK_HOURS:
+        raise api_error(422, "no_time_left",
+                        f"Transfers take most of the {req.hours:g} hours", one_way_min=one_way)
+    return Transfer(from_name=start, from_lat=s_lat, from_lon=s_lon, distance_km=km,
+                    drive_min=minutes, one_way_min=one_way, round_trip=req.return_to_start,
+                    walk_hours=left, source=source)
 
 
 # Cities fetched in advance and kept in git (backend/seed): no OSM calls needed

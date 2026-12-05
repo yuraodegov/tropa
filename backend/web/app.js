@@ -9,7 +9,6 @@
 // Same server that serves this page, so no address to configure
 const API_PLAN = "/plan";
 const API_INFO = "/place-info";
-const DEMO_URL = (lang) => `/demo_plan_rome.${lang}.json`;
 // OpenFreeMap: free vector tiles from OSM, no key (same style as Android)
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const STORE_KEY = "tropa.plans.v1";
@@ -31,7 +30,7 @@ const CATEGORY_EMOJI = {
 };
 
 // ---------------------------------------------------------------------------
-// Languages. Add a language = add a block here + its demo file + backend notes.
+// Languages. Add a language = add a block here + backend notes.
 // ---------------------------------------------------------------------------
 
 const LANGS = {
@@ -45,13 +44,23 @@ const STRINGS = {
     appName: "Тропа", settings: "Настройки", language: "Язык",
     city: "Город", days: "Дней: {n}", interests: "Интересы",
     i_history: "История", i_art: "Искусство", i_food: "Еда", i_nature: "Природа", i_views: "Виды",
-    build: "Построить маршрут", demo: "Демо без сервера",
+    cityHours: "Время в городе: {n} ч", start: "Откуда едешь (необязательно)",
+    startPh: "Например: порт Чивитавеккья", returnBack: "Вернуться обратно к отправлению",
+    t_title: "🚆 Дорога: {from} → {city}", t_drive: "{km} км · на машине ~{min} мин",
+    t_plan: "В плане заложено ~{min} мин в одну сторону: запас на поезд, ожидание, пробки.",
+    t_back: "Обратно столько же, плюс 30 мин запаса, чтобы не опоздать.",
+    t_left: "На город остаётся ~{h} ч", t_transit: "Поезда и автобусы — Google Maps ↗",
+    t_estimate: "Сервис маршрутов не ответил, время дороги примерное.",
+    e_start_not_found: "Место «{start}» не найдено. Проверь написание.",
+    e_start_too_far: "«{start}» дальше 250 км от города — это не поездка на день.",
+    e_no_time_left: "Дорога туда и обратно займёт почти всё время. Добавь часов или убери место отправления.",
+    build: "Построить маршрут",
     saved: "Мои маршруты", savedSub: "Дней: {d} · сохранён {date}",
     del: "Удалить", delConfirm: "Удалить маршрут «{city}»?",
     loadingTitle: "Строю маршрут…",
     loadingHint: "Это может занять 1–3 минуты: бесплатный сервер просыпается, если долго не работал, а места по новому городу собираются из OpenStreetMap. Готовый маршрут сохранится и дальше откроется сразу, без сервера.",
     cancel: "Отмена", errorTitle: "Не получилось", retry: "Повторить", back: "Назад",
-    demoTitle: "{city} · демо", dayTab: "День {n}",
+    dayTab: "День {n}",
     daySummary: "Пешком ≈ {km} км · остановок: {n}", walkLeg: "🚶 {min} мин · {m} м",
     gmaps: "Маршрут в Google Maps ↗", howToGet: "Как добраться ↗",
     here: "До «{name}»: {dist} · ~{min} мин пешком",
@@ -65,7 +74,7 @@ const STRINGS = {
     e_services_down: "Бесплатные картографические сервисы сейчас не отвечают. Попробуй через несколько минут.",
     e_network: "Нет связи с сервером. Проверь интернет.",
     e_timeout: "Сервер не ответил за 6 минут. Попробуй позже.",
-    e_server: "Ошибка сервера {status}: {msg}", e_demo: "Не удалось загрузить демо.",
+    e_server: "Ошибка сервера {status}: {msg}",
     noDetails: "без описания",
     close: "Закрыть", readMore: "Читать в Википедии ↗", openGmaps: "Фото, отзывы, меню — Google Maps ↗",
     website: "Сайт ↗", hours: "Часы работы", cuisineLabel: "Кухня",
@@ -79,13 +88,23 @@ const STRINGS = {
     appName: "Tropa", settings: "Settings", language: "Language",
     city: "City", days: "Days: {n}", interests: "Interests",
     i_history: "History", i_art: "Art", i_food: "Food", i_nature: "Nature", i_views: "Views",
-    build: "Build route", demo: "Demo (no server)",
+    cityHours: "Time in the city: {n} h", start: "Coming from (optional)",
+    startPh: "E.g. Civitavecchia port", returnBack: "Return to the start point",
+    t_title: "🚆 Transfer: {from} → {city}", t_drive: "{km} km · ~{min} min by car",
+    t_plan: "The plan reserves ~{min} min each way: margin for trains, waiting, traffic.",
+    t_back: "Same way back, plus 30 min so you are not late.",
+    t_left: "Time left for the city: ~{h} h", t_transit: "Trains and buses — Google Maps ↗",
+    t_estimate: "The routing service didn't answer: the travel time is a rough estimate.",
+    e_start_not_found: "“{start}” not found. Check the spelling.",
+    e_start_too_far: "“{start}” is more than 250 km from the city — not a day trip.",
+    e_no_time_left: "Getting there and back takes almost all the time. Add hours or remove the start point.",
+    build: "Build route",
     saved: "My routes", savedSub: "{d} days · saved {date}",
     del: "Delete", delConfirm: "Delete the route “{city}”?",
     loadingTitle: "Building your route…",
     loadingHint: "This can take 1–3 minutes: the free server may be waking up, and places for a new city are collected from OpenStreetMap. The finished route is saved and opens instantly next time, even without the server.",
     cancel: "Cancel", errorTitle: "Something went wrong", retry: "Try again", back: "Back",
-    demoTitle: "{city} · demo", dayTab: "Day {n}",
+    dayTab: "Day {n}",
     daySummary: "Walk ≈ {km} km · {n} stops", walkLeg: "🚶 {min} min · {m} m",
     gmaps: "Directions in Google Maps ↗", howToGet: "How to get there ↗",
     here: "To “{name}”: {dist} · ~{min} min walk",
@@ -99,7 +118,7 @@ const STRINGS = {
     e_services_down: "The free map services aren't responding right now. Try again in a few minutes.",
     e_network: "Can't reach the server. Check your internet connection.",
     e_timeout: "The server didn't answer within 6 minutes. Try again later.",
-    e_server: "Server error {status}: {msg}", e_demo: "Couldn't load the demo.",
+    e_server: "Server error {status}: {msg}",
     noDetails: "no details",
     close: "Close", readMore: "Read on Wikipedia ↗", openGmaps: "Photos, reviews, menu — Google Maps ↗",
     website: "Website ↗", hours: "Opening hours", cuisineLabel: "Cuisine",
@@ -114,13 +133,23 @@ const STRINGS = {
     appName: "Tropa", settings: "הגדרות", language: "שפה",
     city: "עיר", days: "ימים: {n}", interests: "תחומי עניין",
     i_history: "היסטוריה", i_art: "אמנות", i_food: "אוכל", i_nature: "טבע", i_views: "נופים",
-    build: "בנה מסלול", demo: "הדגמה ללא שרת",
+    cityHours: "זמן בעיר: {n} שע׳", start: "יוצאים מ־ (לא חובה)",
+    startPh: "למשל: נמל צ׳יוויטווקיה", returnBack: "חזרה לנקודת היציאה",
+    t_title: "🚆 נסיעה: {from} ← {city}", t_drive: "{km} ק״מ · כ-{min} דק׳ ברכב",
+    t_plan: "בתוכנית שמורות כ-{min} דק׳ לכל כיוון: מרווח לרכבת, המתנה ופקקים.",
+    t_back: "חזרה באותו זמן, ועוד 30 דק׳ כדי לא לאחר.",
+    t_left: "נשאר לעיר: כ-{h} שע׳", t_transit: "רכבות ואוטובוסים — Google Maps ↗",
+    t_estimate: "שירות המסלולים לא ענה: זמן הנסיעה משוער.",
+    e_start_not_found: "„{start}” לא נמצא. בדוק את האיות.",
+    e_start_too_far: "„{start}” רחוק יותר מ-250 ק״מ מהעיר — זה לא טיול של יום.",
+    e_no_time_left: "הנסיעה הלוך וחזור לוקחת כמעט את כל הזמן. הוסף שעות או הסר את נקודת היציאה.",
+    build: "בנה מסלול",
     saved: "המסלולים שלי", savedSub: "ימים: {d} · נשמר {date}",
     del: "מחק", delConfirm: "למחוק את המסלול „{city}”?",
     loadingTitle: "בונה מסלול…",
     loadingHint: "זה עשוי לקחת 1–3 דקות: השרת החינמי מתעורר אם לא עבד זמן מה, והמקומות בעיר חדשה נאספים מ-OpenStreetMap. המסלול המוכן יישמר ובפעם הבאה ייפתח מיד, גם בלי שרת.",
     cancel: "ביטול", errorTitle: "משהו השתבש", retry: "נסה שוב", back: "חזרה",
-    demoTitle: "{city} · הדגמה", dayTab: "יום {n}",
+    dayTab: "יום {n}",
     daySummary: "הליכה ≈ {km} ק״מ · {n} עצירות", walkLeg: "🚶 {min} דק׳ · {m} מ׳",
     gmaps: "ניווט ב-Google Maps ↗", howToGet: "איך מגיעים ↗",
     here: "עד „{name}”: {dist} · כ-{min} דק׳ הליכה",
@@ -134,7 +163,7 @@ const STRINGS = {
     e_services_down: "שירותי המפות החינמיים לא מגיבים כרגע. נסה שוב בעוד כמה דקות.",
     e_network: "אין חיבור לשרת. בדוק את החיבור לאינטרנט.",
     e_timeout: "השרת לא ענה תוך 6 דקות. נסה שוב מאוחר יותר.",
-    e_server: "שגיאת שרת {status}: {msg}", e_demo: "לא ניתן לטעון את ההדגמה.",
+    e_server: "שגיאת שרת {status}: {msg}",
     noDetails: "ללא פירוט",
     close: "סגור", readMore: "לקריאה בוויקיפדיה ↗", openGmaps: "תמונות, ביקורות, תפריט — Google Maps ↗",
     website: "אתר ↗", hours: "שעות פתיחה", cuisineLabel: "מטבח",
@@ -150,7 +179,8 @@ const STRINGS = {
 const ERROR_KEYS = {
   city_not_found: "e_city_not_found", region_too_large: "e_region_too_large",
   too_few_places: "e_too_few_places", geocoder_down: "e_services_down",
-  places_down: "e_services_down",
+  places_down: "e_services_down", start_not_found: "e_start_not_found",
+  start_too_far: "e_start_too_far", no_time_left: "e_no_time_left",
 };
 
 // Server warning codes (plan still built, something is missing) -> text keys
@@ -183,6 +213,8 @@ function applyLanguage() {
     n.setAttribute("aria-label", t(n.dataset.i18nLabel));
   });
   $("days-label").textContent = t("days", { n: $("days").value });
+  $("hours-label").textContent = t("cityHours", { n: $("hours").value });
+  document.querySelectorAll("[data-i18n-ph]").forEach((n) => { n.placeholder = t(n.dataset.i18nPh); });
   renderInterests();
   renderSaved();
   renderLangOptions();
@@ -266,7 +298,6 @@ const store = {
 const state = {
   interests: new Set(["history", "food"]),
   plan: null,
-  isDemo: false,
   dayIndex: 0,
   focused: null,      // index of the highlighted stop in the current day
   myPos: null,        // {lat, lon} from geolocation, null until the user allows it
@@ -353,7 +384,7 @@ function renderSaved() {
     });
 
     item.append(text, del);
-    item.addEventListener("click", () => openPlan(saved.plan, false));
+    item.addEventListener("click", () => openPlan(saved.plan));
     list.append(item);
   }
 }
@@ -374,7 +405,9 @@ function renderLangOptions() {
 function errorText(status, body) {
   const detail = body?.detail;
   if (detail && typeof detail === "object" && ERROR_KEYS[detail.code]) {
-    return t(ERROR_KEYS[detail.code], { city: $("city").value.trim(), name: detail.name ?? "" });
+    return t(ERROR_KEYS[detail.code], {
+      city: $("city").value.trim(), start: $("start").value.trim(), name: detail.name ?? "",
+    });
   }
   let msg = typeof detail === "string" ? detail : detail?.message;
   // Non-JSON answer (proxy page, crash text): fall back to the HTTP status text
@@ -397,13 +430,16 @@ async function buildPlan() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         city, days: Number($("days").value), interests: [...state.interests], lang,
+        hours: Number($("hours").value),
+        start: $("start").value.trim() || null,
+        return_to_start: $("return").checked,
       }),
       signal: abort.signal,
     });
     const body = await resp.json().catch(() => ({ statusText: resp.statusText }));
     if (!resp.ok) throw Object.assign(new Error("http"), { status: resp.status, body });
     store.save(body);
-    openPlan(body, false);
+    openPlan(body);
   } catch (err) {
     if (state.abort !== abort) return; // user pressed Cancel / Back
     if (err.status) {
@@ -420,25 +456,15 @@ async function buildPlan() {
   }
 }
 
-async function showDemo() {
-  try {
-    const plan = await (await fetch(DEMO_URL(lang))).json();
-    openPlan(plan, true);
-  } catch {
-    showError(t("e_demo"));
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Plan screen: tabs, list, map
 // ---------------------------------------------------------------------------
 
-function openPlan(plan, isDemo) {
+function openPlan(plan) {
   state.plan = plan;
-  state.isDemo = isDemo;
   state.dayIndex = 0;
   state.focused = null;
-  $("plan-title").textContent = isDemo ? t("demoTitle", { city: plan.city }) : plan.city;
+  $("plan-title").textContent = plan.city;
   show("plan");
   renderTabs();
   renderDay();
@@ -479,6 +505,8 @@ function renderList() {
   for (const w of state.plan.warnings ?? []) {
     if (WARNING_KEYS[w]) box.append(el("div", "notice", t(WARNING_KEYS[w])));
   }
+
+  if (state.plan.transfer) box.append(transferCard(state.plan));
 
   const head = el("div", "day-head");
   head.append(el("h2", null, day.title));
@@ -522,6 +550,23 @@ function renderList() {
   credit.append(geo);
   box.append(credit);
   box.scrollTop = 0;
+}
+
+/** "Port -> city and back" block: drive time, what the plan reserves, transit link. */
+function transferCard(plan) {
+  const tr = plan.transfer;
+  const card = el("div", "transfer");
+  card.append(el("div", "name", t("t_title", { from: tr.from_name, city: plan.city })));
+  card.append(el("div", "cat", t("t_drive", { km: Math.round(tr.distance_km), min: tr.drive_min })));
+  card.append(el("div", "note", t("t_plan", { min: tr.one_way_min })));
+  if (tr.round_trip) card.append(el("div", "note", t("t_back")));
+  card.append(el("div", "left", t("t_left", { h: tr.walk_hours })));
+  if (tr.source !== "osrm") card.append(el("div", "cat", t("t_estimate")));
+  // No free worldwide timetable API: Google Maps shows the real trains and buses
+  const url = "https://www.google.com/maps/dir/?api=1&travelmode=transit"
+    + `&origin=${tr.from_lat},${tr.from_lon}&destination=${plan.center_lat},${plan.center_lon}`;
+  card.append(linkButton(t("t_transit"), url));
+  return card;
 }
 
 /** Highlight a stop; optionally fly the map to it and/or scroll the list to it. */
@@ -784,15 +829,16 @@ function closeSheet() {
 // ---------------------------------------------------------------------------
 
 $("days").addEventListener("input", (e) => { $("days-label").textContent = t("days", { n: e.target.value }); });
+$("hours").addEventListener("input", (e) => { $("hours-label").textContent = t("cityHours", { n: e.target.value }); });
+// "Return" only makes sense once there is a start point
+$("start").addEventListener("input", (e) => { $("return-row").hidden = !e.target.value.trim(); });
 $("city").addEventListener("input", (e) => { $("btn-build").disabled = !e.target.value.trim(); });
 $("city").addEventListener("keydown", (e) => { if (e.key === "Enter") buildPlan(); });
 $("btn-build").addEventListener("click", buildPlan);
-$("btn-demo").addEventListener("click", showDemo);
 $("btn-settings").addEventListener("click", () => show("settings"));
 $("btn-settings-back").addEventListener("click", goBack);
 $("btn-cancel").addEventListener("click", backToForm);
 $("btn-retry").addEventListener("click", buildPlan);
-$("btn-error-demo").addEventListener("click", showDemo);
 $("btn-error-back").addEventListener("click", backToForm);
 $("btn-back").addEventListener("click", goBack);
 $("sheet-close").addEventListener("click", closeSheet);

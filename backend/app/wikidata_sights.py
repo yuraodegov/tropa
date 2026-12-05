@@ -34,7 +34,8 @@ EXCLUDED_TYPES = (
     "Q4022 Q23397 Q8502 Q12323 "    # river, lake, mountain, dam
     "Q1248784 Q483110 "             # airport, stadium
     "Q3024240 Q6256 Q3624078 Q7275 "  # historical country, country, sovereign state, state
-    "Q1048835 Q15642541"            # political territorial entity, human-geographic territorial entity
+    "Q1048835 Q15642541 "           # political territorial entity, human-geographic territorial entity
+    "Q5503 Q249556"                 # rapid transit (metro system), railway company
 )
 
 QUERY = """
@@ -57,6 +58,11 @@ WHERE {{
   FILTER NOT EXISTS {{ ?item wdt:P35 [] }}
   FILTER NOT EXISTS {{ ?item wdt:P6 [] }}
   FILTER NOT EXISTS {{ ?item wdt:P37 [] }}
+  # Industry / headquarters = a company or agency (e.g. Belarusian Railway);
+  # number of stations = a metro or tram system. Their point is an office.
+  FILTER NOT EXISTS {{ ?item wdt:P452 [] }}
+  FILTER NOT EXISTS {{ ?item wdt:P159 [] }}
+  FILTER NOT EXISTS {{ ?item wdt:P1103 [] }}
   FILTER NOT EXISTS {{ ?item wdt:P31 ?bad . VALUES ?bad {{ {excluded} }} }}
   OPTIONAL {{ ?item wdt:P31 ?type }}
   OPTIONAL {{ ?item rdfs:label ?en FILTER(LANG(?en) = "en") }}
