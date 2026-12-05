@@ -207,3 +207,6 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .transfer .note { font-size: 14px; }
 .transfer .left { font-weight: 600; color: var(--primary); margin-top: 2px; }
 .transfer .btn { align-self: flex-start; margin-top: 6px; }
+
+/* Small explanation under a form field */
+.hint { font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.35; }

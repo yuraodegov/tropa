@@ -45,3 +45,10 @@ def test_unexpected_error_is_json(monkeypatch):
     detail = resp.json()["detail"]
     assert detail["code"] == "internal"
     assert "RuntimeError: kaboom" in detail["message"]
+
+
+def test_shell_files_are_revalidated():
+    # Stale app.js next to a new index.html left the page blank on Safari
+    for path in ("/", "/app.js", "/style.css", "/sw.js"):
+        assert client.get(path).headers["cache-control"] == "no-cache"
+    assert "cache-control" not in client.get("/health").headers

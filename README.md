@@ -1,155 +1,245 @@
-# Tropa — AI city walk planner (working name)
+# Tropa — city walk planner
 
-Tell the app a city, number of days and interests — get a day-by-day walking
-route on a map: sights, cafes, restaurants, in a sensible order.
+Tell the app a city, the number of days, how many hours you have and what you
+like — get a day-by-day walking route on a map: the most famous sights first,
+cafes and restaurants on the way, in an order that does not zigzag.
+Coming from a cruise port or a hotel out of town? The trip there and back is
+estimated and taken out of the time in the city.
 
-## Core idea (anti-hallucination)
+- Web app (PWA): https://tropa-backend.onrender.com/ — works on a phone, "Add to Home Screen"
+- Free to run: no paid API is needed (the default planner is plain code, no LLM)
 
-The LLM never invents places. The pipeline is:
+## How a plan is built
 
-1. **Real places first** — geocode the city (Nominatim), pull real POIs (Overpass / OpenStreetMap).
-2. **Planner only picks and orders** — an LLM (Gemini or Claude) gets the candidate
-   list with IDs and must return a plan that references those IDs only (forced
-   tool/function call = strict JSON). Without a key, a rule-based planner does it in code.
-3. **Server validates** — unknown IDs are dropped, distances are computed by code, not by the LLM.
+`POST /plan` with `{"city": "Rome", "days": 1, "hours": 9, "start": "Civitavecchia", "interests": ["history", "food"]}`:
+
+1. **Find the city.** Nominatim (OpenStreetMap geocoder), Photon as a fallback.
+   Countries and regions are refused (`region_too_large`): a walk needs one center.
+2. **Transfer (only if `start` is given).** The start point is geocoded, the drive
+   to the city center comes from OSRM (free routing on OSM data). The plan reserves
+   `drive × 1.3 + 15 min` each way (trains, waiting, traffic) plus 30 min before
+   departure. What is left is the time for the city. Example: 9 h ashore, 65 min
+   drive → 100 min each way → ~5.2 h for Rome. Less than 1.5 h left → `no_time_left`.
+   There is no free worldwide timetable API, so the app links to Google Maps for
+   the real trains and buses.
+3. **Collect real places** in a 3 km circle (cached, see below):
+   - sights from **Wikidata** (one SPARQL query): coordinates, names in ru/en/he and
+     *fame* = number of Wikipedia language editions about the place. Streets,
+     stations, hotels, states, companies and metro systems are filtered out;
+   - restaurants and cafes from **Geoapify** (OSM data, free key), Overpass as a fallback.
+4. **Rank.** `score = 1 + log2(1 + fame)`, ×2 for categories matching the interests
+   (art → museums, nature → parks and viewpoints).
+5. **Split the city into days.** Day 1 is seeded by the most famous sight, day 2 by the
+   best sight at least 1.5 km away, and so on; every sight belongs to the closest seed.
+6. **Fill each day in rating order.** Take №1, then №2, №3… while the day still fits
+   `hours`: walking (straight line × 1.3, 4.8 km/h) + time at each place (museum 90 min,
+   sight 30, park 30, viewpoint 15) + meals. A famous place 2 km away beats an obscure
+   one next door. First only the day's own area, then leftovers from anywhere.
+7. **Order the walk.** Nearest neighbour, then 2-opt (reverse a piece of the path while
+   that makes it shorter) — no crossings, no going back and forth.
+8. **Meals by length of the day.** 8 h+: breakfast, lunch, coffee, dinner; 6 h: lunch,
+   coffee, dinner; 4 h: lunch and coffee. Each meal is the place with the smallest
+   detour between the two stops it sits between (≤ 800 m). Only "food" selected →
+   a food walk instead: breakfast, one sight, lunch, dessert, dinner on a food street.
+9. **Validate and measure.** Unknown ids are dropped, walking distances and minutes
+   are computed by code.
+
+### LLM planners (optional) and why they cannot invent places
+
+`PLANNER=gemini|claude` sends the candidate list *with ids* to an LLM and forces a
+tool/function call: the model may only pick and order those ids. Step 9 drops anything
+else. The default `PLANNER=rule` (steps 4–8) needs no key and costs nothing.
 
 ## Architecture
 
 ```
-Android app (Kotlin + Compose + map)
+Browser / phone (PWA)         Android app (paused: the phone can't install APKs)
         │  HTTPS, JSON
         ▼
-Backend (Python FastAPI)  ── holds all API keys, never in the APK
-   ├── places.py   Nominatim/Photon geocoding; combines the sources below
-   ├── wikidata_sights.py  sights + fame + names from Wikidata SPARQL
-   │                (Overpass: food only, or everything as a fallback)
-   ├── placeinfo.py  photo + description from Wikipedia (GET /place-info)
-   ├── cache.py    JSON file cache (backend/cache/, 7 days) for the slow free APIs
-   ├── planners/   PLANNER=rule|gemini|claude → ordered days
-   │     ├── base.py    interface, shared prompt, output validation
-   │     ├── rule.py    clustering + nearest neighbour (free, offline)
-   │     ├── gemini.py  Gemini REST, function calling (free tier)
-   │     └── claude.py  Claude tool use (paid)
-   └── geo.py      distances, walking time
+Backend: Python FastAPI (backend/app)
+   ├── main.py             /plan, /place-info, /health, serves the web app
+   ├── places.py           geocoding; combines the place sources, fallbacks
+   ├── wikidata_sights.py  sights + fame + names (Wikidata SPARQL)
+   ├── geoapify_food.py    restaurants and cafes (Geoapify Places API)
+   ├── transfer.py         start point → city: OSRM drive time, time left
+   ├── placeinfo.py        photo + description for the place card (Wikipedia)
+   ├── cache.py            Redis if REDIS_URL is set, else JSON files
+   ├── seed.py             cities fetched in advance and kept in git
+   ├── geo.py              distances, walking time
+   └── planners/
+         ├── rule.py       steps 4–8 above (default, free)
+         ├── gemini.py     Gemini function calling (free tier)
+         └── claude.py     Claude tool use (paid)
 ```
 
-## Stack decisions (MVP)
+## Stack
 
-| Part      | Choice                       | Why                                              |
-|-----------|------------------------------|--------------------------------------------------|
-| Places    | OpenStreetMap (Overpass)     | Free, no key, data may be stored/cached          |
-| Fame      | Wikidata sitelinks           | Free; Wikipedia editions count ≈ how famous      |
-| Planner   | rule → Gemini free → Claude  | Free first; switch with PLANNER in `.env`        |
-| Backend   | Python FastAPI               | Fast to write, easy to test locally with curl    |
-| Routing   | Straight-line + walk factor  | Good enough for MVP; real routing in phase 4     |
-| Android   | Kotlin + Compose + MapLibre  | Same stack as Sortes; MapLibre fits OSM data     |
-| Map tiles | OpenFreeMap (liberty style)  | Free vector tiles from OSM, no key, no limits    |
-| Hosting   | Render free web service      | No card; sleeps after 15 min idle, ~1 min wake   |
-| Storage   | Plans saved on the phone     | Plan at home, use in the city without the server |
+| Part      | Choice                          | Why                                                   |
+|-----------|---------------------------------|-------------------------------------------------------|
+| Sights    | Wikidata SPARQL                 | Free; fame = Wikipedia editions; names in 3 languages |
+| Food      | Geoapify → Overpass             | OSM data; Overpass alone is overloaded in the evening |
+| Transfer  | OSRM public server              | Free driving time; Google Maps link for transit       |
+| Planner   | rule → Gemini → Claude          | Free first; switch with `PLANNER`                     |
+| Backend   | Python FastAPI                  | Small, async, easy to test                            |
+| Cache     | Redis (Docker/K8s) or JSON files| Shared between replicas; files on Render free plan    |
+| Web       | Plain HTML/CSS/JS + MapLibre GL | No build step; PWA works offline for saved plans      |
+| Map tiles | OpenFreeMap                     | Free vector tiles, no key                             |
+| Hosting   | Render free web service         | No card; sleeps after 15 min idle                     |
 
-Known MVP weakness: OSM has no ratings/reviews, so restaurant picks are "real
-but not curated". Phase 5 may add Foursquare/Google Places if this hurts.
+## Caching: why the second request is instant
 
-## Phases
+Free APIs are slow (Wikidata 2–5 s) and sometimes down. Results are cached by key:
 
-- [x] **Phase 1 — Backend core.** `POST /plan` returns a JSON itinerary. Tested with curl/Swagger.
-- [x] **Phase 2 — Android skeleton.** Compose screen: city, days, interests → call backend → list of days. Demo mode works without a backend.
-- [x] **Phase 3 — Map.** MapLibre + OpenFreeMap tiles (free, no key): numbered markers, dashed line per day; tap marker ↔ card.
-- [ ] **Phase 4 — Real walking routes.** OSRM/GraphHopper for paths and times between stops.
-- [ ] **Phase 5 — Polish.** Save trips (Room), offline cache, cost protection (daily cap), deploy, CI APK build.
-- [ ] **Phase 6 — The "feature" (фишка).** To be chosen after using the MVP on a real walk.
+| Key                         | What                         | Kept                        |
+|-----------------------------|------------------------------|-----------------------------|
+| `geo_v2_<city>`             | city coordinates             | 7 days                      |
+| `places_v6_<lat>_<lon>`     | sights + food of a city      | 7 days; older copy used if the APIs are down |
+| `geo_any_v1_<start>`, `drive_v1_…` | start point, drive time | 7 / 30 days                 |
+| `info_v1_<qid>_<lang>`      | Wikipedia photo + text       | 30 days                     |
+
+Bump `PLACES_CACHE_VERSION` in `main.py` when the place query or ranking changes.
+Only complete answers are cached (no food or no fame data = try again next time).
+A Redis outage falls back to files: caching must never break planning.
 
 ## Run the backend locally (Windows, PowerShell)
 
 ```powershell
 cd backend
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env      # PLANNER=rule works without any key
-python -m uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+copy .env.example .env      # PLANNER=rule works without any key; add GEOAPIFY_API_KEY for food
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000/docs — Swagger UI, try `POST /plan`.
-
-```powershell
-curl.exe -X POST http://127.0.0.1:8000/plan -H "Content-Type: application/json" `
-  -d '{\"city\":\"Rome\",\"days\":2,\"interests\":[\"history\",\"food\"],\"lang\":\"ru\"}'
-```
-
-Tests: `pytest` (offline, no keys needed).
-
-## Android app (`android/`)
-
-Open the `android` folder (not the repo root) in Android Studio.
-Command line: `cd android; .\gradlew.bat assembleDebug`. Gradle JDK must be 17: Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK.
-
-Backend address is read from `android/local.properties` (not in git):
-
-```
-tropa.backendUrl=http://10.0.2.2:8000        # emulator -> this computer (default)
-tropa.backendUrl=http://192.168.1.20:8000    # real phone on the same Wi-Fi -> laptop IP
-```
-
-For a real phone, start the backend on all interfaces:
-`python -m uvicorn app.main:app --host 0.0.0.0 --port 8000` and allow it in Windows Firewall.
-
-CI: every push to `android/**` builds a debug APK — Actions tab → run → Artifacts → `tropa-debug-apk`.
-
-## Deploy the backend (Render, free)
-
-Architecture: the server is needed only while **planning** (usually at home).
-Every built plan is saved on the phone and opens later without the server.
-
-1. render.com → sign in with GitHub → **New → Blueprint** → pick `yuraodegov/tropa`.
-2. Render reads `render.yaml`, asks for `USER_AGENT` → enter
-   `TropaPlanner/0.1 (https://github.com/yuraodegov/tropa; <your e-mail>)`.
-3. Wait for "Live", open `https://<service>.onrender.com/health`.
-4. If the URL differs from `defaultBackendUrl` in `android/app/build.gradle.kts`, fix it there.
-
-Free plan limits: sleeps after 15 min idle (first request ~1 min), disk is wiped on
-restart (places cache is temporary), 750 instance hours per month.
+http://127.0.0.1:8000/ — the web app, http://127.0.0.1:8000/docs — Swagger UI.
+Tests (offline, no keys): `.\.venv\Scripts\python.exe -P -m pytest -q`
+(`-P` = imports exactly like CI; Smart App Control blocks `.venv\Scripts\pytest.exe`).
 
 ## Web app (`backend/web/`)
 
-The same server serves a web version (PWA): open the server address in any browser,
-on the laptop or the phone. No build step: plain HTML + CSS + JavaScript,
-MapLibre GL JS from a CDN, OpenFreeMap tiles.
+Plain HTML + CSS + JavaScript served by the same FastAPI app: one address for the
+API and the site. Plans are saved in the browser (localStorage) and open later
+without the server — plan at home, walk with the phone.
 
-- Local: `python -m uvicorn app.main:app --reload --port 8000` → http://127.0.0.1:8000/
-- Cloud: `https://<service>.onrender.com/`
-- Phone: open the address in Chrome → menu → "Add to home screen" → opens like an app.
-- Plans are saved in the browser (localStorage); "my location" needs HTTPS or localhost.
-- After changing `index.html`/`style.css`/`app.js`, bump `CACHE` in `sw.js`
-  so installed copies pick up the new files.
+After changing `index.html` / `style.css` / `app.js`:
+1. bump `?v=` on the `<link>`/`<script>` in `index.html`;
+2. bump `CACHE` in `sw.js`.
+
+Why: Safari once served an old `app.js` with a new `index.html` and the page came
+up blank. Now shell files are sent with `Cache-Control: no-cache` and versioned names.
 
 ## Seed cities (`backend/seed/`)
 
-The free OSM services often refuse requests from Render's shared IPs, and Render's
-disk is wiped on restart. Cities you will need (cruise ports, trips) can be fetched
-once on your laptop and committed:
+Free OSM services sometimes refuse Render's shared IPs. Cities you will surely need
+(cruise ports) can be fetched once on the laptop and committed:
 
 ```powershell
 cd backend
-.\.venv\Scripts\Activate.ps1
-python -m app.seed Rome Barcelona Marseille "Tel Aviv"
-git add seed && git commit -m "Seed cities" && git push
+.\.venv\Scripts\python.exe -m app.seed Rome Barcelona Marseille "Tel Aviv"
 ```
 
-A seeded city is answered without Nominatim/Overpass. Re-run the command to refresh
-a city (names typed before, e.g. "Рим", are kept).
+A seeded city is answered without Nominatim, Wikidata or Geoapify.
 
-## Docker (local stack: backend + Redis)
+## DevOps
+
+### Docker (`backend/Dockerfile`, `docker-compose.yml`)
+
+- Two-stage build: stage 1 builds wheels, stage 2 only installs them — no compilers in the image.
+- Runs as a non-root user (uid 10001), `HEALTHCHECK` on `/health`, port from `$PORT`.
+- `.dockerignore` keeps `.env`, `.venv`, tests and caches out of the image.
+- Compose: backend + Redis (`redis:7-alpine`, append-only file on a volume);
+  the backend starts only after Redis answers `PING`.
 
 ```powershell
-docker compose up --build -d     # build the image and start both containers
-docker compose ps                # both should be "healthy"
-docker compose logs -f backend   # follow the backend log (Ctrl+C to stop following)
-docker compose down              # stop (Redis data stays in the "redis-data" volume)
+docker compose up --build -d     # build and start both containers
+docker compose ps                # both "healthy"
+docker compose logs -f backend   # follow the log
+docker compose down              # stop; Redis data stays in the volume
 ```
 
-- `backend/Dockerfile`: two-stage build, runs as a non-root user, has a HEALTHCHECK on `/health`.
-- With `REDIS_URL` set the cache lives in Redis (shared, survives app restarts);
-  without it (Render, local dev) the cache is JSON files. A Redis outage falls back to files.
-- Secrets come from `backend/.env` via `env_file`; `.dockerignore` keeps `.env` out of the image.
-- Tests: `pip install -r backend/requirements-dev.txt` (pytest is not in the image).
+### CI/CD (`.github/workflows/backend-ci.yml`)
+
+```
+push → test (pytest) → build image → smoke test (/health) → Trivy scan → push to Docker Hub
+```
+
+- Every branch and PR runs everything except the push; only `main` pushes.
+- Tags: `yuraodegov/tropa-backend:sha-<commit>` and `:latest`. Deploy the `sha-` tag:
+  it always points to one exact commit, and a rollback is just an older tag.
+- Trivy fails the build on CRITICAL vulnerabilities that already have a fix.
+- Secret: `DOCKERHUB_TOKEN` (Docker Hub access token, Read & Write) in repo Settings → Secrets.
+- Runs only when `backend/**` or the workflow changes (a `k8s/` change builds nothing).
+
+### Kubernetes (`k8s/`, tested on Docker Desktop)
+
+| File              | What it does                                                         |
+|-------------------|----------------------------------------------------------------------|
+| `namespace.yaml`  | everything lives in namespace `tropa`                                |
+| `configmap.yaml`  | non-secret settings: `PLANNER`, `REDIS_URL=redis://redis:6379/0`     |
+| `redis.yaml`      | Redis **StatefulSet** with its own 1 Gi disk (PVC) + headless Service |
+| `backend.yaml`    | Deployment (2 replicas) + ClusterIP Service on port 80               |
+| `kustomization.yaml` | `kubectl apply -k k8s` applies all of the above                   |
+
+Backend Deployment details:
+- image pinned to a CI tag (`sha-…`), never `latest`;
+- probes: **startup** (up to 30 s to boot), **readiness** (only ready pods get traffic),
+  **liveness** (a stuck pod is restarted) — all on `/health`;
+- rolling update with `maxUnavailable: 0`: two ready pods at all times;
+- security: non-root, read-only root filesystem, all capabilities dropped,
+  writable `emptyDir` only for `/tmp` and the file-cache fallback;
+- secrets (`GEOAPIFY_API_KEY`, `USER_AGENT`) come from a Secret created from `.env`,
+  never committed. With duplicate keys the ConfigMap wins (it is listed last in `envFrom`).
+
+```powershell
+kubectl apply -f k8s/namespace.yaml
+kubectl create secret generic tropa-secrets -n tropa --from-env-file=backend/.env
+kubectl apply -k k8s
+kubectl get pods -n tropa -w                               # wait for 1/1 Running
+kubectl port-forward -n tropa svc/tropa-backend 8080:80    # http://localhost:8080
+```
+
+Checked by hand:
+- delete both backend pods → the Deployment recreates them;
+- delete `redis-0` → the StatefulSet brings back `redis-0` with the same disk, cache keys survive;
+- `kubectl exec -n tropa redis-0 -- redis-cli keys "tropa:*"` shows the shared cache.
+
+New version: change the `sha-…` tag in `k8s/backend.yaml` to the one CI pushed, then
+`kubectl apply -k k8s` (ArgoCD will do this step later).
+
+### Next
+
+- [ ] Helm chart (values per environment) + Ingress instead of `port-forward`
+- [ ] ArgoCD: the cluster follows the chart in git (GitOps)
+- [ ] Prometheus + Grafana: request times, external API failures, cache hit rate
+
+## Deploy on Render (free)
+
+1. render.com → sign in with GitHub → **New → Blueprint** → `yuraodegov/tropa`.
+2. `render.yaml` asks for `USER_AGENT` (`TropaPlanner/0.1 (<repo>; <e-mail>)` — Wikidata
+   refuses requests without contact info) and `GEOAPIFY_API_KEY`.
+3. Wait for "Live", open `/health`. Every push to `main` redeploys.
+
+Free plan: sleeps after 15 min idle (first request ~1 min), disk wiped on restart
+(file cache is temporary, seeds are not), 750 hours per month.
+
+## Android app (`android/`)
+
+Kotlin + Compose + MapLibre; same backend. Paused while development goes on in the
+web app. Open the `android` folder in Android Studio (Gradle JDK 17).
+CI builds a debug APK on every push to `android/**` (Actions → Artifacts).
+
+## Roadmap
+
+- [x] Backend core, rule planner, LLM planners behind a switch
+- [x] Map, place cards (photo + Wikipedia text), ru/en/he with RTL
+- [x] Wikidata sights + Geoapify food, cache, seeds, Render deploy
+- [x] Rating-first days within a time budget, transfer from a port
+- [x] Docker, CI/CD with Trivy, Kubernetes
+- [ ] Real walking paths between stops (OpenRouteService)
+- [ ] Multi-city trips (a cruise: one plan per port)
+- [ ] Nicer UI: city photo, globe
+
+## Data and credits
+
+OpenStreetMap (ODbL), Wikidata (CC0), Wikipedia (CC BY-SA), Geoapify
+("Powered by Geoapify" link shown in the app), OSRM, OpenFreeMap.

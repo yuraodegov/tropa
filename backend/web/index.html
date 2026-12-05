@@ -10,7 +10,8 @@
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <!-- MapLibre GL JS: web version of the same map engine the Android app uses -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="/style.css">
+  <!-- ?v= changes with every release: a new file name, so no browser serves an old copy -->
+  <link rel="stylesheet" href="/style.css?v=9">
 </head>
 <body>
   <!-- Texts come from STRINGS in app.js: data-i18n="key" fills textContent -->
@@ -37,12 +38,14 @@
       <label class="field">
         <span id="hours-label"></span>
         <input id="hours" type="range" min="2" max="14" step="1" value="8">
+        <small class="hint" data-i18n="hoursHint"></small>
       </label>
 
       <!-- Optional: cruise port, hotel out of town... -> transfer to the city and back -->
       <label class="field">
         <span data-i18n="start"></span>
         <input id="start" type="text" autocomplete="off" data-i18n-ph="startPh">
+        <small class="hint" data-i18n="startHint"></small>
       </label>
       <label id="return-row" class="check" hidden>
         <input id="return" type="checkbox" checked>
@@ -134,6 +137,6 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="/app.js"></script>
+  <script src="/app.js?v=9"></script>
 </body>
 </html>

@@ -288,5 +288,17 @@ async def _fetch_and_cache(http: httpx.AsyncClient, key: str, city: str,
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 # Not in Python's default table; Chrome expects this type for the PWA manifest
 mimetypes.add_type("application/manifest+json", ".webmanifest")
+# App shell files: the browser must ask the server every time ("no-cache" still
+# lets it reuse its copy when the ETag matches). Without this Safari kept an old
+# app.js next to a new index.html after a deploy, and the page came up blank.
+NO_CACHE_PATHS = {"/", "/index.html", "/app.js", "/style.css", "/sw.js", "/manifest.webmanifest"}
+
+
+@app.middleware("http")
+async def shell_no_cache(request: Request, call_next):
+    response = await call_next(request)
+    if request.method == "GET" and request.url.path in NO_CACHE_PATHS:
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 if WEB_DIR.is_dir():
     app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
