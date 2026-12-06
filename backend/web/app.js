@@ -47,6 +47,7 @@ const STRINGS = {
     appName: "Тропа", settings: "Настройки", language: "Язык",
     cityPh: "Например: Рим или Barcelona",
     interestsHint: "Ничего не выбрано — покажем самое известное в городе и еду по пути.",
+    interestsPicked: "Только выбранное. Еда по пути — если отмечена «Еда». Если мест такого типа мало, добавим самое известное.",
     theme: "Тема", themeDark: "Тёмная", themeLight: "Светлая", themeAuto: "Как в системе",
     accent: "Цвет", textSize: "Размер текста", textNormal: "Обычный", textLarge: "Крупный",
     mapsTitle: "Скачанные карты: {n} из {max}", mapsEmpty: "Пока ничего не скачано.",
@@ -103,6 +104,7 @@ const STRINGS = {
     appName: "Tropa", settings: "Settings", language: "Language",
     cityPh: "E.g. Rome or Barcelona",
     interestsHint: "Nothing selected — the city's most famous places and food on the way.",
+    interestsPicked: "Only what you picked. Meals on the way only with “Food”. If there are few such places, the most famous ones fill in.",
     theme: "Theme", themeDark: "Dark", themeLight: "Light", themeAuto: "System",
     accent: "Colour", textSize: "Text size", textNormal: "Normal", textLarge: "Large",
     mapsTitle: "Downloaded maps: {n} of {max}", mapsEmpty: "Nothing downloaded yet.",
@@ -160,6 +162,7 @@ const STRINGS = {
     appName: "Tropa", settings: "הגדרות", language: "שפה",
     cityPh: "למשל: רומא או Barcelona",
     interestsHint: "לא נבחר דבר — המקומות המפורסמים בעיר ואוכל בדרך.",
+    interestsPicked: "רק מה שבחרת. אוכל בדרך — רק עם „אוכל”. אם יש מעט מקומות כאלה, נוסיף את המפורסמים.",
     theme: "ערכת נושא", themeDark: "כהה", themeLight: "בהירה", themeAuto: "לפי המערכת",
     accent: "צבע", textSize: "גודל טקסט", textNormal: "רגיל", textLarge: "גדול",
     mapsTitle: "מפות שהורדו: {n} מתוך {max}", mapsEmpty: "עדיין לא הורדו מפות.",
@@ -401,6 +404,9 @@ function renderInterests() {
     });
     box.append(chip);
   }
+  // The hint explains the empty choice; with a choice it would only confuse
+  const hint = $("interests-hint");
+  hint.textContent = t(state.interests.size ? "interestsPicked" : "interestsHint");
 }
 
 function renderSaved() {

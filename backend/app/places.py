@@ -76,7 +76,15 @@ async def _nominatim(client: httpx.AsyncClient, city: str,
     if not data:
         return None
     if not any_place and data[0].get("addresstype") in TOO_LARGE_TYPES:
-        raise RegionTooLarge(data[0].get("name") or city)
+        # Moscow, Saint Petersburg, Vienna, Hamburg: a city AND a region with the same
+        # name, and the region comes first. Ask again for the city itself.
+        resp = await client.get(NOMINATIM_URL, params={"q": city, "format": "jsonv2", "limit": 1,
+                                                       "featureType": "city"})
+        resp.raise_for_status()
+        retry = resp.json()
+        if not retry or retry[0].get("addresstype") in TOO_LARGE_TYPES:
+            raise RegionTooLarge(data[0].get("name") or city)
+        data = retry
     return float(data[0]["lat"]), float(data[0]["lon"]), data[0]["display_name"]
 
 
@@ -94,7 +102,14 @@ async def _photon(client: httpx.AsyncClient, city: str,
     lon, lat = features[0]["geometry"]["coordinates"]  # GeoJSON order: [lon, lat]
     props = features[0].get("properties", {})
     if not any_place and props.get("type") in TOO_LARGE_TYPES:
-        raise RegionTooLarge(props.get("name") or city)
+        # Same city-and-region case as in _nominatim: ask for a city explicitly
+        resp = await client.get(PHOTON_URL, params={"q": city, "limit": 1, "osm_tag": "place:city"})
+        resp.raise_for_status()
+        retry = resp.json().get("features", [])
+        if not retry or retry[0].get("properties", {}).get("type") in TOO_LARGE_TYPES:
+            raise RegionTooLarge(props.get("name") or city)
+        lon, lat = retry[0]["geometry"]["coordinates"]
+        props = retry[0].get("properties", {})
     name = ", ".join(x for x in (props.get("name"), props.get("country")) if x)
     return float(lat), float(lon), name
 

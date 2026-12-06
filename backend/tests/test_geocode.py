@@ -85,3 +85,19 @@ def test_capital_city_regions_are_cities(name):
 
     lat, lon, _ = _run(handler)
     assert (lat, lon) == (50.45, 30.52)
+
+
+def test_city_that_is_also_a_region_is_a_city():
+    """Moscow: Nominatim's first answer is the federal subject (a "state"). Bug from the phone."""
+    asked = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.params.get("featureType"))
+        if request.url.params.get("featureType") == "city":
+            return httpx.Response(200, json=[{"lat": "55.75", "lon": "37.62", "addresstype": "city",
+                                              "name": "Москва", "display_name": "Москва, Россия"}])
+        return httpx.Response(200, json=[{"lat": "55.48", "lon": "37.30", "addresstype": "state",
+                                          "name": "Москва", "display_name": "Москва, Россия"}])
+
+    lat, lon, _ = _run(handler)
+    assert (lat, lon) == (55.75, 37.62) and asked == [None, "city"]

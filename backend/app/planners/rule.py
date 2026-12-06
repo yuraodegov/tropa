@@ -263,10 +263,19 @@ def best_route(group: list[Place]) -> list[Place]:
     return two_opt(nearest_neighbour_order(group))
 
 
-def plan_sight_days(ranked: list[Place], days: int, hours: float) -> list[list[Place]]:
+def wants_meals(interests: list[str]) -> bool:
+    """Meals on the way: when "food" is chosen, or nothing is (= show the usual day).
+
+    "Views" alone means views only: the traveller asked for no restaurants.
+    """
+    return not interests or "food" in interests
+
+
+def plan_sight_days(ranked: list[Place], days: int, hours: float,
+                    with_meals: bool = True) -> list[list[Place]]:
     """Routes per day, most famous sights first, each day within `hours`."""
     budget = hours * 60
-    meals = meals_for_hours(hours)
+    meals = meals_for_hours(hours) if with_meals else []
     seeds = choose_seeds(ranked, days)
     if not seeds:
         return []
@@ -469,11 +478,12 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
     # Stable sort: equal scores keep input order, so results are reproducible
     ranked = sorted(sights, key=lambda p: -score(p, req.interests))
     hours = req.hours or DEFAULT_HOURS
-    meals = meals_for_hours(hours)
+    with_meals = wants_meals(req.interests)
+    meals = meals_for_hours(hours) if with_meals else []
 
     used: set[str] = set()
     raw_days: list[dict] = []
-    for n, route in enumerate(r for r in plan_sight_days(ranked, req.days, hours) if r):
+    for n, route in enumerate(r for r in plan_sight_days(ranked, req.days, hours, with_meals) if r):
         # Title names the day's most important sight, not the first stop
         title_place = max(route, key=lambda p: score(p, req.interests))
         raw_days.append({"day": n + 1,
