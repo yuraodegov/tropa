@@ -32,7 +32,13 @@ Rules on `main` (GitHub → Settings → Rules → Rulesets):
    - image `yuraodegov/tropa-backend:sha-<commit>` + `:latest` → Docker Hub;
    - chart `oci://registry-1.docker.io/yuraodegov/tropa:<version>` → Docker Hub,
      only when `version` in `helm/tropa/Chart.yaml` is new.
-5. **Deploy** = a small PR `deploy/sha-<commit>` that changes `backend.image.tag` in
+5. **Release notes** (job `release-notes` in CD): from the PR description (template
+   `.github/pull_request_template.md`, Russian + English) plus automatic attributes
+   (version, date, PR, author, commits, image tag, chart, number of tests) the workflow builds
+   `Tropa_release_notes_v<version>_ru.pdf` / `_en.pdf` and Markdown. They are an **artifact**
+   of the CD run and a **GitHub Release** `v<version>` with the PDFs attached.
+   Version: `new` items → minor, otherwise patch; PR label `major` → major.
+6. **Deploy** = a small PR `deploy/sha-<commit>` that changes `backend.image.tag` in
    `helm/tropa/values.yaml`. After the merge **ArgoCD** sees the new commit on `main` and
    rolls the pods (`maxUnavailable: 0`: no downtime). Rollback = revert that PR.
 

@@ -4,11 +4,12 @@ name: CD
 # the only way new commits arrive there). Publishes:
 #   - the image   yuraodegov/tropa-backend:sha-<commit> and :latest  (Docker Hub)
 #   - the chart   oci://registry-1.docker.io/yuraodegov/tropa:<chart version>
+#   - release notes (PDF + Markdown, RU + EN) as an artifact and a GitHub Release v<version>
 # Deploying is GitOps: ArgoCD follows helm/tropa in this repo (see docs/WORKFLOW.md).
 on:
   push:
     branches: [main]
-    paths: ["backend/**", "helm/**", ".github/workflows/cd.yml"]
+    paths: ["backend/**", "helm/**", "scripts/**", ".github/workflows/cd.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -106,3 +107,68 @@ jobs:
           helm package helm/tropa
           helm push "tropa-$VERSION.tgz" "$CHART_REPO"
           echo "### Chart pushed: \`$CHART_REPO/tropa:$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
+
+  release-notes:
+    name: Release notes (RU + EN)
+    needs: [image, chart]       # notes describe what was actually published
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write           # create the tag v<version> and the GitHub Release
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # all tags: the last version is the base for the next one
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Tools (tests to count, reportlab, fonts with Cyrillic)
+        run: |
+          pip install -r backend/requirements-dev.txt reportlab==4.2.5
+          sudo apt-get install -y -q fonts-dejavu-core
+
+      # The merge commit belongs to one PR; its description holds the human-written notes
+      - name: Find the pull request of this merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '.[0] // empty' > pr.json
+          if [ ! -s pr.json ]; then
+            echo "No pull request for this commit (manual run?) - no release notes"
+            echo "SKIP=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          gh api "repos/${{ github.repository }}/pulls/$(jq .number pr.json)/commits" > commits.json
+
+      - name: Build release notes
+        if: env.SKIP != '1'
+        run: |
+          LAST=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo v0.3.0)
+          TESTS=$(cd backend && pytest --collect-only -q 2>/dev/null | tail -1 | grep -oE '^[0-9]+' || echo "?")
+          CHART=$(grep '^version:' helm/tropa/Chart.yaml | awk '{print $2}')
+          VERSION=$(python scripts/release_notes.py --pr pr.json --commits commits.json \
+            --last-version "$LAST" --image-tag "sha-${GITHUB_SHA::7}" --chart "$CHART" \
+            --tests "$TESTS" --out dist)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "### Release notes v$VERSION (previous: $LAST)" >> "$GITHUB_STEP_SUMMARY"
+
+      # Downloadable from the run page: Actions -> this run -> Artifacts
+      - uses: actions/upload-artifact@v4
+        if: env.SKIP != '1'
+        with:
+          name: release-notes-v${{ env.VERSION }}
+          path: dist/
+
+      # Also a GitHub Release: repo page -> Releases, PDFs attached
+      - name: GitHub Release v<version>
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { cat dist/RELEASE_NOTES_ru.md; echo; echo "---"; echo; cat dist/RELEASE_NOTES_en.md; } > dist/body.md
+          gh release create "v$VERSION" dist/*.pdf --target "$GITHUB_SHA" \
+            --title "Tropa v$VERSION" --notes-file dist/body.md
