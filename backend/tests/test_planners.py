@@ -106,7 +106,7 @@ def test_meals_follow_hours():
 
 
 def test_five_hour_walk_has_no_breakfast_or_dinner():
-    req = PlanRequest(city="Rome", days=1, interests=["history"], lang="en", hours=5)
+    req = PlanRequest(city="Rome", days=1, interests=["history", "food"], lang="en", hours=5)
     day = asyncio.run(RulePlanner().plan(req, _rome_with_food()))[0]
     notes = " ".join(s.note for s in day.stops)
     assert "Lunch" in notes and "Breakfast" not in notes and "Dinner" not in notes
@@ -244,7 +244,7 @@ def test_meal_slots_shape():
 
 
 def test_day_has_breakfast_lunch_dinner_in_order():
-    req = PlanRequest(city="Rome", days=1, interests=["history"], lang="en")
+    req = PlanRequest(city="Rome", days=1, interests=["history", "food"], lang="en")
     day = asyncio.run(RulePlanner().plan(req, _rome_with_food()))[0]
     notes = [s.note for s in day.stops]
     assert notes[0].startswith("Breakfast")
@@ -292,3 +292,16 @@ def test_meal_is_found_a_bit_off_the_way():
     b = _sight(2, 41.401, 2.170)
     rest = Place(id="r", name="R", category="restaurant", lat=41.405, lon=2.170)  # ~500 m off
     assert _pick_food(a, b, [rest], set(), "lunch") is rest
+
+
+def test_no_food_when_only_views_are_chosen():
+    """Bug from the phone: "Views" only, and the day still had breakfast and dinner."""
+    req = PlanRequest(city="Rome", days=1, interests=["views"], lang="en")
+    day = asyncio.run(RulePlanner().plan(req, _rome_with_food()))[0]
+    assert all(s.place.category not in ("restaurant", "cafe") for s in day.stops)
+
+
+def test_food_on_the_way_when_nothing_is_chosen():
+    req = PlanRequest(city="Rome", days=1, interests=[], lang="en")
+    day = asyncio.run(RulePlanner().plan(req, _rome_with_food()))[0]
+    assert any(s.place.category in ("restaurant", "cafe") for s in day.stops)

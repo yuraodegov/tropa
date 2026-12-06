@@ -21,7 +21,7 @@
   <!-- MapLibre GL JS: web version of the same map engine the Android app uses -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <!-- ?v= changes with every release: a new file name, so no browser serves an old copy -->
-  <link rel="stylesheet" href="/style.css?v=10">
+  <link rel="stylesheet" href="/style.css?v=11">
 </head>
 <body>
   <!-- Texts come from STRINGS in app.js: data-i18n="key" fills textContent -->
@@ -65,7 +65,7 @@
       <div class="field">
         <span data-i18n="interests"></span>
         <div id="interests" class="chips"></div>
-        <small class="hint" data-i18n="interestsHint"></small>
+        <small id="interests-hint" class="hint"></small>
       </div>
 
       <button id="btn-build" class="btn primary" data-i18n="build"></button>
@@ -169,6 +169,6 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="/app.js?v=10"></script>
+  <script src="/app.js?v=11"></script>
 </body>
 </html>
