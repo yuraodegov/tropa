@@ -23,19 +23,20 @@ FOREVER_S = 10 ** 10
 REDIS_EXPIRE_S = 90 * 24 * 3600
 KEY_PREFIX = "tropa:"
 
-_redis_client = None
-_redis_failed_at = 0.0
+# Module state on purpose: one client per process, shared by all requests
+_redis_client = None  # pylint: disable=invalid-name
+_redis_failed_at = 0.0  # pylint: disable=invalid-name
 REDIS_RETRY_S = 30  # after an error, do not hammer a dead Redis on every request
 
 
 def _redis():
     """Redis client, or None when not configured / recently failing."""
-    global _redis_client
+    global _redis_client  # pylint: disable=global-statement
     url = os.getenv("REDIS_URL")
     if not url or time.time() - _redis_failed_at < REDIS_RETRY_S:
         return None
     if _redis_client is None:
-        import redis  # imported lazily: the file backend needs no extra package
+        import redis  # pylint: disable=import-outside-toplevel  # lazily: the file backend needs no extra package
 
         # Short timeouts: a slow cache is worse than no cache
         _redis_client = redis.Redis.from_url(url, socket_timeout=2, socket_connect_timeout=2)
@@ -43,7 +44,7 @@ def _redis():
 
 
 def _redis_error(e: Exception) -> None:
-    global _redis_failed_at
+    global _redis_failed_at  # pylint: disable=global-statement
     _redis_failed_at = time.time()
     log.warning("redis unavailable, using file cache: %s", type(e).__name__)
 
@@ -92,7 +93,7 @@ def cache_get(key: str, ttl_s: int | None = DEFAULT_TTL_S):
     if client is not None:
         try:
             raw = client.get(KEY_PREFIX + key)
-        except Exception as e:  # any redis error: fall back, never fail the request
+        except Exception as e:  # pylint: disable=broad-exception-caught  # never fail the request
             _redis_error(e)
         else:
             if raw is None:
@@ -114,6 +115,6 @@ def cache_put(key: str, data) -> None:
             entry = json.dumps({"t": time.time(), "d": data}, ensure_ascii=False)
             client.set(KEY_PREFIX + key, entry, ex=REDIS_EXPIRE_S)
             return
-        except Exception as e:
+        except Exception as e:  # pylint: disable=broad-exception-caught
             _redis_error(e)
     _file_put(key, data)

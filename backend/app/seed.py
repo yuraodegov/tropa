@@ -102,7 +102,7 @@ async def main(cities: list[str]) -> int:
                 path = await seed_city(http, city)
                 count = len(json.loads(path.read_text(encoding="utf-8"))["places"])
                 print(f"  OK  {count} places -> seed/{path.name}")
-            except Exception as e:  # report and go on with the next city
+            except Exception as e:  # pylint: disable=broad-exception-caught  # go on with the next city
                 failed += 1
                 print(f"  FAILED: {type(e).__name__}: {e}")
     return 1 if failed else 0

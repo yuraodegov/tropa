@@ -97,7 +97,7 @@ async def plan(req: PlanRequest) -> PlanResponse:
     try:
         planner = make_planner()  # .env is read at startup: restart the server after editing it
     except PlannerError as e:
-        raise api_error(e.status, "planner_error", e.message)
+        raise api_error(e.status, "planner_error", e.message) from e
 
     async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=20) as http:
         geo_key = f"geo_v2_{req.city.strip()}"  # v2: countries are no longer cached as cities
@@ -110,14 +110,14 @@ async def plan(req: PlanRequest) -> PlanResponse:
             try:
                 lat, lon, _ = await geocode_city(http, req.city)
             except CityNotFound:
-                raise api_error(404, "city_not_found", f"City not found: {req.city}")
+                raise api_error(404, "city_not_found", f"City not found: {req.city}") from None
             except RegionTooLarge as e:
                 # Country or region: there is no single walkable center to plan around
                 raise api_error(422, "region_too_large",
-                                f"'{e.name}' is a country or region, not a city", name=e.name)
+                                f"'{e.name}' is a country or region, not a city", name=e.name) from e
             except GeocoderUnavailable as e:
                 # All geocoders refused or failed: a clear 503, never a bare 500
-                raise api_error(503, "geocoder_down", f"Geocoding service unavailable: {e}")
+                raise api_error(503, "geocoder_down", f"Geocoding service unavailable: {e}") from e
             cache_put(geo_key, [lat, lon])
         log.info("geocode %s -> %.4f,%.4f%s (%.1fs)", req.city, lat, lon,
                  " [cache]" if cached_geo else "", time.monotonic() - t0)
@@ -143,7 +143,7 @@ async def plan(req: PlanRequest) -> PlanResponse:
     try:
         days = await planner.plan(req, places)
     except PlannerError as e:
-        raise api_error(e.status, "planner_error", e.message)
+        raise api_error(e.status, "planner_error", e.message) from e
     if not days:
         raise api_error(502, "empty_plan", f"{planner.name}: returned an empty itinerary")
     log.info("plan[%s]: %d days (%.1fs total)", planner.name, len(days), time.monotonic() - t0)
@@ -169,9 +169,9 @@ async def get_transfer(http: httpx.AsyncClient, req: PlanRequest,
         try:
             s_lat, s_lon, _ = await geocode_city(http, start, any_place=True)
         except CityNotFound:
-            raise api_error(404, "start_not_found", f"Start point not found: {start}")
+            raise api_error(404, "start_not_found", f"Start point not found: {start}") from None
         except GeocoderUnavailable as e:
-            raise api_error(503, "geocoder_down", f"Geocoding service unavailable: {e}")
+            raise api_error(503, "geocoder_down", f"Geocoding service unavailable: {e}") from e
         cache_put(geo_key, [s_lat, s_lon])
 
     drive_key = f"drive_v1_{s_lat:.3f}_{s_lon:.3f}_{city_lat:.3f}_{city_lon:.3f}"
@@ -182,7 +182,7 @@ async def get_transfer(http: httpx.AsyncClient, req: PlanRequest,
         try:
             km, minutes, source = await drive_estimate(http, s_lat, s_lon, city_lat, city_lon)
         except StartTooFar as e:
-            raise api_error(422, "start_too_far", f"Start point is {e.km:.0f} km from the city")
+            raise api_error(422, "start_too_far", f"Start point is {e.km:.0f} km from the city") from e
         if source == "osrm":  # a rough fallback is not worth keeping
             cache_put(drive_key, [km, minutes, source])
 
@@ -220,9 +220,9 @@ async def place_info(wikidata: str, lang: str = "en") -> dict:
         try:
             info = await fetch_place_info(http, wikidata, lang)
         except NoInfo:
-            raise api_error(404, "no_info", "No Wikipedia article or photo for this place")
+            raise api_error(404, "no_info", "No Wikipedia article or photo for this place") from None
         except InfoUnavailable as e:
-            raise api_error(503, "info_down", f"Wikipedia unavailable: {e}")
+            raise api_error(503, "info_down", f"Wikipedia unavailable: {e}") from e
     cache_put(key, info)
     return info
 
@@ -267,7 +267,7 @@ async def _fetch_and_cache(http: httpx.AsyncClient, key: str, city: str,
         stale = cache_get(key, ttl_s=FOREVER_S)
         if not stale:
             # The message lists each mirror's error
-            raise api_error(503, "places_down", f"Places service unavailable: {e}")
+            raise api_error(503, "places_down", f"Places service unavailable: {e}") from e
         log.warning("overpass down, using stale cache for %s", city)
         return [Place(**p) for p in stale], "stale cache", []
 

@@ -1,0 +1,41 @@
+# Default values for the Tropa chart. Override per environment with -f or --set.
+
+backend:
+  replicaCount: 2
+  image:
+    repository: yuraodegov/tropa-backend
+    # A CI tag (sha-<commit>), never "latest": every deploy is reproducible.
+    # Deploy a new version = change this line in a PR; ArgoCD does the rest.
+    tag: "sha-ab3f9a6"
+    pullPolicy: IfNotPresent
+  # Non-secret settings (ConfigMap). REDIS_URL is added automatically when redis.enabled.
+  config:
+    PLANNER: "rule"
+  # Secret with GEOAPIFY_API_KEY and USER_AGENT, created by hand from backend/.env:
+  #   kubectl create secret generic tropa-secrets -n tropa --from-env-file=backend/.env
+  # Never committed to git. Empty = run without it (no food data, Wikidata may refuse).
+  existingSecret: "tropa-secrets"
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {memory: 384Mi}
+
+redis:
+  enabled: true
+  image: redis:7-alpine
+  persistence:
+    size: 1Gi
+    # Empty = the cluster's default StorageClass
+    storageClass: ""
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {memory: 256Mi}
+
+ingress:
+  # Needs an ingress controller in the cluster; off by default (use port-forward)
+  enabled: false
+  className: ""
+  host: tropa.localhost
+  annotations: {}

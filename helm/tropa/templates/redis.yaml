@@ -1,0 +1,69 @@
+{{- if .Values.redis.enabled }}
+# Redis as a StatefulSet: stable pod name and its own disk (PVC) that survives restarts
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tropa.redisHost" . }}
+  labels:
+    {{- include "tropa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: redis
+spec:
+  clusterIP: None          # headless: the DNS name points straight at the pod
+  selector:
+    {{- include "tropa.redisSelector" . | nindent 4 }}
+  ports:
+    - name: redis
+      port: 6379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "tropa.redisHost" . }}
+  labels:
+    {{- include "tropa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: redis
+spec:
+  serviceName: {{ include "tropa.redisHost" . }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "tropa.redisSelector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tropa.labels" . | nindent 8 }}
+        app.kubernetes.io/component: redis
+    spec:
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          args: ["redis-server", "--appendonly", "yes"]   # write every change to disk
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.redis.resources | nindent 12 }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with .Values.redis.persistence.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.redis.persistence.size }}
+{{- end }}

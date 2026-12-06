@@ -1,0 +1,5 @@
+# Not part of the packaged chart
+.git/
+*.md
+*.tmp
+.DS_Store

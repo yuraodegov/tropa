@@ -1,5 +1,4 @@
 """Redis cache backend and its fallback to files."""
-import time
 
 import pytest
 

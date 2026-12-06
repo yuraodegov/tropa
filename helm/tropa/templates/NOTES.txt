@@ -1,0 +1,10 @@
+Tropa {{ .Values.backend.image.tag | default .Chart.AppVersion }} is installed in namespace {{ .Release.Namespace }}.
+
+Open it:
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "tropa.fullname" . }}-backend 8080:{{ .Values.backend.service.port }}
+  -> http://localhost:8080
+{{- if .Values.backend.existingSecret }}
+
+The backend reads the Secret "{{ .Values.backend.existingSecret }}". If it does not exist yet:
+  kubectl create secret generic {{ .Values.backend.existingSecret }} -n {{ .Release.Namespace }} --from-env-file=backend/.env
+{{- end }}

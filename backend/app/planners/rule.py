@@ -267,7 +267,10 @@ def plan_sight_days(ranked: list[Place], days: int, hours: float) -> list[list[P
     seeds = choose_seeds(ranked, days)
     if not seeds:
         return []
-    area = {p.id: min(range(len(seeds)), key=lambda i: _dist(p, seeds[i])) for p in ranked}
+    def closest_seed(place: Place) -> int:
+        return min(range(len(seeds)), key=lambda i: _dist(place, seeds[i]))
+
+    area = {p.id: closest_seed(p) for p in ranked}
     used: set[str] = set()
     routes: list[list[Place]] = [[] for _ in seeds]
 
@@ -424,7 +427,8 @@ def food_walk_days(req: PlanRequest, food: list[Place], sights: list[Place],
 
         # Breakfast: the breakfast-friendly place closest to the food street
         breakfast_options = [f for f in area if f.id not in used and fits_meal(f, "breakfast")]
-        cur = min(breakfast_options, key=lambda f: _dist(f, anchor)) if breakfast_options else anchor
+        cur = (min(breakfast_options, key=lambda f, a=anchor: _dist(f, a))
+               if breakfast_options else anchor)
         used.add(cur.id)
         meal0 = "breakfast" if fits_meal(cur, "breakfast") else "lunch"
         stops = [{"id": cur.id, "note": _food_note(cur, meal0, text, req.lang)}]

@@ -77,7 +77,7 @@ class GeminiPlanner:
             async with httpx.AsyncClient(timeout=90, transport=self.transport) as http:
                 resp = await http.post(url, json=build_body(req, places), headers=headers)
         except httpx.TransportError as e:
-            raise PlannerError(504, f"Gemini: connection failed or timed out: {type(e).__name__}")
+            raise PlannerError(504, f"Gemini: connection failed or timed out: {type(e).__name__}") from e
 
         if resp.status_code != 200:
             raise PlannerError(502, _error_text(resp, self.model))

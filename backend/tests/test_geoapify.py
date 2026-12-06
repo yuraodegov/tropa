@@ -78,7 +78,8 @@ def test_fetch_food_both_down(monkeypatch):
 
 
 def test_api_key_is_redacted_in_logs(caplog):
-    import app.main  # noqa: F401  (installs the filter)
+    # Importing app.main installs the log filter
+    import app.main  # noqa: F401  pylint: disable=unused-import,import-outside-toplevel
     logger = logging.getLogger("httpx")
     with caplog.at_level(logging.INFO, logger="httpx"):
         logger.info('HTTP Request: GET %s "%s"',
