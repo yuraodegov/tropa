@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tropa.fullname" . }}-backend
+  labels:
+    {{- include "tropa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "tropa.backendSelector" . | nindent 6 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0    # never below the full number of ready pods during an update
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        {{- include "tropa.labels" . | nindent 8 }}
+        app.kubernetes.io/component: backend
+      annotations:
+        # A changed ConfigMap changes this hash -> pods restart and pick up the new values
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001   # the "tropa" user from the Dockerfile
+        runAsGroup: 10001
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8000
+          # Last source wins on duplicate keys: the ConfigMap overrides the Secret
+          envFrom:
+            {{- with .Values.backend.existingSecret }}
+            - secretRef:
+                name: {{ . }}
+                optional: true
+            {{- end }}
+            - configMapRef:
+                name: {{ include "tropa.fullname" . }}-config
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: cache          # file-cache fallback if Redis is down
+              mountPath: /app/cache
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:            # up to 30 s to boot before the other probes start
+            httpGet: {path: /health, port: http}
+            periodSeconds: 2
+            failureThreshold: 15
+          readinessProbe:          # only ready pods get traffic
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+          livenessProbe:           # a stuck pod is restarted
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+      volumes:
+        - name: cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tropa.fullname" . }}-backend
+  labels:
+    {{- include "tropa.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+spec:
+  type: {{ .Values.backend.service.type }}
+  selector:
+    {{- include "tropa.backendSelector" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.backend.service.port }}
+      targetPort: http

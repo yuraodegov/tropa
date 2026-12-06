@@ -75,6 +75,6 @@ def test_same_city_fetched_once_when_asked_concurrently(monkeypatch, tmp_path):
         return await asyncio.gather(main.load_places(None, "Rome", 41.89, 12.48),
                                     main.load_places(None, "Rome", 41.89, 12.48))
 
-    (a, src_a, _), (b, src_b, _) = asyncio.run(run())
+    (_, src_a, _), (_, src_b, _) = asyncio.run(run())
     assert calls == 1
     assert sorted([src_a, src_b]) == ["cache", "live"]

@@ -1,0 +1,26 @@
+# ArgoCD Application: the cluster follows helm/tropa on the main branch of this repo.
+# Change the chart (or backend.image.tag in values.yaml) in a PR -> merge -> ArgoCD syncs.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tropa
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yuraodegov/tropa.git
+    targetRevision: main
+    path: helm/tropa
+    helm:
+      releaseName: tropa
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tropa
+  syncPolicy:
+    automated:
+      prune: true      # a resource removed from the chart is removed from the cluster
+      selfHeal: true   # a manual kubectl change is reverted to what git says
+    syncOptions:
+      - CreateNamespace=true

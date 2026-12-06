@@ -30,14 +30,14 @@ class ClaudePlanner:
                 messages=[{"role": "user", "content": user_message(req, places)}],
             )
         except anthropic.AuthenticationError:
-            raise PlannerError(502, "Claude: invalid API key (check ANTHROPIC_API_KEY in .env)")
+            raise PlannerError(502, "Claude: invalid API key (check ANTHROPIC_API_KEY in .env)") from None
         except anthropic.NotFoundError:
-            raise PlannerError(502, f"Claude: model not found '{self.model}' (check CLAUDE_MODEL)")
+            raise PlannerError(502, f"Claude: model not found '{self.model}' (check CLAUDE_MODEL)") from None
         except anthropic.APIStatusError as e:
             # e.g. 400 low credit balance, 429 rate limit, 529 overloaded
-            raise PlannerError(502, f"Claude: HTTP {e.status_code}: {e.message}")
+            raise PlannerError(502, f"Claude: HTTP {e.status_code}: {e.message}") from e
         except anthropic.APIConnectionError as e:
-            raise PlannerError(504, f"Claude: connection failed or timed out: {e}")
+            raise PlannerError(504, f"Claude: connection failed or timed out: {e}") from e
 
         tool_block = next((b for b in msg.content if b.type == "tool_use"), None)
         if tool_block is None:

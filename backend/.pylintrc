@@ -1,0 +1,23 @@
+# Pylint settings for the backend. CI fails below --fail-under (see the workflow).
+[MAIN]
+# Run from backend/: "app" and "tests" import each other as top-level packages
+init-hook="import sys; sys.path.insert(0, '.')"
+py-version=3.12
+
+[MESSAGES CONTROL]
+disable=
+    missing-module-docstring,
+    missing-class-docstring,
+    missing-function-docstring,
+    too-few-public-methods,
+    too-many-arguments,
+    too-many-positional-arguments,
+    too-many-locals,
+    too-many-return-statements,
+    # Long log/SPARQL strings read better on one line
+    line-too-long,
+    # Unicode-heavy UI text (ru/he) and planner tables
+    too-many-lines
+
+[FORMAT]
+max-line-length=110

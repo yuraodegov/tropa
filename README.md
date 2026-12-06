@@ -114,6 +114,7 @@ copy .env.example .env      # PLANNER=rule works without any key; add GEOAPIFY_A
 http://127.0.0.1:8000/ — the web app, http://127.0.0.1:8000/docs — Swagger UI.
 Tests (offline, no keys): `.\.venv\Scripts\python.exe -P -m pytest -q`
 (`-P` = imports exactly like CI; Smart App Control blocks `.venv\Scripts\pytest.exe`).
+Lint like CI: `.\.venv\Scripts\python.exe -m pylint app --fail-under=9.5`
 
 ## Web app (`backend/web/`)
 
@@ -157,60 +158,56 @@ docker compose logs -f backend   # follow the log
 docker compose down              # stop; Redis data stays in the volume
 ```
 
-### CI/CD (`.github/workflows/backend-ci.yml`)
+### Branches, CI and CD — see [docs/WORKFLOW.md](docs/WORKFLOW.md)
 
-```
-push → test (pytest) → build image → smoke test (/health) → Trivy scan → push to Docker Hub
-```
+`main` is protected: changes arrive only as pull requests from `feature/*`, `fix/*`, `deploy/*`.
 
-- Every branch and PR runs everything except the push; only `main` pushes.
-- Tags: `yuraodegov/tropa-backend:sha-<commit>` and `:latest`. Deploy the `sha-` tag:
-  it always points to one exact commit, and a rollback is just an older tag.
+| Workflow | When | What |
+|---|---|---|
+| `ci.yml` | every push to a non-main branch | pylint (≥ 9.5/10) → pytest → `helm lint` → Docker build → smoke test → Trivy |
+| `cd.yml` | merge of a PR into `main` | image `yuraodegov/tropa-backend:sha-<commit>` + `:latest`, chart `oci://registry-1.docker.io/yuraodegov/tropa` → Docker Hub |
+
 - Trivy fails the build on CRITICAL vulnerabilities that already have a fix.
 - Secret: `DOCKERHUB_TOKEN` (Docker Hub access token, Read & Write) in repo Settings → Secrets.
-- Runs only when `backend/**` or the workflow changes (a `k8s/` change builds nothing).
+- A chart version is published once: bump `version` in `helm/tropa/Chart.yaml` to publish changes.
 
-### Kubernetes (`k8s/`, tested on Docker Desktop)
+### Helm chart (`helm/tropa/`)
 
-| File              | What it does                                                         |
-|-------------------|----------------------------------------------------------------------|
-| `namespace.yaml`  | everything lives in namespace `tropa`                                |
-| `configmap.yaml`  | non-secret settings: `PLANNER`, `REDIS_URL=redis://redis:6379/0`     |
-| `redis.yaml`      | Redis **StatefulSet** with its own 1 Gi disk (PVC) + headless Service |
-| `backend.yaml`    | Deployment (2 replicas) + ClusterIP Service on port 80               |
-| `kustomization.yaml` | `kubectl apply -k k8s` applies all of the above                   |
+| Template | What it creates |
+|---|---|
+| `backend.yaml` | Deployment (2 replicas) + ClusterIP Service |
+| `redis.yaml` | Redis **StatefulSet** with its own 1 Gi disk (PVC) + headless Service (`redis.enabled`) |
+| `configmap.yaml` | `PLANNER` and other `backend.config` values; `REDIS_URL` added automatically |
+| `ingress.yaml` | optional, `ingress.enabled: false` by default |
 
 Backend Deployment details:
-- image pinned to a CI tag (`sha-…`), never `latest`;
+- image tag from `values.yaml` (`sha-…` from CD), never `latest`;
 - probes: **startup** (up to 30 s to boot), **readiness** (only ready pods get traffic),
   **liveness** (a stuck pod is restarted) — all on `/health`;
-- rolling update with `maxUnavailable: 0`: two ready pods at all times;
+- rolling update with `maxUnavailable: 0`; a changed ConfigMap restarts pods (checksum annotation);
 - security: non-root, read-only root filesystem, all capabilities dropped,
   writable `emptyDir` only for `/tmp` and the file-cache fallback;
-- secrets (`GEOAPIFY_API_KEY`, `USER_AGENT`) come from a Secret created from `.env`,
+- API keys come from the Secret `tropa-secrets` (`backend.existingSecret`), created from `.env`,
   never committed. With duplicate keys the ConfigMap wins (it is listed last in `envFrom`).
 
+Install by hand (without ArgoCD):
 ```powershell
-kubectl apply -f k8s/namespace.yaml
+kubectl create namespace tropa
 kubectl create secret generic tropa-secrets -n tropa --from-env-file=backend/.env
-kubectl apply -k k8s
-kubectl get pods -n tropa -w                               # wait for 1/1 Running
-kubectl port-forward -n tropa svc/tropa-backend 8080:80    # http://localhost:8080
+helm install tropa helm/tropa -n tropa          # or: oci://registry-1.docker.io/yuraodegov/tropa
+kubectl port-forward -n tropa svc/tropa-backend 8080:80   # http://localhost:8080
 ```
 
-Checked by hand:
-- delete both backend pods → the Deployment recreates them;
-- delete `redis-0` → the StatefulSet brings back `redis-0` with the same disk, cache keys survive;
-- `kubectl exec -n tropa redis-0 -- redis-cli keys "tropa:*"` shows the shared cache.
+### GitOps with ArgoCD (`argocd/application.yaml`)
 
-New version: change the `sha-…` tag in `k8s/backend.yaml` to the one CI pushed, then
-`kubectl apply -k k8s` (ArgoCD will do this step later).
+ArgoCD follows `helm/tropa` on `main`: automated sync, `selfHeal` (manual kubectl changes are
+reverted), `prune` (removed resources are deleted), namespace created automatically.
+Deploy = PR that changes `backend.image.tag`; rollback = revert that PR.
 
 ### Next
 
-- [ ] Helm chart (values per environment) + Ingress instead of `port-forward`
-- [ ] ArgoCD: the cluster follows the chart in git (GitOps)
 - [ ] Prometheus + Grafana: request times, external API failures, cache hit rate
+- [ ] Ingress controller instead of `port-forward`
 
 ## Deploy on Render (free)
 
@@ -234,7 +231,7 @@ CI builds a debug APK on every push to `android/**` (Actions → Artifacts).
 - [x] Map, place cards (photo + Wikipedia text), ru/en/he with RTL
 - [x] Wikidata sights + Geoapify food, cache, seeds, Render deploy
 - [x] Rating-first days within a time budget, transfer from a port
-- [x] Docker, CI/CD with Trivy, Kubernetes
+- [x] Docker, CI/CD with Trivy, Kubernetes, Helm, ArgoCD
 - [ ] Real walking paths between stops (OpenRouteService)
 - [ ] Multi-city trips (a cruise: one plan per port)
 - [ ] Nicer UI: city photo, globe
