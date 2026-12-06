@@ -1,7 +1,7 @@
 # Default values for the Tropa chart. Override per environment with -f or --set.
 
 backend:
-  replicaCount: 2
+  replicaCount: 3
   image:
     repository: yuraodegov/tropa-backend
     # A CI tag (sha-<commit>), never "latest": every deploy is reproducible.

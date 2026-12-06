@@ -3,7 +3,7 @@ name: tropa
 description: Tropa city walk planner - FastAPI backend with a Redis cache
 type: application
 # Chart version: bump it on every change in this folder (CD publishes each version once)
-version: 0.1.0
+version: 0.1.1
 # Default backend image tag; values.yaml image.tag overrides it per deploy
 appVersion: "sha-ab3f9a6"
 home: https://github.com/yuraodegov/tropa
