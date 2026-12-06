@@ -6,6 +6,7 @@ name: CI
 on:
   push:
     branches-ignore: [main]
+    tags-ignore: ["v*"]         # release tags are made by CD, nothing to check
   workflow_dispatch:
 
 concurrency:                  # a newer push cancels the older run of the same branch
@@ -34,8 +35,8 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       # Settings in backend/.pylintrc; the build fails below 9.5/10
-      - name: Pylint (application code)
-        run: pylint app --fail-under=9.5
+      - name: Pylint (application code and scripts)
+        run: pylint app ../scripts --fail-under=9.5
 
       # Tests use pytest fixtures and fakes: unused arguments and shadowed names are normal there
       - name: Pylint (tests)
