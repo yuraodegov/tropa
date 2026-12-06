@@ -271,3 +271,24 @@ def test_interest_filter_keeps_only_asked_kinds_when_enough():
     assert {p.category for p in filter_by_interest(parks + churches, ["nature"], 1)} == {"park"}
     # 2 days need >= 6 matches: only 3 parks -> keep everything rather than an empty day
     assert len(filter_by_interest(parks + churches, ["nature"], 2)) == 8
+
+
+def test_food_cap_keeps_every_district():
+    """80 'best' restaurants all sat in the center; districts got no meals (Barcelona)."""
+    from app.models import Place
+    from app.places import spread_food
+    center = [Place(id=f"c{i}", name=f"C{i}", category="restaurant", lat=41.39 + i * 1e-5,
+                    lon=2.17, tags={"cuisine": "x", "website": "y", "opening_hours": "z"})
+              for i in range(100)]
+    far = [Place(id="far", name="Far", category="restaurant", lat=41.41, lon=2.19, tags={})]
+    kept = spread_food(center + far, 20)
+    assert len(kept) == 20 and "far" in {p.id for p in kept}
+
+
+def test_meal_is_found_a_bit_off_the_way():
+    from app.models import Place
+    from app.planners.rule import _pick_food
+    a = _sight(1, 41.400, 2.170)
+    b = _sight(2, 41.401, 2.170)
+    rest = Place(id="r", name="R", category="restaurant", lat=41.405, lon=2.170)  # ~500 m off
+    assert _pick_food(a, b, [rest], set(), "lunch") is rest

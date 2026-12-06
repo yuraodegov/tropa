@@ -34,7 +34,10 @@ RADIUS_M = 3000
 # Sights are cut by popularity, so famous places are never dropped.
 MAX_SIGHTS = 60
 # More food than sights: a food walk needs several options per meal and area
-MAX_FOOD = 80
+MAX_FOOD = 300
+# Food is spread over a grid of cells this size before the cap: every district keeps
+# its restaurants instead of the best-described ones, which cluster in the center
+FOOD_CELL_M = 400
 
 WIKIDATA_URL = "https://www.wikidata.org/w/api.php"
 WIKIDATA_BATCH = 50      # wbgetentities accepts at most 50 ids per call
@@ -207,10 +210,27 @@ def rank_and_cap(places: list[Place]) -> list[Place]:
     food = [p for p in places if p.category in ("restaurant", "cafe")]
     # sorted() is stable: equal popularity keeps Overpass order
     sights = sorted(sights, key=lambda p: -p.popularity)
-    # Food has no fame signal; well-described places (hours, site, wiki) are
-    # usually the established ones, so they survive the cap first
-    food = sorted(food, key=lambda p: -len(p.tags))
-    return sights[:MAX_SIGHTS] + food[:MAX_FOOD]
+    return sights[:MAX_SIGHTS] + spread_food(food, MAX_FOOD)
+
+
+def spread_food(food: list[Place], cap: int) -> list[Place]:
+    """Cap food evenly over the map: round-robin over grid cells.
+
+    Inside a cell, well-described places (hours, site, cuisine) go first: they are
+    usually the established ones. Food has no fame signal like sights do.
+    """
+    cells: dict[tuple[int, int], list[Place]] = {}
+    for p in sorted(food, key=lambda p: -len(p.tags)):
+        key = (int(p.lat * 111_320 // FOOD_CELL_M), int(p.lon * 111_320 // FOOD_CELL_M))
+        cells.setdefault(key, []).append(p)
+    out: list[Place] = []
+    queues = list(cells.values())
+    while queues and len(out) < cap:
+        for q in queues:
+            if q and len(out) < cap:
+                out.append(q.pop(0))
+        queues = [q for q in queues if q]
+    return out
 
 
 def count_sitelinks(entity: dict) -> int:

@@ -1,10 +1,17 @@
-/* Dark theme with the same "trail" green as the Android app */
-:root {
+/* Themes: dark (default, the "trail" green of the Android app) and light.
+   data-theme / data-accent / data-text are set on <html> from the settings. */
+:root, [data-theme="dark"] {
   --bg: #121814;
   --surface: #1b231d;
   --surface-2: #243026;
   --text: #e4ece3;
   --muted: #9fb09d;
+  --border: var(--border);
+  --line: var(--line);
+  --overlay: rgba(18, 24, 20, .92);
+  --notice-bg: #3a2f12;
+  --notice-text: #f3d98a;
+  --chip-on: var(--chip-on);
   --primary: #66bb6a;
   --primary-dark: #2e7d32;
   --food: #ef8a3c;
@@ -12,6 +19,45 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+[data-theme="light"] {
+  --bg: #f4f6f2;
+  --surface: #ffffff;
+  --surface-2: #eaefe8;
+  --text: #1c241d;
+  --muted: #5f6d5d;
+  --border: #c9d3c7;
+  --line: #d9e0d7;
+  --overlay: rgba(255, 255, 255, .94);
+  --notice-bg: #fff4d6;
+  --notice-text: #6b4e00;
+  --chip-on: #d6ecd5;
+}
+/* "As the system": follows the phone's dark/light setting */
+@media (prefers-color-scheme: light) {
+  [data-theme="auto"] {
+    --bg: #f4f6f2; --surface: #ffffff; --surface-2: #eaefe8; --text: #1c241d; --muted: #5f6d5d;
+    --border: #c9d3c7; --line: #d9e0d7; --overlay: rgba(255, 255, 255, .94);
+    --notice-bg: #fff4d6; --notice-text: #6b4e00; --chip-on: #d6ecd5;
+  }
+}
+
+/* Accent colours: buttons, sliders, selected chips */
+[data-accent="blue"]   { --primary: #64b5f6; --primary-dark: #1565c0; }
+[data-accent="orange"] { --primary: #ffb74d; --primary-dark: #e65100; }
+[data-accent="purple"] { --primary: #ba68c8; --primary-dark: #6a1b9a; }
+[data-accent="teal"]   { --primary: #4db6ac; --primary-dark: #00695c; }
+[data-theme="dark"][data-accent="blue"], [data-theme="auto"][data-accent="blue"] { --chip-on: #173a5e; }
+[data-theme="dark"][data-accent="orange"], [data-theme="auto"][data-accent="orange"] { --chip-on: #5a2a06; }
+[data-theme="dark"][data-accent="purple"], [data-theme="auto"][data-accent="purple"] { --chip-on: #3e1450; }
+[data-theme="dark"][data-accent="teal"], [data-theme="auto"][data-accent="teal"] { --chip-on: #0e3b36; }
+[data-theme="light"][data-accent="blue"] { --chip-on: #d4e6fa; }
+[data-theme="light"][data-accent="orange"] { --chip-on: #ffe3c4; }
+[data-theme="light"][data-accent="purple"] { --chip-on: #eedaf3; }
+[data-theme="light"][data-accent="teal"] { --chip-on: #cfeeea; }
+
+/* Large text: the readable parts grow, the map keeps its size */
+[data-text="large"] .page, [data-text="large"] .stops, [data-text="large"] .sheet-panel { zoom: 1.15; }
 
 * { box-sizing: border-box; }
 
@@ -47,7 +93,7 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .field { display: flex; flex-direction: column; gap: 8px; font-weight: 600; }
 .field input[type=text] {
   font: inherit; color: var(--text); background: var(--surface);
-  border: 1px solid #3a4a3c; border-radius: 10px; padding: 12px 14px; outline: none;
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; outline: none;
 }
 .field input[type=text]:focus { border-color: var(--primary); }
 .field input[type=range] { accent-color: var(--primary); width: 100%; }
@@ -55,9 +101,9 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   font: inherit; font-weight: 500; color: var(--text); background: transparent;
-  border: 1px solid #3a4a3c; border-radius: 10px; padding: 7px 14px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 10px; padding: 7px 14px; cursor: pointer;
 }
-.chip.on { background: #1e4d24; border-color: #1e4d24; }
+.chip.on { background: var(--chip-on); border-color: var(--chip-on); }
 .chip.on::before { content: "✓ "; }
 
 .btn {
@@ -66,7 +112,7 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 }
 .btn.primary { background: var(--primary-dark); color: #fff; }
 .btn.primary:disabled { opacity: .5; cursor: default; }
-.btn.outline { background: transparent; color: var(--primary); border-color: #3a4a3c; }
+.btn.outline { background: transparent; color: var(--primary); border-color: var(--border); }
 .btn.text { background: transparent; color: var(--primary); }
 
 .grow { flex: 1; }
@@ -76,10 +122,10 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .options { display: flex; flex-direction: column; gap: 8px; }
 .option {
   font: inherit; font-weight: 500; color: var(--text); background: var(--surface);
-  border: 1px solid #3a4a3c; border-radius: 12px; padding: 14px 16px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; cursor: pointer;
   text-align: start;
 }
-.option.on { border-color: var(--primary); background: #1e4d24; }
+.option.on { border-color: var(--primary); background: var(--chip-on); }
 .option.on::after { content: "  ✓"; color: var(--primary); }
 
 .icon-btn {
@@ -98,14 +144,14 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 
 .spinner {
   width: 44px; height: 44px; border-radius: 50%;
-  border: 4px solid #2a3a2c; border-top-color: var(--primary);
+  border: 4px solid var(--line); border-top-color: var(--primary);
   animation: spin 1s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---- Plan screen: phone = map on top, list below; wide = side by side ---- */
 .plan { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-.tabs { display: flex; gap: 4px; padding: 0 12px; overflow-x: auto; border-bottom: 1px solid #2a352b; }
+.tabs { display: flex; gap: 4px; padding: 0 12px; overflow-x: auto; border-bottom: 1px solid var(--line); }
 .tab {
   font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0;
   padding: 10px 14px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap;
@@ -126,7 +172,7 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .here {
   position: absolute; left: 10px; right: 10px; bottom: 10px;
   display: flex; align-items: center; gap: 10px; justify-content: space-between;
-  background: rgba(18, 24, 20, .92); border-radius: 12px; padding: 10px 14px; font-size: 14px;
+  background: var(--overlay); border-radius: 12px; padding: 10px 14px; font-size: 14px;
 }
 .here a { color: var(--primary); font-weight: 600; text-decoration: none; white-space: nowrap; }
 
@@ -186,7 +232,7 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .small-text { font-size: 12px; word-break: break-word; }
 
 .notice {
-  background: #3a2f12; color: #f3d98a; border-radius: 12px; padding: 10px 14px;
+  background: var(--notice-bg); color: var(--notice-text); border-radius: 12px; padding: 10px 14px;
   font-size: 14px; margin-bottom: 12px;
 }
 
@@ -199,7 +245,7 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 
 /* Transfer from the port / start point to the city */
 .transfer {
-  background: var(--surface); border: 1px solid #2c3a2e; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 12px 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 4px;
 }
 .transfer .name { font-weight: 600; }
@@ -210,3 +256,30 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 
 /* Small explanation under a form field */
 .hint { font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.35; }
+
+
+/* Settings: segmented choice (theme, text size) and colour swatches (accent) */
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button {
+  flex: 1; min-width: 90px; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit;
+}
+.seg button.on { border-color: var(--primary); background: var(--chip-on); }
+.swatches { display: flex; gap: 12px; }
+.swatch {
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  border: 3px solid transparent; outline: 1px solid var(--border);
+}
+.swatch.on { border-color: var(--text); }
+
+/* Offline map row on the plan screen */
+.offline {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 14px; margin-bottom: 14px; font-size: 14px;
+}
+.offline .grow { flex: 1; min-width: 160px; }
+.offline .btn { padding: 8px 14px; font-size: 14px; }
+.progress { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; width: 100%; }
+.progress > div { height: 100%; background: var(--primary); width: 0; transition: width .2s; }
+.saved-item .tag { font-size: 12px; color: var(--primary); margin-inline-start: 6px; }

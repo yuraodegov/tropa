@@ -36,18 +36,21 @@ def test_parse_features():
 
 
 def test_request_shape_and_errors():
-    seen = {}
+    filters = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        seen.update(request.url.params)
+        filters.append(request.url.params["filter"])
         return httpx.Response(200, json={"features": FEATURES})
 
     async def run(handler, key="k"):
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
             return await fetch_geoapify_food(c, 41.89, 12.48, 3000, key)
 
+    # Four quarters asked; the same places in each are merged into one list
     assert len(asyncio.run(run(handler))) == 3
-    assert seen["filter"] == "circle:12.48,41.89,3000"   # lon,lat order
+    assert len(filters) == 4 and all(f.startswith("rect:") for f in filters)
+    lon1, lat1, lon2, lat2 = map(float, filters[0][5:].split(","))   # lon,lat order
+    assert 12.44 < lon1 < lon2 <= 12.48 and 41.89 <= lat1 < lat2 < 41.92
     with pytest.raises(FoodUnavailable, match="no GEOAPIFY_API_KEY"):
         asyncio.run(run(handler, key=""))
     with pytest.raises(FoodUnavailable, match="HTTP 429"):
@@ -102,3 +105,18 @@ def test_parse_features_survives_messy_osm_data():
     places = parse_features(features)
     assert [p.name for p in places] == ["1", "Kitchen"]
     assert places[0].tags["cuisine"] == "5" and places[0].category == "cafe"
+
+
+def test_one_failed_quarter_does_not_lose_the_city():
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        if len(calls) == 1:
+            return httpx.Response(503)
+        return httpx.Response(200, json={"features": FEATURES})
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            return await fetch_geoapify_food(c, 41.89, 12.48, 3000, "k")
+    assert len(asyncio.run(run())) == 3

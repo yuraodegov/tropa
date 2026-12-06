@@ -36,7 +36,10 @@ ALL_MEALS = ("breakfast", "lunch", "cafe", "dinner")
 ANCHOR_MIN_SEP_M = 1500
 # Max extra distance (straight line) a coffee or a meal may add to the route;
 # ~800 m is about 10 extra minutes on foot
-MAX_FOOD_DETOUR_M = 800
+MAX_FOOD_DETOUR_M = 800      # food-walk radius
+# Meal on a sights day: the closest-to-the-way place, if it is at most this far off.
+# Was 800 m: in districts with few restaurants whole days got no meals.
+MAX_FOOD_DETOUR_FAR_M = 1500
 
 FOOD = ("restaurant", "cafe")
 INTEREST_BOOST = 2.0
@@ -334,7 +337,8 @@ def _pick_food(here: Place | None, nxt: Place | None, food: list[Place], used: s
         return _dist(here, f) + _dist(f, nxt) - _dist(here, nxt)
 
     best = min(options, key=detour)
-    return best if detour(best) <= MAX_FOOD_DETOUR_M else None
+    # Normally <= 800 m off the way; up to ~10 min more still beats skipping the meal
+    return best if detour(best) <= MAX_FOOD_DETOUR_FAR_M else None
 
 
 def meal_slots(n_sights: int, meals=ALL_MEALS) -> dict[int, list[str]]:

@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .cache import FOREVER_S, cache_get, cache_put
@@ -77,7 +77,7 @@ async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
 
 
 # Bump when the places query or ranking changes, so old cache entries are ignored
-PLACES_CACHE_VERSION = "v6"  # v6: companies and metro systems are not sights
+PLACES_CACHE_VERSION = "v7"  # v7: food spread over the whole city (4 quarters, grid cap)
 
 
 @app.get("/health")
@@ -225,6 +225,37 @@ async def place_info(wikidata: str, lang: str = "en") -> dict:
             raise api_error(503, "info_down", f"Wikipedia unavailable: {e}") from e
     cache_put(key, info)
     return info
+
+
+# Offline maps: the web app saves the tiles of a plan's area on the phone.
+# OpenFreeMap allows offline downloads (<= 3000 tiles and <= 50 MB each, <= 4 parallel
+# requests) if they carry a User-Agent naming the app. A browser cannot set that
+# header, so the download goes through this proxy. Only that one host is allowed.
+MAP_HOST = "tiles.openfreemap.org"
+MAP_PATH_RE = re.compile(r"^/[A-Za-z0-9._,@%/ -]{1,300}$")
+MAP_MAX_BYTES = 5 * 1024 * 1024   # one tile/font/sprite file; real ones are < 1 MB
+
+
+@app.get("/map-proxy")
+async def map_proxy(u: str) -> Response:
+    """Fetch one OpenFreeMap file (style, tile, font, sprite) for an offline download."""
+    url = httpx.URL(u)
+    if ".." in u or url.scheme != "https" or url.host != MAP_HOST or url.query \
+            or not MAP_PATH_RE.match(url.path):
+        raise api_error(422, "bad_map_url", "Only https://tiles.openfreemap.org/... is allowed")
+    async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=20) as http:
+        try:
+            resp = await http.get(url)
+        except httpx.HTTPError as e:
+            raise api_error(503, "map_down", f"Map server unavailable: {type(e).__name__}") from e
+    if resp.status_code != 200:
+        raise api_error(resp.status_code if resp.status_code == 404 else 502, "map_error",
+                        f"Map server answered HTTP {resp.status_code}")
+    if len(resp.content) > MAP_MAX_BYTES:
+        raise api_error(502, "map_error", "Map file too large")
+    return Response(resp.content,
+                    media_type=resp.headers.get("content-type", "application/octet-stream"),
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 
 async def load_places(http: httpx.AsyncClient, city: str,

@@ -122,6 +122,17 @@ Plain HTML + CSS + JavaScript served by the same FastAPI app: one address for th
 API and the site. Plans are saved in the browser (localStorage) and open later
 without the server — plan at home, walk with the phone.
 
+**Offline maps.** On a plan screen "Download map" saves the map of the route's area
+(zoom 10–14, ~1 km around the stops) in the phone's Cache Storage: up to 10 maps, the
+oldest is removed when an 11th is downloaded. OpenFreeMap allows offline downloads of
+≤ 3000 files / ≤ 50 MB, ≤ 4 parallel requests, with an app User-Agent — a browser cannot
+set that header, so files go through `GET /map-proxy?u=…` (only `tiles.openfreemap.org`).
+The map reads OpenFreeMap through a `tropa://` protocol handler: tiles from the saved copy
+first, style and TileJSON from the network first (weekly map updates).
+
+**Look.** Settings: dark / light / system theme, 5 accent colours, normal / large text
+(saved in localStorage, applied by a small script in `<head>` before the first paint).
+
 After changing `index.html` / `style.css` / `app.js`:
 1. bump `?v=` on the `<link>`/`<script>` in `index.html`;
 2. bump `CACHE` in `sw.js`.
