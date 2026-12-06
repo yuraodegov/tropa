@@ -4,6 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#121814">
+  <script>
+    // Apply theme/accent/text size before the first paint: no white flash on a dark phone
+    try {
+      var ui = JSON.parse(localStorage.getItem("tropa.ui.v1") || "{}");
+      var d = document.documentElement;
+      d.dataset.theme = ui.theme || "dark";
+      d.dataset.accent = ui.accent || "green";
+      d.dataset.text = ui.text || "normal";
+    } catch (e) { /* storage blocked: defaults from CSS */ }
+  </script>
   <title>Tropa</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon-192.png">
@@ -11,7 +21,7 @@
   <!-- MapLibre GL JS: web version of the same map engine the Android app uses -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <!-- ?v= changes with every release: a new file name, so no browser serves an old copy -->
-  <link rel="stylesheet" href="/style.css?v=9">
+  <link rel="stylesheet" href="/style.css?v=10">
 </head>
 <body>
   <!-- Texts come from STRINGS in app.js: data-i18n="key" fills textContent -->
@@ -24,9 +34,15 @@
       <button id="btn-settings" class="icon-btn" data-i18n-label="settings">⚙</button>
     </header>
     <main class="page">
+      <!-- Optional: cruise port, hotel out of town... -> transfer to the city and back -->
       <label class="field">
-        <span data-i18n="city"></span>
-        <input id="city" type="text" value="Rome" autocomplete="off" enterkeyhint="go">
+        <span data-i18n="start"></span>
+        <input id="start" type="text" autocomplete="off" data-i18n-ph="startPh">
+        <small class="hint" data-i18n="startHint"></small>
+      </label>
+      <label id="return-row" class="check" hidden>
+        <input id="return" type="checkbox" checked>
+        <span data-i18n="returnBack"></span>
       </label>
 
       <label class="field">
@@ -41,20 +57,15 @@
         <small class="hint" data-i18n="hoursHint"></small>
       </label>
 
-      <!-- Optional: cruise port, hotel out of town... -> transfer to the city and back -->
       <label class="field">
-        <span data-i18n="start"></span>
-        <input id="start" type="text" autocomplete="off" data-i18n-ph="startPh">
-        <small class="hint" data-i18n="startHint"></small>
-      </label>
-      <label id="return-row" class="check" hidden>
-        <input id="return" type="checkbox" checked>
-        <span data-i18n="returnBack"></span>
+        <span data-i18n="city"></span>
+        <input id="city" type="text" autocomplete="off" enterkeyhint="go" data-i18n-ph="cityPh">
       </label>
 
       <div class="field">
         <span data-i18n="interests"></span>
         <div id="interests" class="chips"></div>
+        <small class="hint" data-i18n="interestsHint"></small>
       </div>
 
       <button id="btn-build" class="btn primary" data-i18n="build"></button>
@@ -76,6 +87,27 @@
       <div class="field">
         <span data-i18n="language"></span>
         <div id="lang-options" class="options"></div>
+      </div>
+
+      <!-- Look of the app; saved in the browser, applied before the page paints -->
+      <div class="field">
+        <span data-i18n="theme"></span>
+        <div id="theme-options" class="seg"></div>
+      </div>
+      <div class="field">
+        <span data-i18n="accent"></span>
+        <div id="accent-options" class="swatches"></div>
+      </div>
+      <div class="field">
+        <span data-i18n="textSize"></span>
+        <div id="text-options" class="seg"></div>
+      </div>
+
+      <!-- Offline maps downloaded from plan screens, oldest dropped after 10 -->
+      <div class="field">
+        <span id="maps-title"></span>
+        <div id="maps-list" class="saved"></div>
+        <small class="hint" data-i18n="mapsHint"></small>
       </div>
     </main>
   </section>
@@ -137,6 +169,6 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="/app.js?v=9"></script>
+  <script src="/app.js?v=10"></script>
 </body>
 </html>

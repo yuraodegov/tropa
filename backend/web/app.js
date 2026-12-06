@@ -12,6 +12,9 @@ const API_INFO = "/place-info";
 // OpenFreeMap: free vector tiles from OSM, no key (same style as Android)
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const STORE_KEY = "tropa.plans.v1";
+const UI_KEY = "tropa.ui.v1";          // theme / accent / text size
+const MAPS_KEY = "tropa.maps.v1";      // index of downloaded offline maps
+const MAP_PROXY = "/map-proxy";
 const LANG_KEY = "tropa.lang";
 // First request for a new city can take minutes (server wake-up + Overpass)
 const REQUEST_TIMEOUT_MS = 6 * 60 * 1000;
@@ -42,6 +45,16 @@ const LANGS = {
 const STRINGS = {
   ru: {
     appName: "Тропа", settings: "Настройки", language: "Язык",
+    cityPh: "Например: Рим или Barcelona",
+    interestsHint: "Ничего не выбрано — покажем самое известное в городе и еду по пути.",
+    theme: "Тема", themeDark: "Тёмная", themeLight: "Светлая", themeAuto: "Как в системе",
+    accent: "Цвет", textSize: "Размер текста", textNormal: "Обычный", textLarge: "Крупный",
+    mapsTitle: "Скачанные карты: {n} из {max}", mapsEmpty: "Пока ничего не скачано.",
+    mapsHint: "Карты скачиваются на экране маршрута. При скачивании новой сверх лимита удаляется самая старая.",
+    dlMap: "📥 Скачать карту", dlInfo: "Карта района маршрута будет работать без интернета.",
+    dlProgress: "Скачиваю карту… {p}%", dlDone: "✓ Карта есть офлайн · {mb} МБ",
+    dlDelete: "Удалить", dlFail: "Карта не скачалась: {msg}", dlTooBig: "район слишком большой",
+    dlNeedNet: "нужен интернет", tagMap: "📥 карта",
     city: "Город", days: "Дней: {n}", interests: "Интересы",
     i_history: "История", i_art: "Искусство", i_food: "Еда", i_nature: "Природа", i_views: "Виды",
     cityHours: "Время в городе: {n} ч", start: "Откуда едешь (необязательно)",
@@ -88,6 +101,16 @@ const STRINGS = {
   },
   en: {
     appName: "Tropa", settings: "Settings", language: "Language",
+    cityPh: "E.g. Rome or Barcelona",
+    interestsHint: "Nothing selected — the city's most famous places and food on the way.",
+    theme: "Theme", themeDark: "Dark", themeLight: "Light", themeAuto: "System",
+    accent: "Colour", textSize: "Text size", textNormal: "Normal", textLarge: "Large",
+    mapsTitle: "Downloaded maps: {n} of {max}", mapsEmpty: "Nothing downloaded yet.",
+    mapsHint: "Maps are downloaded on the route screen. Beyond the limit the oldest one is removed.",
+    dlMap: "📥 Download map", dlInfo: "The route's area will work without internet.",
+    dlProgress: "Downloading map… {p}%", dlDone: "✓ Map available offline · {mb} MB",
+    dlDelete: "Delete", dlFail: "Map not downloaded: {msg}", dlTooBig: "area too large",
+    dlNeedNet: "no internet", tagMap: "📥 map",
     city: "City", days: "Days: {n}", interests: "Interests",
     i_history: "History", i_art: "Art", i_food: "Food", i_nature: "Nature", i_views: "Views",
     cityHours: "Time in the city: {n} h", start: "Coming from (optional)",
@@ -135,6 +158,16 @@ const STRINGS = {
   he: {
     // Brand stays in Latin letters in Hebrew; see the note in the chat about "טרופה"
     appName: "Tropa", settings: "הגדרות", language: "שפה",
+    cityPh: "למשל: רומא או Barcelona",
+    interestsHint: "לא נבחר דבר — המקומות המפורסמים בעיר ואוכל בדרך.",
+    theme: "ערכת נושא", themeDark: "כהה", themeLight: "בהירה", themeAuto: "לפי המערכת",
+    accent: "צבע", textSize: "גודל טקסט", textNormal: "רגיל", textLarge: "גדול",
+    mapsTitle: "מפות שהורדו: {n} מתוך {max}", mapsEmpty: "עדיין לא הורדו מפות.",
+    mapsHint: "מורידים מפה במסך המסלול. מעבר למגבלה נמחקת הישנה ביותר.",
+    dlMap: "📥 הורד מפה", dlInfo: "אזור המסלול יעבוד בלי אינטרנט.",
+    dlProgress: "מוריד מפה… {p}%", dlDone: "✓ המפה זמינה אופליין · {mb} MB",
+    dlDelete: "מחק", dlFail: "המפה לא הורדה: {msg}", dlTooBig: "האזור גדול מדי",
+    dlNeedNet: "אין אינטרנט", tagMap: "📥 מפה",
     city: "עיר", days: "ימים: {n}", interests: "תחומי עניין",
     i_history: "היסטוריה", i_art: "אמנות", i_food: "אוכל", i_nature: "טבע", i_views: "נופים",
     cityHours: "זמן בעיר: {n} שע׳", start: "יוצאים מ־ (לא חובה)",
@@ -224,6 +257,8 @@ function applyLanguage() {
   renderInterests();
   renderSaved();
   renderLangOptions();
+  renderUiOptions();
+  renderMapsList();
 }
 
 function setLanguage(code) {
@@ -291,9 +326,11 @@ const store = {
   save(plan) {
     const id = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now());
     this.write([{ id, savedAt: Date.now(), plan }, ...this.list()]);
+    return id;
   },
   remove(id) {
     this.write(this.list().filter((p) => p.id !== id));
+    offlineMaps.remove(id); // its offline map is useless without the plan
   },
 };
 
@@ -302,8 +339,9 @@ const store = {
 // ---------------------------------------------------------------------------
 
 const state = {
-  interests: new Set(["history", "food"]),
+  interests: new Set(),   // nothing preselected: the traveller decides
   plan: null,
+  planId: null,           // id of the saved plan on screen (offline map belongs to it)
   dayIndex: 0,
   focused: null,      // index of the highlighted stop in the current day
   myPos: null,        // {lat, lon} from geolocation, null until the user allows it
@@ -377,7 +415,9 @@ function renderSaved() {
     const date = new Date(saved.savedAt).toLocaleString(LANGS[lang].locale, {
       day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
     });
-    text.append(el("div", "sub", t("savedSub", { d: saved.plan.days.length, date })));
+    const sub = el("div", "sub", t("savedSub", { d: saved.plan.days.length, date }));
+    if (offlineMaps.get(saved.id)) sub.append(el("span", "tag", t("tagMap")));
+    text.append(sub);
 
     const del = el("button", "icon-btn", "🗑");
     del.setAttribute("aria-label", t("del"));
@@ -390,7 +430,7 @@ function renderSaved() {
     });
 
     item.append(text, del);
-    item.addEventListener("click", () => openPlan(saved.plan));
+    item.addEventListener("click", () => openPlan(saved.plan, saved.id));
     list.append(item);
   }
 }
@@ -404,6 +444,305 @@ function renderLangOptions() {
     opt.lang = code; // correct font shaping/direction for the label itself
     opt.addEventListener("click", () => setLanguage(code));
     box.append(opt);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Look: theme, accent colour, text size (settings screen)
+// ---------------------------------------------------------------------------
+
+const UI_DEFAULT = { theme: "dark", accent: "green", text: "normal" };
+const ACCENTS = { green: "#2e7d32", blue: "#1565c0", orange: "#e65100", purple: "#6a1b9a", teal: "#00695c" };
+
+function uiPrefs() {
+  try {
+    return { ...UI_DEFAULT, ...JSON.parse(localStorage.getItem(UI_KEY) || "{}") };
+  } catch {
+    return { ...UI_DEFAULT };
+  }
+}
+
+/** Same as the small script in <head>, plus the browser bar colour. */
+function applyUi() {
+  const ui = uiPrefs();
+  const root = document.documentElement;
+  root.dataset.theme = ui.theme;
+  root.dataset.accent = ui.accent;
+  root.dataset.text = ui.text;
+  const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+}
+
+function setUi(key, value) {
+  try { localStorage.setItem(UI_KEY, JSON.stringify({ ...uiPrefs(), [key]: value })); } catch { /* blocked */ }
+  applyUi();
+  renderUiOptions();
+}
+
+function renderSegment(boxId, key, options) {
+  const box = $(boxId);
+  box.replaceChildren();
+  const current = uiPrefs()[key];
+  for (const [value, label] of options) {
+    const b = el("button", value === current ? "on" : "", t(label));
+    b.type = "button";
+    b.addEventListener("click", () => setUi(key, value));
+    box.append(b);
+  }
+}
+
+function renderUiOptions() {
+  renderSegment("theme-options", "theme",
+    [["dark", "themeDark"], ["light", "themeLight"], ["auto", "themeAuto"]]);
+  renderSegment("text-options", "text", [["normal", "textNormal"], ["large", "textLarge"]]);
+  const box = $("accent-options");
+  box.replaceChildren();
+  for (const [name, color] of Object.entries(ACCENTS)) {
+    const sw = el("button", "swatch" + (uiPrefs().accent === name ? " on" : ""));
+    sw.type = "button";
+    sw.style.background = color;
+    sw.setAttribute("aria-label", name);
+    sw.addEventListener("click", () => setUi("accent", name));
+    box.append(sw);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Offline maps: the tiles of a plan's area saved on the phone (Cache Storage).
+// OpenFreeMap allows it within limits: <= 3000 files and <= 50 MB per download,
+// <= 4 parallel requests, an app User-Agent (added by the server's /map-proxy).
+// The service worker answers the map's requests from these caches when offline.
+// ---------------------------------------------------------------------------
+
+const OFFLINE = {
+  MAX_MAPS: 10,                 // the 11th download removes the oldest map
+  MAX_FILES: 3000,
+  MAX_BYTES: 50 * 1024 * 1024,
+  PARALLEL: 4,
+  MIN_ZOOM: 10,
+  MAX_ZOOM: 14,                 // vector tiles stop at 14; closer zooms reuse them
+  MARGIN_DEG: 0.01,             // ~1 km around the stops
+  // Latin, Latin extended, Cyrillic, Hebrew, punctuation: labels in our 3 languages
+  FONT_RANGES: ["0-255", "256-511", "1024-1279", "1280-1535", "8192-8447"],
+};
+
+const offlineMaps = {
+  downloading: null,            // { id, p } while a download runs
+  error: null,                  // { id, msg } of the last failed download
+  supported() { return "caches" in window; },
+  list() {
+    try { return JSON.parse(localStorage.getItem(MAPS_KEY) || "[]"); } catch { return []; }
+  },
+  write(list) {
+    try { localStorage.setItem(MAPS_KEY, JSON.stringify(list)); } catch { /* full/blocked */ }
+  },
+  get(id) { return this.list().find((m) => m.id === id); },
+  cacheName(id) { return `tropa-map-${id}`; },
+  async remove(id) {
+    this.write(this.list().filter((m) => m.id !== id));
+    if (this.supported()) await caches.delete(this.cacheName(id)).catch(() => {});
+  },
+};
+
+function lonToTileX(lon, z) {
+  return Math.floor(((lon + 180) / 360) * 2 ** z);
+}
+
+function latToTileY(lat, z) {
+  const r = (lat * Math.PI) / 180;
+  return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z);
+}
+
+/** Area of all stops of all days, plus a margin to walk around. */
+function planBBox(plan) {
+  const pts = plan.days.flatMap((d) => d.stops.map((s) => s.place));
+  const lats = pts.map((p) => p.lat);
+  const lons = pts.map((p) => p.lon);
+  const m = OFFLINE.MARGIN_DEG;
+  return { s: Math.min(...lats) - m, n: Math.max(...lats) + m,
+           w: Math.min(...lons) - m, e: Math.max(...lons) + m };
+}
+
+async function viaProxy(url) {
+  const resp = await fetch(`${MAP_PROXY}?u=${encodeURIComponent(url)}`);
+  if (!resp.ok) throw Object.assign(new Error(`HTTP ${resp.status}`), { status: resp.status });
+  return resp;
+}
+
+/** Every file the map needs for this area: style, sprites, fonts, tiles. */
+async function mapFiles(bbox) {
+  const urls = [MAP_STYLE];
+  const style = await (await viaProxy(MAP_STYLE)).json();
+
+  const sprites = typeof style.sprite === "string" ? [style.sprite] : (style.sprite ?? []).map((s) => s.url);
+  for (const base of sprites) {
+    for (const ext of [".json", ".png", "@2x.json", "@2x.png"]) urls.push(base + ext);
+  }
+
+  if (style.glyphs) {
+    const stacks = new Set(["Noto Sans Bold"]); // our own stop numbers
+    for (const layer of style.layers ?? []) {
+      const font = layer.layout?.["text-font"];
+      if (Array.isArray(font) && font.every((f) => typeof f === "string")) stacks.add(font.join(","));
+    }
+    for (const stack of stacks) {
+      for (const range of OFFLINE.FONT_RANGES) {
+        urls.push(style.glyphs.replace("{fontstack}", stack).replace("{range}", range));
+      }
+    }
+  }
+
+  for (const src of Object.values(style.sources ?? {})) {
+    let { tiles, minzoom = 0, maxzoom = 14 } = src;
+    if (src.url) { // TileJSON: the real tile address (it changes with every weekly map update)
+      urls.push(src.url);
+      const tj = await (await viaProxy(src.url)).json();
+      tiles = tj.tiles;
+      minzoom = tj.minzoom ?? minzoom;
+      maxzoom = tj.maxzoom ?? maxzoom;
+    }
+    if (!tiles?.length) continue;
+    const from = Math.max(minzoom, Math.min(OFFLINE.MIN_ZOOM, maxzoom));
+    for (let z = from; z <= Math.min(maxzoom, OFFLINE.MAX_ZOOM); z++) {
+      for (let x = lonToTileX(bbox.w, z); x <= lonToTileX(bbox.e, z); x++) {
+        for (let y = latToTileY(bbox.n, z); y <= latToTileY(bbox.s, z); y++) {
+          urls.push(tiles[0].replace("{z}", z).replace("{x}", x).replace("{y}", y));
+        }
+      }
+    }
+  }
+  return urls;
+}
+
+/** Fonts may be requested with the font name encoded or not: keep both spellings. */
+function cacheKeys(url) {
+  const i = url.indexOf("/fonts/");
+  if (i < 0) return [url];
+  const [stack, file] = url.slice(i + 7).split("/");
+  return [url, `${url.slice(0, i + 7)}${encodeURIComponent(stack)}/${file}`];
+}
+
+async function downloadMap(id, plan, onProgress) {
+  if (!navigator.onLine) throw new Error(t("dlNeedNet"));
+  const urls = await mapFiles(planBBox(plan));
+  if (urls.length > OFFLINE.MAX_FILES) throw new Error(t("dlTooBig"));
+
+  // Make room: the list is newest first, so the oldest map is at the end
+  const others = offlineMaps.list().filter((m) => m.id !== id);
+  while (others.length >= OFFLINE.MAX_MAPS) await offlineMaps.remove(others.pop().id);
+
+  const cache = await caches.open(offlineMaps.cacheName(id));
+  let next = 0;
+  let done = 0;
+  let bytes = 0;
+  const worker = async () => {
+    while (next < urls.length) {
+      const url = urls[next++];
+      try {
+        const resp = await viaProxy(url);
+        const blob = await resp.blob();
+        bytes += blob.size;
+        if (bytes > OFFLINE.MAX_BYTES) throw new Error(t("dlTooBig"));
+        const type = resp.headers.get("content-type") || "application/octet-stream";
+        for (const key of cacheKeys(url)) {
+          await cache.put(key, new Response(blob, { headers: { "Content-Type": type } }));
+        }
+      } catch (err) {
+        if (err.status !== 404) throw err; // 404 = no data there (sea, empty font range)
+      }
+      onProgress(Math.round((++done / urls.length) * 100));
+    }
+  };
+  try {
+    await Promise.all(Array.from({ length: OFFLINE.PARALLEL }, worker));
+  } catch (err) {
+    await caches.delete(offlineMaps.cacheName(id)).catch(() => {});
+    throw err;
+  }
+  offlineMaps.write([{ id, city: plan.city, at: Date.now(), files: urls.length, bytes },
+                     ...offlineMaps.list().filter((m) => m.id !== id)]);
+  // Ask the browser not to clear our storage when space runs low
+  navigator.storage?.persist?.().catch(() => {});
+}
+
+function megabytes(bytes) {
+  return (bytes / 1024 / 1024).toFixed(1);
+}
+
+/** Row on the plan screen: download button / progress / "available offline". */
+function offlineRow() {
+  const row = el("div", "offline");
+  row.id = "offline-row";
+  const id = state.planId;
+  if (!offlineMaps.supported() || !id) { row.hidden = true; return row; }
+
+  const text = el("div", "grow");
+  const running = offlineMaps.downloading?.id === id ? offlineMaps.downloading : null;
+  const saved = offlineMaps.get(id);
+  if (running) {
+    text.append(el("div", null, t("dlProgress", { p: running.p })));
+    const bar = el("div", "progress");
+    const fill = el("div");
+    fill.style.width = `${running.p}%`;
+    bar.append(fill);
+    text.append(bar);
+    row.append(text);
+  } else if (saved) {
+    text.textContent = t("dlDone", { mb: megabytes(saved.bytes) });
+    const del = el("button", "btn outline", t("dlDelete"));
+    del.addEventListener("click", async () => { await offlineMaps.remove(id); refreshOfflineRow(); });
+    row.append(text, del);
+  } else {
+    const err = offlineMaps.error?.id === id ? offlineMaps.error.msg : "";
+    text.textContent = err ? t("dlFail", { msg: err }) : t("dlInfo");
+    const btn = el("button", "btn primary", t("dlMap"));
+    btn.disabled = Boolean(offlineMaps.downloading); // one download at a time
+    btn.addEventListener("click", () => startDownload(id, state.plan));
+    row.append(text, btn);
+  }
+  return row;
+}
+
+function refreshOfflineRow() {
+  $("offline-row")?.replaceWith(offlineRow());
+  renderMapsList();
+}
+
+async function startDownload(id, plan) {
+  offlineMaps.error = null;
+  offlineMaps.downloading = { id, p: 0 };
+  refreshOfflineRow();
+  try {
+    await downloadMap(id, plan, (p) => {
+      offlineMaps.downloading.p = p;
+      if (state.planId === id) refreshOfflineRow();
+    });
+  } catch (err) {
+    offlineMaps.error = { id, msg: err.message || String(err) };
+  } finally {
+    offlineMaps.downloading = null;
+    refreshOfflineRow();
+  }
+}
+
+/** Settings: downloaded maps with sizes and a delete button each. */
+function renderMapsList() {
+  const maps = offlineMaps.list();
+  $("maps-title").textContent = t("mapsTitle", { n: maps.length, max: OFFLINE.MAX_MAPS });
+  const box = $("maps-list");
+  box.replaceChildren();
+  if (!maps.length) box.append(el("div", "muted", t("mapsEmpty")));
+  for (const m of maps) {
+    const item = el("div", "saved-item");
+    const text = el("div", "grow");
+    text.append(el("div", "city", m.city));
+    const date = new Date(m.at).toLocaleDateString(LANGS[lang].locale);
+    text.append(el("div", "sub", `${date} · ${megabytes(m.bytes)} MB`));
+    const del = el("button", "icon-btn", "🗑");
+    del.setAttribute("aria-label", t("del"));
+    del.addEventListener("click", async () => { await offlineMaps.remove(m.id); renderMapsList(); renderSaved(); });
+    item.append(text, del);
+    box.append(item);
   }
 }
 
@@ -444,8 +783,7 @@ async function buildPlan() {
     });
     const body = await resp.json().catch(() => ({ statusText: resp.statusText }));
     if (!resp.ok) throw Object.assign(new Error("http"), { status: resp.status, body });
-    store.save(body);
-    openPlan(body);
+    openPlan(body, store.save(body));
   } catch (err) {
     if (state.abort !== abort) return; // user pressed Cancel / Back
     if (err.status) {
@@ -466,8 +804,9 @@ async function buildPlan() {
 // Plan screen: tabs, list, map
 // ---------------------------------------------------------------------------
 
-function openPlan(plan) {
+function openPlan(plan, id) {
   state.plan = plan;
+  state.planId = id;
   state.dayIndex = 0;
   state.focused = null;
   $("plan-title").textContent = plan.city;
@@ -512,6 +851,7 @@ function renderList() {
     if (WARNING_KEYS[w]) box.append(el("div", "notice", t(WARNING_KEYS[w])));
   }
 
+  box.append(offlineRow());
   if (state.plan.transfer) box.append(transferCard(state.plan));
 
   const head = el("div", "day-head");
@@ -599,11 +939,44 @@ function mapAvailable() {
   return typeof maplibregl !== "undefined";
 }
 
+/** Map files are read through "tropa://": the saved offline copy when there is one.
+ *  Done in the page (not only in the service worker) because Safari does not always
+ *  send requests of the map's background worker through the service worker. */
+let offlineProtocolReady = false;
+function registerOfflineProtocol() {
+  if (offlineProtocolReady || !offlineMaps.supported()) return;
+  offlineProtocolReady = true;
+  maplibregl.addProtocol("tropa", async (params, abort) => {
+    const url = params.url.replace(/^tropa:\/\//, "https://");
+    const path = new URL(url).pathname;
+    // Tiles, fonts, sprites never change at one address: saved copy first.
+    // Style and TileJSON change with weekly map updates: network first.
+    const fixed = /\/\d+\/\d+\/\d+\.\w+$/.test(path) || path.startsWith("/fonts/") || path.startsWith("/sprites/");
+    let resp = fixed ? await caches.match(url) : null;
+    if (!resp) {
+      try {
+        resp = await fetch(url, { signal: abort.signal });
+      } catch (err) {
+        resp = await caches.match(url);
+        if (!resp) throw err;
+      }
+    }
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    if (params.type === "json") return { data: await resp.json() };
+    if (params.type === "string") return { data: await resp.text() };
+    return { data: await resp.arrayBuffer() };
+  });
+}
+
 function ensureMap() {
   if (map) return;
+  registerOfflineProtocol();
   map = new maplibregl.Map({
     container: "map",
     style: MAP_STYLE,
+    // Every OpenFreeMap request goes through the "tropa://" handler above
+    transformRequest: (url) => (offlineProtocolReady && url.startsWith("https://tiles.openfreemap.org/")
+      ? { url: url.replace(/^https:\/\//, "tropa://") } : undefined),
     center: [12.4829, 41.8933],
     zoom: 13,
     attributionControl: { compact: true },
@@ -841,7 +1214,7 @@ $("start").addEventListener("input", (e) => { $("return-row").hidden = !e.target
 $("city").addEventListener("input", (e) => { $("btn-build").disabled = !e.target.value.trim(); });
 $("city").addEventListener("keydown", (e) => { if (e.key === "Enter") buildPlan(); });
 $("btn-build").addEventListener("click", buildPlan);
-$("btn-settings").addEventListener("click", () => show("settings"));
+$("btn-settings").addEventListener("click", () => { renderMapsList(); show("settings"); });
 $("btn-settings-back").addEventListener("click", goBack);
 $("btn-cancel").addEventListener("click", backToForm);
 $("btn-retry").addEventListener("click", buildPlan);
@@ -853,6 +1226,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet
 
 // After a page reload the browser may still hold one of our entries: drop it
 if (history.state?.view) history.replaceState(null, "");
+applyUi();
 applyLanguage();
 show("form");
 

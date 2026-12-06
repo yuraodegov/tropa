@@ -52,3 +52,12 @@ def test_shell_files_are_revalidated():
     for path in ("/", "/app.js", "/style.css", "/sw.js"):
         assert client.get(path).headers["cache-control"] == "no-cache"
     assert "cache-control" not in client.get("/health").headers
+
+
+def test_settings_have_look_options_and_offline_maps():
+    html = client.get("/").text
+    for element_id in ("theme-options", "accent-options", "text-options", "maps-list"):
+        assert f'id="{element_id}"' in html
+    # Start point comes first, the city has no preset value
+    assert html.index('id="start"') < html.index('id="city"')
+    assert 'value="Rome"' not in html
