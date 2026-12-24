@@ -48,11 +48,25 @@ class PlanRequest(BaseModel):
         return self
 
 
+class Step(BaseModel):
+    """One turn of the walk from the previous stop: shown as "In 80 m turn left onto ..."."""
+    type: str                     # OSRM maneuver: depart, turn, continue, end of road, arrive...
+    modifier: str = ""            # left, right, slight left, straight, uturn...
+    name: str = ""                # street to take
+    lon: float
+    lat: float
+
+
 class Stop(BaseModel):
     place: Place
     note: str                     # LLM tip: why go, what to see/order
     walk_from_prev_m: int = 0     # computed by code, not by the LLM
     walk_from_prev_min: int = 0
+    # Walking path from the previous stop along the streets, [[lon, lat], ...], and its turns.
+    # Saved with the plan, so the app can guide the walk without internet. Empty = unknown
+    # (first stop, or the routing service was down): the app draws a straight line.
+    path: list[list[float]] = Field(default_factory=list)
+    steps: list[Step] = Field(default_factory=list)
 
 
 class Day(BaseModel):
