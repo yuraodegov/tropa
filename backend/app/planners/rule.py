@@ -14,6 +14,10 @@ Steps:
 Only "food" selected (no sight interests) = a food walk instead: breakfast,
 lunch, dessert and dinner in a dense food area, at most one sight in between.
 
+"Shopping" with other interests = 1-2 shopping stops a day on the way (a mall,
+a market, a shopping street, souvenirs), slotted like meals: the smallest detour.
+"Shopping" alone (food allowed) = a shopping walk around the best shopping area.
+
 Places the traveller added by hand ("pinned") go into their day before anything
 else and stay there even when the day runs over its hours; the rest of the day is
 filled around them in rating order, within the time that is left.
@@ -34,7 +38,7 @@ MIN_SIGHTS_PER_DAY = 3
 # Minutes spent at a place (rough averages, enough to judge "does it fit the day")
 VISIT_MIN = {"museum": 90, "sight": 30, "viewpoint": 15, "park": 30,
              # Only pinned places can be food or shops inside the sights route
-             "restaurant": 60, "cafe": 20, "shop": 30}
+             "restaurant": 60, "cafe": 20, "shop": 45}
 MEAL_MIN = {"breakfast": 30, "lunch": 60, "cafe": 20, "dessert": 20, "dinner": 75}
 MEAL_DETOUR_MIN = 8  # a meal is rarely exactly on the way
 ALL_MEALS = ("breakfast", "lunch", "cafe", "dinner")
@@ -50,6 +54,13 @@ MAX_FOOD_DETOUR_FAR_M = 1500
 FOOD = ("restaurant", "cafe")
 INTEREST_BOOST = 2.0
 FOOD_WORDS = {"food", "еда"}
+SHOP_WORDS = {"shopping", "шопинг"}
+# Shopping stops: where travellers go first; a street with more shops ranks higher
+SHOP_KIND_SCORE = {"street": 3.0, "market": 3.0, "mall": 2.0, "department": 2.0, "souvenir": 1.0}
+# Extra walking a shopping stop may add to a sights day (~20 min there and back)
+MAX_SHOP_DETOUR_M = 1500
+# Shopping walk: at most this many shops a day, all within the day's area
+MAX_SHOPS_PER_WALK = 5
 
 # Food walk: a short stroll between stops (~8 min) beats "next door" and "far away"
 FOOD_WALK_STEP_M = 600
@@ -82,6 +93,13 @@ NOTES = {
         "title": "День {n}: {a} и окрестности",
         "cuisine": "Кухня: {c}.",
         "pinned": "Ты добавил это место сам.",
+        # Empty = the app's category label ("Market") already says it all
+        "shop_mall": "",
+        "shop_department": "",
+        "shop_market": "",
+        "shop_souvenir": "",
+        "shop_street": "Торговая улица: рядом около {n} магазинов одежды, обуви и сувениров.",
+        "shop_title": "День {n}: шопинг",
     },
     "en": {
         "sight": "",
@@ -97,6 +115,12 @@ NOTES = {
         "title": "Day {n}: {a} and around",
         "cuisine": "Cuisine: {c}.",
         "pinned": "You added this place.",
+        "shop_mall": "",
+        "shop_department": "",
+        "shop_market": "",
+        "shop_souvenir": "",
+        "shop_street": "Shopping street: about {n} clothing, shoe and souvenir shops along it.",
+        "shop_title": "Day {n}: shopping walk",
     },
     "he": {
         "sight": "",
@@ -112,6 +136,12 @@ NOTES = {
         "title": "יום {n}: {a} והסביבה",
         "cuisine": "מטבח: {c}.",
         "pinned": "הוספת את המקום הזה בעצמך.",
+        "shop_mall": "",
+        "shop_department": "",
+        "shop_market": "",
+        "shop_souvenir": "",
+        "shop_street": "רחוב קניות: כ-{n} חנויות בגדים, נעליים ומזכרות לאורכו.",
+        "shop_title": "יום {n}: סיור קניות",
     },
 }
 
@@ -162,7 +192,44 @@ def sight_categories(interests: list[str]) -> set[str]:
 def is_food_walk(interests: list[str]) -> bool:
     """Food is the only interest: plan a day around eating, not around sights."""
     words = {w.strip().lower() for w in interests}
-    return bool(words & FOOD_WORDS) and not sight_categories(interests)
+    return (bool(words & FOOD_WORDS) and not sight_categories(interests)
+            and not wants_shopping(interests))
+
+
+def wants_shopping(interests: list[str]) -> bool:
+    return bool({w.strip().lower() for w in interests} & SHOP_WORDS)
+
+
+def is_shopping_walk(interests: list[str]) -> bool:
+    """Shopping without any sight interest (food allowed): a day around the shops."""
+    return wants_shopping(interests) and not sight_categories(interests)
+
+
+def shop_score(place: Place) -> float:
+    kind = place.tags.get("shop_kind", "")
+    s = SHOP_KIND_SCORE.get(kind, 1.0)
+    if kind == "street":
+        s += math.log2(1 + int(place.tags.get("shops", "0") or 0)) / 2
+    if "wikidata" in place.tags:
+        s += 1.0
+    return s
+
+
+def shop_stops_for_hours(hours: float) -> int:
+    """Shopping stops on a sights day: a short day has room for one, a long one for two."""
+    if hours >= 7:
+        return 2
+    return 1 if hours >= 4 else 0
+
+
+def stop_note(place: Place, text: dict, pinned_ids: frozenset[str] = frozenset()) -> str:
+    """Note under a stop of the route (not a meal): pinned, shop kind or category."""
+    if place.id in pinned_ids:
+        return text["pinned"]
+    kind = place.tags.get("shop_kind")
+    if place.category == "shop" and kind:
+        return text[f"shop_{kind}"].format(n=place.tags.get("shops", ""))
+    return text.get(place.category, "")
 
 
 def score(place: Place, interests: list[str]) -> float:
@@ -294,13 +361,15 @@ def wants_meals(interests: list[str]) -> bool:
 
 def plan_sight_days(ranked: list[Place], days: int, hours: float,
                     with_meals: bool = True,
-                    pinned: dict[int, list[Place]] | None = None) -> list[list[Place]]:
+                    pinned: dict[int, list[Place]] | None = None,
+                    reserved_min: float = 0) -> list[list[Place]]:
     """Routes per day, most famous sights first, each day within `hours`.
 
     `pinned` = day index -> places that must be in that day (added by hand).
     They are placed first and never dropped; the budget only limits the rest.
+    `reserved_min` = minutes kept free in every day (for shopping stops added later).
     """
-    budget = hours * 60
+    budget = hours * 60 - reserved_min
     meals = meals_for_hours(hours) if with_meals else []
     pinned = {d: ps for d, ps in (pinned or {}).items() if ps and 0 <= d < days}
     # A day with pins is centred on its first pin, so it grows around the traveller's choice
@@ -423,8 +492,7 @@ def sights_day(route: list[Place], food: list[Place], used: set[str],
     for idx in range(-1, len(route)):
         if idx >= 0:
             sight = route[idx]
-            note = text["pinned"] if sight.id in pinned_ids else text.get(sight.category, "")
-            stops.append({"id": sight.id, "note": note})
+            stops.append({"id": sight.id, "note": stop_note(sight, text, pinned_ids)})
         here = route[idx] if idx >= 0 else None
         nxt = route[idx + 1] if idx + 1 < len(route) else None
         for meal in slots.get(idx, []):
@@ -502,6 +570,75 @@ def food_walk_days(req: PlanRequest, food: list[Place], sights: list[Place],
     return raw_days
 
 
+# --- Shopping ----------------------------------------------------------------
+
+def add_shops(route: list[Place], shops: list[Place], used: set[str], count: int) -> list[Place]:
+    """Insert up to `count` shopping stops where they add the least walking.
+
+    Value = shop score minus a penalty for the detour (1 point per 500 m), so a market
+    next door beats a mall 1.4 km away. Two stops in one day are of different kinds
+    when the city allows (a street and a market rather than two malls).
+    """
+    kinds: set[str] = set()
+    for _ in range(count):
+        best, best_value, best_route_ = None, -math.inf, route
+        free = [s for s in shops if s.id not in used]
+        varied = [s for s in free if s.tags.get("shop_kind") not in kinds] or free
+        for shop in varied:
+            trial = cheapest_insertion(route, shop)
+            detour = route_m(trial) - route_m(route)
+            if route and detour > MAX_SHOP_DETOUR_M * 2:  # there and back
+                continue
+            value = shop_score(shop) - detour / 500
+            if value > best_value:
+                best, best_value, best_route_ = shop, value, trial
+        if best is None:
+            break
+        used.add(best.id)
+        kinds.add(best.tags.get("shop_kind", ""))
+        route = two_opt(best_route_)
+    return route
+
+
+def shopping_walk_routes(shops: list[Place], sights: list[Place], days: int, hours: float,
+                         meals: list[str]) -> list[list[Place]]:
+    """Per day: the best shopping place not used yet, the shops around it that fit the
+    time, and one famous sight close by as a point between the shops."""
+    budget = hours * 60
+    used: set[str] = set()
+    anchors: list[Place] = []
+    routes: list[list[Place]] = []
+    ranked = sorted(shops, key=lambda p: -shop_score(p))
+    ranked_sights = sorted(sights, key=lambda p: -score(p, []))
+    for _ in range(days):
+        free = [p for p in ranked if p.id not in used]
+        if not free:
+            break
+        anchor = next((p for p in free if all(_dist(p, a) >= ANCHOR_MIN_SEP_M for a in anchors)),
+                      free[0])
+        anchors.append(anchor)
+        used.add(anchor.id)
+        route = [anchor]
+        area = [p for p in free if p is not anchor and _dist(p, anchor) <= DAY_RADIUS_M]
+        kinds = {anchor.tags.get("shop_kind")}
+        # Other kinds first: a market and a street beat three souvenir shops
+        area.sort(key=lambda p, k=kinds: (p.tags.get("shop_kind") in k, -shop_score(p)))
+        for shop in area:
+            if len(route) >= MAX_SHOPS_PER_WALK:
+                break
+            trial = cheapest_insertion(route, shop)
+            if day_minutes(trial, meals) <= budget:
+                route = trial
+                used.add(shop.id)
+        sight = next((s for s in ranked_sights
+                      if s.id not in used and _dist(s, anchor) <= MAX_FOOD_DETOUR_M), None)
+        if sight and day_minutes(cheapest_insertion(route, sight), meals) <= budget:
+            route = cheapest_insertion(route, sight)
+            used.add(sight.id)
+        routes.append(two_opt(route))
+    return routes
+
+
 def insert_pins(raw_days: list[dict], pins: dict[int, list[Place]],
                 by_id: dict[str, Place], text: dict) -> list[dict]:
     """Put pinned places into already built days where they lengthen the walk least.
@@ -533,8 +670,21 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
     pins = pins_by_day(req)
     pinned_ids = frozenset(p.id for ps in pins.values() for p in ps)
     # Pinned places are placed by hand: keep them out of the automatic picks
-    sights = [p for p in places if p.category not in FOOD and p.id not in pinned_ids]
-    food = [p for p in places if p.category in FOOD and p.id not in pinned_ids]
+    free = [p for p in places if p.id not in pinned_ids]
+    sights = [p for p in free if p.category not in FOOD and p.category != "shop"]
+    food = [p for p in free if p.category in FOOD]
+    shops = [p for p in free if p.category == "shop"] if wants_shopping(req.interests) else []
+    hours = req.hours or DEFAULT_HOURS
+    with_meals = wants_meals(req.interests)
+    meals = meals_for_hours(hours) if with_meals else []
+
+    if shops and is_shopping_walk(req.interests):
+        used: set[str] = set()
+        raw = [{"day": n + 1, "title": text["shop_title"].format(n=n + 1),
+                "stops": sights_day(route, food, used, text, req.lang, meals, pinned_ids)}
+               for n, route in enumerate(shopping_walk_routes(shops, sights, req.days,
+                                                              hours, meals))]
+        return insert_pins(raw, pins, {p.id: p for p in places}, text)
 
     if is_food_walk(req.interests):
         raw = insert_pins(food_walk_days(req, food, sights, text), pins,
@@ -547,17 +697,20 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
     sights = filter_by_interest(sights, req.interests, req.days)
     # Stable sort: equal scores keep input order, so results are reproducible
     ranked = sorted(sights, key=lambda p: -score(p, req.interests))
-    hours = req.hours or DEFAULT_HOURS
-    with_meals = wants_meals(req.interests)
-    meals = meals_for_hours(hours) if with_meals else []
+    n_shops = shop_stops_for_hours(hours) if shops else 0
+    reserved = n_shops * (VISIT_MIN["shop"] + MEAL_DETOUR_MIN)
 
     used: set[str] = set()
+    used_shops: set[str] = set()
     raw_days: list[dict] = []
-    routes = plan_sight_days(ranked, req.days, hours, with_meals, pins)
+    routes = plan_sight_days(ranked, req.days, hours, with_meals, pins, reserved)
+    if n_shops:
+        routes = [add_shops(r, shops, used_shops, n_shops) if r else r for r in routes]
     for n, route in enumerate(r for r in routes if r):
         # Title names the day's most important sight, not the first stop.
         # A pinned place with no fame data still wins: it is what the day is about.
-        title_place = max(route, key=lambda p: (p.id in pinned_ids, score(p, req.interests)))
+        title_place = max(route, key=lambda p: (p.id in pinned_ids, p.category != "shop",
+                                                score(p, req.interests)))
         raw_days.append({"day": n + 1,
                          "title": text["title"].format(n=n + 1, a=title_place.name),
                          "stops": sights_day(route, food, used, text, req.lang, meals,

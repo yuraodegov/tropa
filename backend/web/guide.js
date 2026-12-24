@@ -26,7 +26,8 @@ const GUIDE = {
         ["plan", [[1, "Переключай дни."], [2, "Остановки на карте идут по порядку."], [3, "Нажми на остановку — откроется её карточка."]]],
         ["card", [[0, "Карточка: фото, описание и дорога в Google Maps. Здесь же можно убрать место из маршрута."]]],
       ], tips: ["Новый город строится 1–3 минуты, потом маршрут открывается сразу.",
-        "Интересы можно не выбирать: покажем самое известное и еду по пути."] },
+        "Интересы можно не выбирать: покажем самое известное и еду по пути.",
+        "«Шопинг» добавляет по пути торговые улицы, рынки, торговые центры и сувениры. Если выбрать только его (можно с «Едой»), получится прогулка по магазинам."] },
       { icon: "📌", title: "Добавить своё место", lead: "Например, Колизей во второй день.", screens: [
         ["find", [[1, "Открой маршрут и нажми «＋ Место»."], [2, "Выбери день."], [3, "Впиши название."], [4, "Нет в списке — нажми «Искать на карте»."]]],
         ["pick", [[5, "Нажми на найденное место, появится галочка."], [6, "Нажми «Перестроить маршрут»."]]],
@@ -67,7 +68,8 @@ const GUIDE = {
         ["plan", [[1, "Switch between days."], [2, "Stops are numbered in walking order."], [3, "Tap a stop to open its card."]]],
         ["card", [[0, "The card has a photo, a description and directions in Google Maps. You can also remove the place from the route here."]]],
       ], tips: ["A new city takes 1–3 minutes; after that the route opens at once.",
-        "Interests are optional: without them you get the most famous places and food on the way."] },
+        "Interests are optional: without them you get the most famous places and food on the way.",
+        "“Shopping” adds shopping streets, markets, malls and souvenir shops on the way. Pick it alone (Food is fine too) for a shopping walk."] },
       { icon: "📌", title: "Add your own place", lead: "For example, the Colosseum on day two.", screens: [
         ["find", [[1, "Open a route and tap “＋ Place”."], [2, "Pick a day."], [3, "Type the name."], [4, "Not in the list? Tap “Search the map”."]]],
         ["pick", [[5, "Tap the place you found; a check mark appears."], [6, "Tap “Rebuild route”."]]],
@@ -108,7 +110,8 @@ const GUIDE = {
         ["plan", [[1, "מעבר בין הימים."], [2, "העצירות על המפה ממוספרות לפי הסדר."], [3, "הקש על עצירה כדי לפתוח את הכרטיס שלה."]]],
         ["card", [[0, "בכרטיס: תמונה, תיאור וניווט ב-Google Maps. כאן גם אפשר להסיר את המקום מהמסלול."]]],
       ], tips: ["עיר חדשה נבנית תוך 1–3 דקות, ואחר כך המסלול נפתח מיד.",
-        "תחומי עניין הם לא חובה: בלעדיהם יוצגו המקומות המפורסמים ואוכל בדרך."] },
+        "תחומי עניין הם לא חובה: בלעדיהם יוצגו המקומות המפורסמים ואוכל בדרך.",
+        "„קניות” מוסיף בדרך רחובות קניות, שווקים, קניונים וחנויות מזכרות. אם בוחרים רק אותו (אפשר גם עם „אוכל”), מקבלים סיור קניות."] },
       { icon: "📌", title: "הוספת מקום משלך", lead: "למשל, הקולוסיאום ביום השני.", screens: [
         ["find", [[1, "פתח מסלול והקש „＋ מקום”."], [2, "בחר יום."], [3, "הקלד את השם."], [4, "לא ברשימה? הקש על החיפוש במפה."]]],
         ["pick", [[5, "הקש על המקום שנמצא, ויופיע סימן ✓."], [6, "הקש „בנה מסלול מחדש”."]]],

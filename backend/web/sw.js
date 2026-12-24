@@ -1,6 +1,6 @@
 // Service worker: keeps the app shell on the phone, so the site opens
 // (and shows saved plans) even without internet. API calls always go to the network.
-const CACHE = "tropa-shell-v13"; // bump the number after changing shell files
+const CACHE = "tropa-shell-v14"; // bump the number after changing shell files
 // Offline maps live in their own caches "tropa-map-<plan id>" (filled by app.js);
 // they survive app updates and are removed only by the user or the 10-map limit.
 // The map reads them itself (the "tropa://" handler in app.js).
