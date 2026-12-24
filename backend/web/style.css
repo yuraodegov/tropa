@@ -293,15 +293,69 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .box .hint { margin: 0; }
 .share-link { margin-top: -6px; }
 
-/* ---- Guide screen ---- */
-.guide section { display: flex; flex-direction: column; gap: 6px; }
-.guide h2 { margin: 6px 0 0; }
-.guide p, .guide li { margin: 0; line-height: 1.5; }
-.guide ol, .guide ul { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 4px; }
-.guide .addr {
-  font-weight: 600; color: var(--primary); word-break: break-all; background: var(--surface);
-  border-radius: 10px; padding: 10px 12px;
+/* ---- Guide screen: screenshots with orange numbers, same numbers in captions ---- */
+.guide { --mark: #ff9800; gap: 22px; }
+.guide h2, .guide h3, .guide p { margin: 0; }
+.guide p { line-height: 1.5; }
+.g-cover {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+  background: linear-gradient(160deg, var(--chip-on), var(--surface) 70%);
+  border: 1px solid var(--border); border-radius: 20px; padding: 26px 18px 20px;
 }
+.g-cover h2 { font-size: 30px; line-height: 1.1; }
+.g-logo { width: 84px; height: 84px; border-radius: 20px; }
+.g-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.g-facts span {
+  font-size: 13px; font-weight: 600; border-radius: 999px; padding: 4px 12px;
+  background: var(--bg); border: 1px solid var(--border);
+}
+.guide .addr { font-weight: 600; color: var(--primary); word-break: break-all; direction: ltr; user-select: all; }
+.g-toc {
+  display: flex; flex-direction: column; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px 6px;
+}
+.g-toc h3 { font-size: 17px; padding-bottom: 6px; }
+.g-toc button {
+  font: inherit; color: var(--text); background: none; border: 0; border-top: 1px solid var(--line);
+  padding: 12px 0; display: flex; align-items: center; gap: 12px; text-align: start; cursor: pointer;
+}
+.g-ico { width: 26px; text-align: center; font-size: 19px; }
+/* The browser keeps the section's title visible after a jump from the contents */
+.g-sec { display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: calc(12px + var(--safe-top)); }
+.g-head { display: flex; align-items: center; gap: 12px; padding-top: 8px; }
+.g-head h2 { font-size: 21px; line-height: 1.25; }
+.g-num {
+  flex: 0 0 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; color: #fff; background: var(--primary-dark);
+}
+.g-lead { color: var(--muted); }
+/* Screens in a row that slides sideways; the next one peeks in as a hint */
+.g-strip {
+  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+  margin-inline: -16px; padding: 4px 16px 8px; scroll-padding-inline: 16px; scrollbar-width: none;
+}
+.g-strip::-webkit-scrollbar { display: none; }
+.g-strip.one { justify-content: center; }
+.g-shot { margin: 0; flex: 0 0 min(66vw, 260px); scroll-snap-align: start; }
+.g-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.g-open img {
+  display: block; width: 100%; height: auto; border-radius: 24px;
+  border: 5px solid #2c332e; background: #121814;
+}
+.g-shot figcaption { display: flex; flex-direction: column; gap: 8px; padding: 12px 4px 0; font-size: 15px; line-height: 1.4; }
+.g-step { display: flex; gap: 9px; }
+.g-step b {
+  flex: 0 0 23px; height: 23px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; color: #121814; background: var(--mark);
+}
+.g-swipe { font-size: 13px; color: var(--muted); text-align: center; }
+.g-tip { font-size: 14px; background: var(--surface); border-radius: 12px; padding: 10px 14px; }
+.g-zoom {
+  position: fixed; inset: 0; z-index: 70; border: 0; cursor: zoom-out;
+  display: grid; place-items: center; background: rgba(0, 0, 0, .88);
+  padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+}
+.g-zoom img { max-width: 100%; max-height: 100%; min-height: 0; border-radius: 20px; }
 
 /* ---- Add a place ---- */
 .add-btn { width: auto; padding: 8px 16px; font-size: 15px; white-space: nowrap; }
@@ -323,6 +377,7 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .result .name { font-weight: 600; }
 .result .sub { font-size: 13px; color: var(--muted); font-weight: 400; }
 .result .plus { font-size: 22px; color: var(--primary); font-weight: 700; }
+.map-search { padding: 10px 16px; font-size: 15px; }
 .result.on { border-color: var(--primary); background: var(--chip-on); }
 .add-body .saved-item { background: var(--bg); cursor: default; }
 .pin { color: var(--primary); }
