@@ -84,7 +84,13 @@ def user_message(req: PlanRequest, places: list[Place]) -> str:
         for p in places
     ]
     candidates = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows)
-    return (f"City: {req.city}\nDays: {req.days}\nInterests: {interests}\n\n"
+    # Places the traveller added by hand: the model must keep them on their day
+    required = "".join(f"\n- day {pin.day}: id {pin.place.id} ({pin.place.name})"
+                       for pin in req.pinned)
+    if required:
+        required = ("\nRequired stops (the traveller chose them, always include them "
+                    f"on that day):{required}\n")
+    return (f"City: {req.city}\nDays: {req.days}\nInterests: {interests}\n{required}\n"
             f"Candidates (one JSON per line):\n{candidates}")
 
 

@@ -5,6 +5,7 @@ import mimetypes
 import os
 import re
 import time
+import unicodedata
 from pathlib import Path
 
 import httpx
@@ -14,12 +15,14 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .cache import FOREVER_S, cache_get, cache_put
-from .models import Place, PlanRequest, PlanResponse, Transfer
+from .geo import haversine_m
+from .models import Place, PlanRequest, PlanResponse, SearchHit, Transfer
 from .seed import find_by_name, find_by_point, load_seeds, seed_places
 from .placeinfo import QID_RE, InfoUnavailable, NoInfo, fetch_place_info
 from .places import (CityNotFound, GeocoderUnavailable, PlacesUnavailable, RegionTooLarge,
-                     fetch_city_places, geocode_city)
+                     fetch_city_places, geocode_city, search_map)
 from .planners import PlannerError, make_planner
+from .planners.rule import best_route, day_minutes
 from .transfer import StartTooFar, drive_estimate, one_way_minutes, walk_hours
 
 load_dotenv()
@@ -94,6 +97,7 @@ async def health() -> dict:
 @app.post("/plan", response_model=PlanResponse)
 async def plan(req: PlanRequest) -> PlanResponse:
     t0 = time.monotonic()
+    asked = req  # hours before the transfer is taken out: the app rebuilds from this
     try:
         planner = make_planner()  # .env is read at startup: restart the server after editing it
     except PlannerError as e:
@@ -139,6 +143,7 @@ async def plan(req: PlanRequest) -> PlanResponse:
     # Copies: the cached list stays language-neutral for other requests.
     places = [p.model_copy(update={"name": p.tags.get(f"name:{req.lang}") or p.name})
               for p in places]
+    places = with_pins(places, req)
 
     try:
         days = await planner.plan(req, places)
@@ -147,10 +152,42 @@ async def plan(req: PlanRequest) -> PlanResponse:
     if not days:
         raise api_error(502, "empty_plan", f"{planner.name}: returned an empty itinerary")
     log.info("plan[%s]: %d days (%.1fs total)", planner.name, len(days), time.monotonic() - t0)
+    if pins_over_time(req):
+        warnings = [*warnings, "pinned_over_time"]
 
     return PlanResponse(city=req.city, center_lat=lat, center_lon=lon,
                         days=days, candidates_count=len(places), warnings=warnings,
-                        transfer=transfer)
+                        transfer=transfer, request=asked)
+
+
+def with_pins(places: list[Place], req: PlanRequest) -> list[Place]:
+    """Candidates for this request: removed stops out, hand-added places in.
+
+    A pinned place may come from the map search and not be a candidate at all;
+    the planner may only use candidate ids, so it is added to the list here.
+    """
+    excluded = set(req.excluded) - {pin.place.id for pin in req.pinned}
+    out = [p for p in places if p.id not in excluded]
+    known = {p.id for p in out}
+    for pin in req.pinned:
+        if pin.place.id not in known:
+            out.append(pin.place)
+            known.add(pin.place.id)
+    return out
+
+
+def pins_over_time(req: PlanRequest) -> bool:
+    """True when the places pinned to one day alone take longer than the day's hours.
+
+    The planner keeps them anyway (the traveller chose them); the app says the day
+    will be longer than planned, so the traveller can drop one or add hours.
+    """
+    by_day: dict[int, list[Place]] = {}
+    for pin in req.pinned:
+        by_day.setdefault(pin.day, []).append(pin.place)
+    # Walking between the pins + time at each of them, meals not counted
+    return any(day_minutes(best_route(places), []) > req.hours * 60
+               for places in by_day.values())
 
 
 # Less than this in the city after the transfers is not a walk worth planning
@@ -225,6 +262,87 @@ async def place_info(wikidata: str, lang: str = "en") -> dict:
             raise api_error(503, "info_down", f"Wikipedia unavailable: {e}") from e
     cache_put(key, info)
     return info
+
+
+SEARCH_TTL_S = 7 * 24 * 3600
+SEARCH_MIN_CHARS = 2
+CITY_HITS = 5  # the city's own places first (they have photos and fame), then the map
+
+
+def fold(text: str) -> str:
+    """Case- and accent-free form for matching: "Café Ñandú" -> "cafe nandu"."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).replace("ё", "е")
+
+
+def match_city_places(places: list[Place], query: str, lang: str) -> list[Place]:
+    """The city's known places whose name (in any language) contains the query.
+
+    A name that starts with the query beats one that only contains it; then fame.
+    Names are shown in the user's language when OSM/Wikidata has one.
+    """
+    q = fold(query.strip())
+    found: list[tuple[int, int, Place]] = []
+    for p in places:
+        names = [p.name, *(v for k, v in p.tags.items() if k.startswith("name:"))]
+        folded = [fold(n) for n in names]
+        if any(f.startswith(q) or f" {q}" in f for f in folded):
+            rank = 0
+        elif any(q in f for f in folded):
+            rank = 1
+        else:
+            continue
+        found.append((rank, -p.popularity, p))
+    found.sort(key=lambda r: (r[0], r[1]))
+    return [p.model_copy(update={"name": p.tags.get(f"name:{lang}") or p.name})
+            for _, _, p in found]
+
+
+@app.get("/search-place", response_model=list[SearchHit])
+async def search_place(q: str, city: str, lat: float, lon: float,
+                       lang: str = "en") -> list[SearchHit]:
+    """Places to add to a plan: the city's known places first, then any place on the map.
+
+    lat/lon = the plan's city center (the plan has it), so no geocoding is needed.
+    """
+    query = q.strip()
+    if len(query) < SEARCH_MIN_CHARS or len(query) > 100:
+        raise api_error(422, "bad_query", f"Query must be {SEARCH_MIN_CHARS}-100 characters")
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise api_error(422, "bad_point", "lat/lon out of range")
+    if lang not in ("ru", "en", "he"):
+        lang = "en"
+
+    async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=15) as http:
+        try:
+            places, _, _ = await load_places(http, city, lat, lon)
+        except HTTPException:
+            places = []  # places service down: the map search may still answer
+        hits = [SearchHit(place=p, source="city")
+                for p in match_city_places(places, query, lang)[:CITY_HITS]]
+
+        key = f"search_v1_{lat:.3f}_{lon:.3f}_{lang}_{fold(query)}"
+        cached = cache_get(key, ttl_s=SEARCH_TTL_S)
+        if cached is not None:
+            found = [(Place(**p), sub) for p, sub in cached]
+        else:
+            try:
+                found = await search_map(http, query, lat, lon, lang)
+                cache_put(key, [[p.model_dump(), sub] for p, sub in found])
+            except (httpx.HTTPError, ValueError) as e:
+                log.warning("map search failed: %s", type(e).__name__)
+                found = []
+                if not hits:
+                    raise api_error(503, "search_down", "Map search unavailable") from e
+
+    # The same place from both sources (or a few meters apart): keep the city's copy
+    for place, subtitle in found:
+        if any(h.place.name.casefold() == place.name.casefold()
+               and haversine_m(h.place.lat, h.place.lon, place.lat, place.lon) < 150
+               for h in hits):
+            continue
+        hits.append(SearchHit(place=place, subtitle=subtitle, source="map"))
+    return hits
 
 
 # Offline maps: the web app saves the tiles of a plan's area on the phone.

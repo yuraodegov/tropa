@@ -6,6 +6,7 @@ import os
 
 import httpx
 
+from .geo import haversine_m
 from .models import Place
 from .geoapify_food import FoodUnavailable, fetch_geoapify_food
 from .wikidata_sights import SightsUnavailable, fetch_wikidata_sights
@@ -384,3 +385,65 @@ async def fetch_overpass(client: httpx.AsyncClient, lat: float, lon: float,
             errors.append(f"{url} -> {type(e).__name__}")
         log.warning("overpass failed: %s", errors[-1])
     raise PlacesUnavailable("; ".join(errors))
+
+
+# --- Map search: any named place near the city (for "add a place") -----------
+
+# Farther than this from the city center is another trip, not a stop of this walk
+SEARCH_RADIUS_KM = 30
+SEARCH_LIMIT = 8
+# Photon knows these result languages; others get the local names ("default")
+PHOTON_LANGS = {"en", "de", "fr"}
+
+# (OSM key, value) -> our category; "*" matches any value of that key
+_SEARCH_CATEGORIES = {
+    ("tourism", "museum"): "museum", ("tourism", "gallery"): "museum",
+    ("tourism", "viewpoint"): "viewpoint",
+    ("leisure", "park"): "park", ("leisure", "garden"): "park",
+    ("boundary", "national_park"): "park",
+    ("amenity", "restaurant"): "restaurant", ("amenity", "fast_food"): "restaurant",
+    ("amenity", "pub"): "restaurant", ("amenity", "bar"): "restaurant",
+    ("amenity", "cafe"): "cafe", ("amenity", "ice_cream"): "cafe",
+    ("shop", "*"): "shop",
+}
+# Whole cities, regions, countries are not a stop of a walk
+_SEARCH_SKIP_TYPES = {"country", "state", "region", "province", "county", "city", "continent"}
+
+
+def search_category(osm_key: str, osm_value: str) -> str:
+    return (_SEARCH_CATEGORIES.get((osm_key, osm_value))
+            or _SEARCH_CATEGORIES.get((osm_key, "*"))
+            or "sight")
+
+
+def _photon_hit(feature: dict) -> tuple[Place, str] | None:
+    props = feature.get("properties", {})
+    name = props.get("name")
+    coords = feature.get("geometry", {}).get("coordinates") or []
+    if not name or len(coords) != 2 or props.get("type") in _SEARCH_SKIP_TYPES:
+        return None
+    lon, lat = coords
+    osm = f"{props.get('osm_type', '')}{props.get('osm_id', '')}"
+    place = Place(id=f"osm/{osm}" if osm else f"pt/{lat:.5f},{lon:.5f}", name=name,
+                  category=search_category(props.get("osm_key", ""), props.get("osm_value", "")),
+                  lat=float(lat), lon=float(lon))
+    street = " ".join(x for x in (props.get("street"), props.get("housenumber")) if x)
+    subtitle = ", ".join(x for x in (street, props.get("district") or props.get("city")) if x)
+    return place, subtitle
+
+
+async def search_map(client: httpx.AsyncClient, query: str, lat: float, lon: float,
+                     lang: str = "en") -> list[tuple[Place, str]]:
+    """Named places matching `query` near (lat, lon): Photon geocoder with a location bias.
+
+    Returns (place, subtitle) pairs, nearest first, at most SEARCH_LIMIT.
+    """
+    params = {"q": query, "lat": lat, "lon": lon, "limit": 15,
+              "lang": lang if lang in PHOTON_LANGS else "default"}
+    resp = await client.get(PHOTON_URL, params=params)
+    resp.raise_for_status()
+    hits = [h for h in map(_photon_hit, resp.json().get("features", [])) if h]
+    near = [(p, sub) for p, sub in hits
+            if haversine_m(lat, lon, p.lat, p.lon) <= SEARCH_RADIUS_KM * 1000]
+    near.sort(key=lambda h: haversine_m(lat, lon, h[0].lat, h[0].lon))
+    return near[:SEARCH_LIMIT]

@@ -7,6 +7,7 @@ Coming from a cruise port or a hotel out of town? The trip there and back is
 estimated and taken out of the time in the city.
 
 - Web app (PWA): https://tropa-backend.onrender.com/ — works on a phone, "Add to Home Screen"
+  (Settings → "How to use" shows the steps for iPhone and Android)
 - Free to run: no paid API is needed (the default planner is plain code, no LLM)
 
 ## How a plan is built
@@ -44,6 +45,29 @@ estimated and taken out of the time in the city.
 9. **Validate and measure.** Unknown ids are dropped, walking distances and minutes
    are computed by code.
 
+### Your own places: pin, remove, rebuild
+
+On the plan screen "＋ Place" opens a search (`GET /search-place?q=&city=&lat=&lon=&lang=`):
+
+1. **The city's own places first**: the candidates of step 3, matched by name in any
+   language, case and accents ignored ("колизей", "Colosseo", "קולוסיאום"). They have
+   fame, photo and description.
+2. **Then any named place on the map**: Photon (OSM) with a bias to the city center,
+   only results within 30 km. Shops, markets, a specific café — anything with a name.
+   Cached for 7 days per city + query.
+
+Picked places go back to `POST /plan` as `pinned: [{day, place}]`; a stop removed from
+the route goes as `excluded: [id]`. The rule planner then:
+
+- puts each day's pinned places into that day first and centres the day on them;
+- keeps them even if they alone take longer than `hours` (warning `pinned_over_time`);
+- fills the rest of the day in rating order (steps 6–8) within the time that is left;
+- never offers a pinned restaurant again as a meal elsewhere.
+
+Every plan answer carries `request` (what it was built from, hours before transfers),
+so the app can rebuild any saved plan with one more pin or different hours.
+LLM planners get the pins as "required stops" in the prompt.
+
 ### LLM planners (optional) and why they cannot invent places
 
 `PLANNER=gemini|claude` sends the candidate list *with ids* to an LLM and forces a
@@ -57,7 +81,7 @@ Browser / phone (PWA)         Android app (paused: the phone can't install APKs)
         │  HTTPS, JSON
         ▼
 Backend: Python FastAPI (backend/app)
-   ├── main.py             /plan, /place-info, /health, serves the web app
+   ├── main.py             /plan, /search-place, /place-info, /health, serves the web app
    ├── places.py           geocoding; combines the place sources, fallbacks
    ├── wikidata_sights.py  sights + fame + names (Wikidata SPARQL)
    ├── geoapify_food.py    restaurants and cafes (Geoapify Places API)
@@ -132,6 +156,12 @@ first, style and TileJSON from the network first (weekly map updates).
 
 **Look.** Settings: dark / light / system theme, 5 accent colours, normal / large text
 (saved in localStorage, applied by a small script in `<head>` before the first paint).
+
+**Guide and sharing.** Settings → "How to use": install on iPhone (Safari → Share → Add to
+Home Screen) and Android (Chrome → ⋮ → Install app), then how to build, change and use a
+route; ru / en / he (texts in `GUIDE` in `app.js`). "📤 Share the app" (settings and the
+bottom of the form) opens the phone's share menu with a ready text and the link; where
+there is no share menu (most computers) the link is copied.
 
 After changing `index.html` / `style.css` / `app.js`:
 1. bump `?v=` on the `<link>`/`<script>` in `index.html`;

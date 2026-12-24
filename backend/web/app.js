@@ -9,6 +9,7 @@
 // Same server that serves this page, so no address to configure
 const API_PLAN = "/plan";
 const API_INFO = "/place-info";
+const API_SEARCH = "/search-place";
 // OpenFreeMap: free vector tiles from OSM, no key (same style as Android)
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const STORE_KEY = "tropa.plans.v1";
@@ -30,6 +31,7 @@ const COLOR_FOOD = "#E65100";
 const INTERESTS = ["history", "art", "food", "nature", "views"];
 const CATEGORY_EMOJI = {
   sight: "🏛", museum: "🖼", viewpoint: "🔭", park: "🌳", restaurant: "🍝", cafe: "☕",
+  shop: "🛍",
 };
 
 // ---------------------------------------------------------------------------
@@ -99,6 +101,22 @@ const STRINGS = {
     w_sights: "Достопримечательности сейчас не загрузились, поэтому в маршруте только еда. Попробуй построить его ещё раз позже.",
     dataCredit: "Данные: OpenStreetMap, Wikidata, Википедия · Кафе: ",
     w_food: "Кафе и рестораны сейчас не загрузились, поэтому в маршруте только достопримечательности. Попробуй построить его ещё раз позже.", credit: "Фото и текст: Википедия, лицензия CC BY-SA",
+    c_shop: "Магазин",
+    addShort: "＋ Место", addTitle: "Добавить место",
+    addHint: "Найди место по названию: Лувр, Эйфелева башня, рынок, магазин. Добавленные места 📌 всегда останутся в выбранном дне, а остальное подстроится под время.",
+    addWhichDay: "В какой день", addSearchPh: "Название места",
+    addSearching: "Ищу…", addNothing: "Ничего не нашлось. Попробуй по-английски или на местном языке.",
+    addOffline: "Для поиска нужен интернет.", addSearchFail: "Поиск сейчас не работает. Попробуй позже.",
+    addCityPlace: "Известное место города", addPinned: "Добавлено тобой",
+    rebuild: "Перестроить маршрут", rebuildFail: "Маршрут не перестроился: {msg}",
+    removeStop: "Убрать из маршрута", removeConfirm: "Убрать «{name}» и перестроить маршрут?",
+    w_pinned: "Места, которые ты добавил, вместе занимают больше времени, чем есть на день. День получится длиннее — убери что-нибудь или добавь часов.",
+    guideTitle: "Как пользоваться", guideHint: "Как установить приложение на телефон и как с ним работать.",
+    guideOpen: "Открыть инструкцию",
+    shareTitle: "Рассказать друзьям", shareHint: "Понравилось? Отправь ссылку друзьям и родным в WhatsApp, Telegram или SMS.",
+    shareButton: "📤 Поделиться приложением",
+    shareText: "Попробуй «Тропу» — бесплатный планировщик прогулок по городу: маршрут по дням на карте, главные достопримечательности и кафе по пути. Работает в браузере, можно добавить на экран телефона.",
+    shareCopied: "Ссылка скопирована — вставь её в сообщение",
   },
   en: {
     appName: "Tropa", settings: "Settings", language: "Language",
@@ -156,6 +174,22 @@ const STRINGS = {
     w_sights: "Sights didn't load right now, so this route has food only. Try building it again later.",
     dataCredit: "Data: OpenStreetMap, Wikidata, Wikipedia · Cafés: ",
     w_food: "Cafés and restaurants didn't load right now, so this route has sights only. Try building it again later.", credit: "Photo and text: Wikipedia, CC BY-SA",
+    c_shop: "Shop",
+    addShort: "＋ Place", addTitle: "Add a place",
+    addHint: "Find a place by name: the Louvre, the Eiffel Tower, a market, a shop. Places you add 📌 always stay on the day you choose; the rest of the day adjusts to the time.",
+    addWhichDay: "Which day", addSearchPh: "Place name",
+    addSearching: "Searching…", addNothing: "Nothing found. Try English or the local language.",
+    addOffline: "Search needs the internet.", addSearchFail: "Search isn't working right now. Try again later.",
+    addCityPlace: "Well-known place in the city", addPinned: "Added by you",
+    rebuild: "Rebuild route", rebuildFail: "The route wasn't rebuilt: {msg}",
+    removeStop: "Remove from route", removeConfirm: "Remove “{name}” and rebuild the route?",
+    w_pinned: "The places you added take longer together than the time you have per day. The day will run longer — remove one or add hours.",
+    guideTitle: "How to use", guideHint: "How to install the app on your phone and how to use it.",
+    guideOpen: "Open the guide",
+    shareTitle: "Tell your friends", shareHint: "Like it? Send the link to friends and family via WhatsApp, Telegram or SMS.",
+    shareButton: "📤 Share the app",
+    shareText: "Try Tropa, a free city walk planner: a day-by-day route on a map with the main sights and cafés on the way. Works in the browser, and you can add it to your phone's home screen.",
+    shareCopied: "Link copied — paste it into a message",
   },
   he: {
     // Brand stays in Latin letters in Hebrew; see the note in the chat about "טרופה"
@@ -214,6 +248,22 @@ const STRINGS = {
     w_sights: "האתרים לא נטענו כרגע, ולכן המסלול כולל רק אוכל. נסה לבנות אותו שוב מאוחר יותר.",
     dataCredit: "נתונים: OpenStreetMap, Wikidata, ויקיפדיה · בתי קפה: ",
     w_food: "בתי הקפה והמסעדות לא נטענו כרגע, ולכן המסלול כולל רק אתרים. נסה לבנות אותו שוב מאוחר יותר.", credit: "תמונה וטקסט: ויקיפדיה, רישיון CC BY-SA",
+    c_shop: "חנות",
+    addShort: "＋ מקום", addTitle: "הוספת מקום",
+    addHint: "חפש מקום לפי שם: הלובר, מגדל אייפל, שוק, חנות. מקומות שהוספת 📌 תמיד יישארו ביום שבחרת, ושאר היום יותאם לזמן.",
+    addWhichDay: "באיזה יום", addSearchPh: "שם המקום",
+    addSearching: "מחפש…", addNothing: "לא נמצא דבר. נסה באנגלית או בשפה המקומית.",
+    addOffline: "לחיפוש צריך אינטרנט.", addSearchFail: "החיפוש לא עובד כרגע. נסה שוב מאוחר יותר.",
+    addCityPlace: "מקום מוכר בעיר", addPinned: "הוספת בעצמך",
+    rebuild: "בנה מסלול מחדש", rebuildFail: "המסלול לא נבנה מחדש: {msg}",
+    removeStop: "הסר מהמסלול", removeConfirm: "להסיר את „{name}” ולבנות את המסלול מחדש?",
+    w_pinned: "המקומות שהוספת לוקחים יחד יותר זמן ממה שיש לך ביום. היום יתארך — הסר משהו או הוסף שעות.",
+    guideTitle: "איך משתמשים", guideHint: "איך מתקינים את האפליקציה בטלפון ואיך עובדים איתה.",
+    guideOpen: "לפתיחת המדריך",
+    shareTitle: "ספרו לחברים", shareHint: "אהבת? שלח את הקישור לחברים ולמשפחה בוואטסאפ, בטלגרם או ב-SMS.",
+    shareButton: "📤 שיתוף האפליקציה",
+    shareText: "נסו את Tropa — מתכנן טיולים רגליים בעיר בחינם: מסלול לפי ימים על המפה, האתרים המרכזיים ובתי קפה בדרך. עובד בדפדפן, ואפשר להוסיף אותו למסך הבית בטלפון.",
+    shareCopied: "הקישור הועתק — הדבק אותו בהודעה",
   },
 };
 
@@ -226,7 +276,9 @@ const ERROR_KEYS = {
 };
 
 // Server warning codes (plan still built, something is missing) -> text keys
-const WARNING_KEYS = { food_unavailable: "w_food", sights_unavailable: "w_sights" };
+const WARNING_KEYS = {
+  food_unavailable: "w_food", sights_unavailable: "w_sights", pinned_over_time: "w_pinned",
+};
 
 function detectLang() {
   try {
@@ -262,6 +314,7 @@ function applyLanguage() {
   renderLangOptions();
   renderUiOptions();
   renderMapsList();
+  if (!$("view-guide").hidden) renderGuide();
 }
 
 function setLanguage(code) {
@@ -331,6 +384,15 @@ const store = {
     this.write([{ id, savedAt: Date.now(), plan }, ...this.list()]);
     return id;
   },
+  /** Rebuilt plan replaces the saved one: same id, so its offline map stays attached. */
+  update(id, plan) {
+    const list = this.list();
+    const i = list.findIndex((p) => p.id === id);
+    if (i < 0) return this.save(plan);
+    list[i] = { ...list[i], savedAt: Date.now(), plan };
+    this.write(list);
+    return id;
+  },
   remove(id) {
     this.write(this.list().filter((p) => p.id !== id));
     offlineMaps.remove(id); // its offline map is useless without the plan
@@ -349,25 +411,31 @@ const state = {
   focused: null,      // index of the highlighted stop in the current day
   myPos: null,        // {lat, lon} from geolocation, null until the user allows it
   abort: null,        // AbortController of the running request
+  rebuilding: false,  // the running request rebuilds the plan on screen (Cancel goes back to it)
+  rebuildError: "",   // shown on top of the plan after a failed rebuild
 };
 
-const VIEWS = ["form", "settings", "loading", "error", "plan"];
+const VIEWS = ["form", "settings", "guide", "loading", "error", "plan"];
 
 function show(view) {
   for (const v of VIEWS) $(`view-${v}`).hidden = v !== view;
   // Browser "back" returns to the form instead of leaving the site
-  if ((view === "plan" || view === "settings") && history.state?.view !== view) {
+  if ((view === "plan" || view === "settings" || view === "guide") && history.state?.view !== view) {
     history.pushState({ view }, "");
   }
   if (view === "plan" && map) map.resize(); // the map was hidden, its size is stale
 }
 
 window.addEventListener("popstate", () => {
+  // Back from the guide returns to the settings it was opened from
+  if (!$("view-guide").hidden) { show("settings"); return; }
   if ($("view-form").hidden) backToForm();
 });
 
 function backToForm() {
   closeSheet();
+  closeAddSheet();
+  state.rebuilding = false;
   // Clear before aborting: buildPlan sees state.abort !== its own and stays silent
   const running = state.abort;
   state.abort = null;
@@ -813,6 +881,7 @@ async function buildPlan() {
 function openPlan(plan, id) {
   state.plan = plan;
   state.planId = id;
+  state.rebuildError = "";
   state.dayIndex = 0;
   state.focused = null;
   $("plan-title").textContent = plan.city;
@@ -852,6 +921,7 @@ function renderList() {
   const box = $("stop-list");
   box.replaceChildren();
 
+  if (state.rebuildError) box.append(el("div", "notice", state.rebuildError));
   // Soft problems from the server (e.g. food service down): say it, don't hide it
   for (const w of state.plan.warnings ?? []) {
     if (WARNING_KEYS[w]) box.append(el("div", "notice", t(WARNING_KEYS[w])));
@@ -875,7 +945,9 @@ function renderList() {
     card.append(el("div", "badge" + (isFood(stop.place) ? " food" : ""), String(i + 1)));
 
     const body = el("div");
-    body.append(el("div", "name", `${CATEGORY_EMOJI[category]} ${stop.place.name}`));
+    const name = el("div", "name", `${CATEGORY_EMOJI[category]} ${stop.place.name}`);
+    if (isPinned(stop.place.id)) name.append(el("span", "pin", " 📌"));
+    body.append(name);
     body.append(el("div", "cat", t(`c_${category}`)));
     if (stop.note) body.append(el("div", "note", stop.note));
     const go = el("a", "go", t("gmaps"));
@@ -1148,6 +1220,16 @@ function openSheet(stop) {
   if (site) links.append(linkButton(t("website"), site));
   if (isFood(place)) links.append(linkButton(t("openGmaps"), gmapsSearchUrl(place)));
 
+  // Remove this stop and rebuild (needs the server; the button says what it does)
+  const remove = el("button", "btn danger small", t("removeStop"));
+  remove.type = "button";
+  remove.addEventListener("click", () => {
+    if (!confirm(t("removeConfirm", { name: place.name }))) return;
+    closeSheet();
+    removeStop(place.id);
+  });
+  links.append(remove);
+
   const extract = $("sheet-extract");
   const qid = place.tags?.wikidata;
   if (qid) {
@@ -1210,6 +1292,421 @@ function closeSheet() {
 }
 
 // ---------------------------------------------------------------------------
+// Add a place / change hours, then rebuild the plan on screen.
+// Pinned places stay on their day whatever their rating; the server fills the
+// rest of the day around them within the hours. Needs the server (not offline).
+// ---------------------------------------------------------------------------
+
+const SEARCH_DELAY_MS = 350;   // wait for a pause in typing before asking the server
+const SEARCH_MIN_CHARS = 2;
+
+/** What the plan on screen was built from. Plans saved before v0.4 have no `request`:
+ *  rebuild them from what the plan itself tells (the hours were not saved: 8). */
+function planRequest(plan) {
+  if (plan.request) return plan.request;
+  return {
+    city: plan.city, days: plan.days.length, interests: [], hours: 8,
+    start: plan.transfer?.from_name ?? null, return_to_start: plan.transfer?.round_trip ?? true,
+    pinned: [], excluded: [],
+  };
+}
+
+function isPinned(placeId) {
+  return (state.plan?.request?.pinned ?? []).some((p) => p.place.id === placeId);
+}
+
+// Changes collected in the sheet; nothing is sent until "Rebuild"
+const draft = { day: 1, hours: 8, pinned: [] };
+let searchTimer = null;
+let searchAbort = null;
+
+function openAddSheet() {
+  const req = planRequest(state.plan);
+  draft.day = state.dayIndex + 1;
+  draft.hours = req.hours;
+  draft.pinned = (req.pinned ?? []).map((p) => ({ day: p.day, place: p.place }));
+  $("add-q").value = "";
+  $("add-results").replaceChildren();
+  setSearchStatus("");
+  $("add-hours").value = String(draft.hours);
+  renderAddDays();
+  renderAddHours();
+  renderPins();
+  renderRebuildButton();
+  $("add-sheet").hidden = false;
+  document.querySelector("#add-sheet .sheet-panel").scrollTop = 0;
+}
+
+function closeAddSheet() {
+  clearTimeout(searchTimer);
+  searchAbort?.abort();
+  $("add-sheet").hidden = true;
+}
+
+function renderAddDays() {
+  const days = state.plan.days.length;
+  $("add-days-field").hidden = days < 2;
+  const box = $("add-days");
+  box.replaceChildren();
+  for (let n = 1; n <= days; n++) {
+    const chip = el("button", "chip" + (n === draft.day ? " on" : ""), t("dayTab", { n }));
+    chip.type = "button";
+    chip.addEventListener("click", () => { draft.day = n; renderAddDays(); });
+    box.append(chip);
+  }
+}
+
+function renderAddHours() {
+  $("add-hours-label").textContent = t("cityHours", { n: draft.hours });
+}
+
+/** "Rebuild" is active only when something differs from the plan on screen. */
+function renderRebuildButton() {
+  const req = planRequest(state.plan);
+  const key = (pins) => pins.map((p) => `${p.day}:${p.place.id}`).sort().join("|");
+  const changed = draft.hours !== req.hours || key(draft.pinned) !== key(req.pinned ?? []);
+  $("add-rebuild").disabled = !changed;
+}
+
+function renderPins() {
+  $("add-pins-field").hidden = draft.pinned.length === 0;
+  const box = $("add-pins");
+  box.replaceChildren();
+  for (const pin of draft.pinned) {
+    const item = el("div", "saved-item");
+    const text = el("div", "grow");
+    const category = CATEGORY_EMOJI[pin.place.category] ? pin.place.category : "sight";
+    text.append(el("div", "city", `${CATEGORY_EMOJI[category]} ${pin.place.name}`));
+    text.append(el("div", "sub", t("dayTab", { n: pin.day })));
+    const del = el("button", "icon-btn", "✕");
+    del.setAttribute("aria-label", t("del"));
+    del.addEventListener("click", () => {
+      draft.pinned = draft.pinned.filter((p) => p !== pin);
+      renderPins();
+      renderResultMarks();
+      renderRebuildButton();
+    });
+    item.append(text, del);
+    box.append(item);
+  }
+}
+
+function setSearchStatus(text) {
+  $("add-status").textContent = text;
+  $("add-status").hidden = !text;
+}
+
+function onSearchInput() {
+  clearTimeout(searchTimer);
+  const q = $("add-q").value.trim();
+  if (q.length < SEARCH_MIN_CHARS) {
+    searchAbort?.abort();
+    $("add-results").replaceChildren();
+    setSearchStatus("");
+    return;
+  }
+  searchTimer = setTimeout(() => searchPlaces(q), SEARCH_DELAY_MS);
+}
+
+async function searchPlaces(q) {
+  if (!navigator.onLine) { setSearchStatus(t("addOffline")); return; }
+  searchAbort?.abort();
+  const abort = new AbortController();
+  searchAbort = abort;
+  setSearchStatus(t("addSearching"));
+  const plan = state.plan;
+  const params = new URLSearchParams({
+    q, city: plan.city, lat: plan.center_lat, lon: plan.center_lon, lang,
+  });
+  try {
+    const resp = await fetch(`${API_SEARCH}?${params}`, { signal: abort.signal });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const hits = await resp.json();
+    if (searchAbort !== abort) return; // a newer search is running
+    renderResults(hits);
+    setSearchStatus(hits.length ? "" : t("addNothing"));
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    setSearchStatus(navigator.onLine ? t("addSearchFail") : t("addOffline"));
+  }
+}
+
+function renderResults(hits) {
+  const box = $("add-results");
+  box.replaceChildren();
+  for (const hit of hits) {
+    const place = hit.place;
+    const category = CATEGORY_EMOJI[place.category] ? place.category : "sight";
+    const row = el("button", "result");
+    row.type = "button";
+    row.dataset.id = place.id;
+    const text = el("div", "grow");
+    text.append(el("div", "name", `${CATEGORY_EMOJI[category]} ${place.name}`));
+    const sub = [t(`c_${category}`), hit.source === "city" ? t("addCityPlace") : hit.subtitle]
+      .filter(Boolean).join(" · ");
+    text.append(el("div", "sub", sub));
+    row.append(text, el("span", "plus", "+"));
+    row.addEventListener("click", () => {
+      // Tap again = take it back; the same place on another day moves there
+      const had = draft.pinned.find((p) => p.place.id === place.id);
+      draft.pinned = draft.pinned.filter((p) => p.place.id !== place.id);
+      if (!had || had.day !== draft.day) draft.pinned.push({ day: draft.day, place });
+      renderPins();
+      renderResultMarks();
+      renderRebuildButton();
+    });
+    box.append(row);
+  }
+  renderResultMarks();
+}
+
+function renderResultMarks() {
+  document.querySelectorAll("#add-results .result").forEach((row) => {
+    const on = draft.pinned.some((p) => p.place.id === row.dataset.id);
+    row.classList.toggle("on", on);
+    row.querySelector(".plus").textContent = on ? "✓" : "+";
+  });
+}
+
+function rebuildFromDraft() {
+  closeAddSheet();
+  rebuildPlan({ hours: draft.hours, pinned: draft.pinned }, draft.day - 1);
+}
+
+function removeStop(placeId) {
+  const req = planRequest(state.plan);
+  const pinned = (req.pinned ?? []).filter((p) => p.place.id !== placeId);
+  // A pinned place is only unpinned; anything else is excluded from the next plans
+  const excluded = pinned.length !== (req.pinned ?? []).length
+    ? req.excluded ?? [] : [...new Set([...(req.excluded ?? []), placeId])];
+  rebuildPlan({ pinned, excluded }, state.dayIndex);
+}
+
+/** Ask the server for the plan again with the changes; the saved plan is replaced. */
+async function rebuildPlan(changes, dayIndex) {
+  const id = state.planId;
+  const body = { ...planRequest(state.plan), ...changes, lang };
+  state.abort?.abort();
+  const abort = new AbortController();
+  state.abort = abort;
+  state.rebuilding = true;
+  state.rebuildError = "";
+  const timer = setTimeout(() => abort.abort(), REQUEST_TIMEOUT_MS);
+  show("loading");
+  try {
+    const resp = await fetch(API_PLAN, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: abort.signal,
+    });
+    const plan = await resp.json().catch(() => ({ statusText: resp.statusText }));
+    if (!resp.ok) throw Object.assign(new Error("http"), { status: resp.status, body: plan });
+    openPlan(plan, id ? store.update(id, plan) : store.save(plan));
+    if (dayIndex > 0 && dayIndex < plan.days.length) {
+      state.dayIndex = dayIndex;
+      renderTabs();
+      renderDay();
+    }
+  } catch (err) {
+    if (state.abort !== abort) return; // cancelled
+    let msg = t("e_network");
+    if (err.status) msg = errorText(err.status, err.body);
+    else if (err.name === "AbortError") msg = t("e_timeout");
+    state.rebuildError = t("rebuildFail", { msg });
+    show("plan");
+    renderDay();
+  } finally {
+    clearTimeout(timer);
+    if (state.abort === abort) { state.abort = null; state.rebuilding = false; }
+  }
+}
+
+function cancelRebuild() {
+  const running = state.abort;
+  state.abort = null;
+  state.rebuilding = false;
+  running?.abort();
+  show("plan");
+  renderDay();
+}
+
+// ---------------------------------------------------------------------------
+// Share the app's link (same as in the family budget app): the phone's share
+// menu (WhatsApp, Telegram, SMS...), or copy the link where there is none.
+// ---------------------------------------------------------------------------
+
+async function shareApp() {
+  const url = `${location.origin}/`;   // follows a future domain change by itself
+  const text = t("shareText");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t("appName"), text, url });
+    } catch { /* the share menu was closed: nothing to do */ }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    toast(t("shareCopied"));
+  } catch {
+    toast(url); // no clipboard either: at least show the link
+  }
+}
+
+let toastTimer = null;
+function toast(text) {
+  let node = $("toast");
+  if (!node) {
+    node = el("div", "toast");
+    node.id = "toast";
+    node.setAttribute("role", "status");
+    document.body.append(node);
+  }
+  node.textContent = text;
+  node.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { node.hidden = true; }, 3500);
+}
+
+// ---------------------------------------------------------------------------
+// Guide: how to install the web app on a phone and how to use it.
+// [heading, [paragraphs]]; a paragraph that is an array is a numbered list.
+// ---------------------------------------------------------------------------
+
+const GUIDE = {
+  ru: [
+    ["Что это", ["«Тропа» строит пешеходный маршрут по городу на нужное число дней: самые известные места, кафе и рестораны по пути, порядок без лишней ходьбы. Всё бесплатно, регистрация не нужна."]],
+    ["Установить на iPhone", [[
+      "Открой адрес приложения в Safari (именно в Safari).",
+      "Нажми кнопку «Поделиться» — квадрат со стрелкой вверх внизу экрана.",
+      "Пролистай вниз и выбери «На экран „Домой“», затем «Добавить».",
+      "На экране появится значок «Тропа». Открывай приложение с него: оно запускается на весь экран, как обычное.",
+    ]]],
+    ["Установить на Android", [[
+      "Открой адрес приложения в Chrome.",
+      "Нажми меню ⋮ в правом верхнем углу.",
+      "Выбери «Установить приложение» или «Добавить на главный экран».",
+      "Значок «Тропа» появится среди приложений.",
+    ]]],
+    ["Построить маршрут", [
+      "Впиши город, выбери число дней и сколько часов в день у тебя на город. Интересы можно не выбирать — тогда будут самые известные места и еда по пути.",
+      "Если едешь из порта, с вокзала или из отеля за городом, впиши это место: дорога туда и обратно вычтется из времени.",
+      "Первый маршрут по новому городу строится 1–3 минуты: бесплатный сервер просыпается и собирает места. Готовый маршрут сохраняется в «Мои маршруты».",
+    ]],
+    ["Добавить своё место", [[
+      "На экране маршрута нажми «＋ Место».",
+      "Выбери день и найди место по названию: Лувр, Колизей, рынок, магазин.",
+      "Нажми на место, чтобы добавить его (можно несколько). Здесь же можно поменять часы на день.",
+      "Нажми «Перестроить маршрут». Твои места 📌 останутся в выбранном дне, остальное подберётся под оставшееся время.",
+    ], "Убрать место из маршрута: открой его карточку и нажми «Убрать из маршрута»."]],
+    ["В городе", [
+      "Карта показывает остановки дня по номерам. Кнопка с прицелом на карте включает твоё местоположение, а внизу видно, сколько идти до выбранной остановки.",
+      "«Маршрут в Google Maps» открывает навигацию до места. Нажми на остановку — откроется фото и описание из Википедии.",
+    ]],
+    ["Без интернета", [
+      "Сохранённые маршруты открываются без интернета. Кнопка «📥 Скачать карту» на экране маршрута сохраняет карту района на телефоне: можно хранить до 10 карт.",
+      "Перестроить маршрут или искать места можно только с интернетом.",
+    ]],
+    ["Поделиться", ["В настройках есть кнопка «📤 Поделиться приложением»: отправь ссылку друзьям в WhatsApp, Telegram или SMS."]],
+  ],
+  en: [
+    ["What it is", ["Tropa plans a walking route through a city for the days you have: the most famous places, cafés and restaurants on the way, in an order without extra walking. Free, no sign-up."]],
+    ["Install on iPhone", [[
+      "Open the app's address in Safari (it has to be Safari).",
+      "Tap the Share button — the square with an arrow at the bottom of the screen.",
+      "Scroll down, choose “Add to Home Screen”, then “Add”.",
+      "A Tropa icon appears on your home screen. Open the app from it: it runs full screen like any other app.",
+    ]]],
+    ["Install on Android", [[
+      "Open the app's address in Chrome.",
+      "Tap the ⋮ menu in the top corner.",
+      "Choose “Install app” or “Add to Home screen”.",
+      "The Tropa icon appears with your apps.",
+    ]]],
+    ["Build a route", [
+      "Enter a city, pick the number of days and how many hours a day you have. Interests are optional — without them you get the most famous places and food on the way.",
+      "Coming from a port, a station or a hotel out of town? Enter it: the trip there and back is taken out of your time.",
+      "The first route for a new city takes 1–3 minutes: the free server wakes up and collects places. Finished routes are saved under “My routes”.",
+    ]],
+    ["Add your own place", [[
+      "On the route screen tap “＋ Place”.",
+      "Pick a day and find a place by name: the Louvre, the Colosseum, a market, a shop.",
+      "Tap a place to add it (you can add several). You can change the hours per day here too.",
+      "Tap “Rebuild route”. Your places 📌 stay on the chosen day; the rest is fitted into the time left.",
+    ], "To remove a stop, open its card and tap “Remove from route”."]],
+    ["In the city", [
+      "The map shows the day's stops by number. The target button on the map turns on your location, and the bar at the bottom shows how far the selected stop is.",
+      "“Directions in Google Maps” opens navigation to the place. Tap a stop to see a photo and a Wikipedia description.",
+    ]],
+    ["Without internet", [
+      "Saved routes open without internet. “📥 Download map” on the route screen keeps the area's map on your phone: up to 10 maps.",
+      "Rebuilding a route and searching for places need the internet.",
+    ]],
+    ["Share", ["Settings has a “📤 Share the app” button: send the link to friends via WhatsApp, Telegram or SMS."]],
+  ],
+  he: [
+    ["מה זה", ["Tropa בונה מסלול הליכה בעיר למספר הימים שיש לך: המקומות המפורסמים ביותר, בתי קפה ומסעדות בדרך, בסדר בלי הליכה מיותרת. בחינם, בלי הרשמה."]],
+    ["התקנה ב-iPhone", [[
+      "פתח את כתובת האפליקציה ב-Safari (דווקא ב-Safari).",
+      "הקש על כפתור השיתוף — הריבוע עם החץ למעלה בתחתית המסך.",
+      "גלול למטה, בחר „הוסף למסך הבית” ואז „הוסף”.",
+      "הסמל של Tropa יופיע במסך הבית. פתח את האפליקציה ממנו: היא נפתחת במסך מלא כמו כל אפליקציה.",
+    ]]],
+    ["התקנה ב-Android", [[
+      "פתח את כתובת האפליקציה ב-Chrome.",
+      "הקש על התפריט ⋮ בפינה העליונה.",
+      "בחר „התקנת אפליקציה” או „הוספה למסך הבית”.",
+      "הסמל של Tropa יופיע בין האפליקציות.",
+    ]]],
+    ["בניית מסלול", [
+      "הזן עיר, בחר מספר ימים וכמה שעות ביום יש לך לעיר. תחומי עניין לא חובה — בלעדיהם יוצגו המקומות המפורסמים ואוכל בדרך.",
+      "יוצאים מנמל, מתחנה או ממלון מחוץ לעיר? הזן את המקום: הנסיעה הלוך וחזור תורד מהזמן.",
+      "המסלול הראשון בעיר חדשה נבנה תוך 1–3 דקות: השרת החינמי מתעורר ואוסף מקומות. מסלולים מוכנים נשמרים ב„המסלולים שלי”.",
+    ]],
+    ["הוספת מקום משלך", [[
+      "במסך המסלול הקש „＋ מקום”.",
+      "בחר יום וחפש מקום לפי שם: הלובר, הקולוסיאום, שוק, חנות.",
+      "הקש על מקום כדי להוסיף אותו (אפשר כמה). כאן אפשר גם לשנות את השעות ביום.",
+      "הקש „בנה מסלול מחדש”. המקומות שלך 📌 יישארו ביום שבחרת, והשאר יותאם לזמן שנותר.",
+    ], "כדי להסיר עצירה, פתח את הכרטיס שלה והקש „הסר מהמסלול”."]],
+    ["בעיר", [
+      "המפה מציגה את עצירות היום לפי מספרים. כפתור המיקום במפה מפעיל את המיקום שלך, והפס למטה מראה כמה ללכת עד העצירה שנבחרה.",
+      "„ניווט ב-Google Maps” פותח ניווט אל המקום. הקש על עצירה כדי לראות תמונה ותיאור מוויקיפדיה.",
+    ]],
+    ["בלי אינטרנט", [
+      "מסלולים שמורים נפתחים בלי אינטרנט. „📥 הורד מפה” במסך המסלול שומר את מפת האזור בטלפון: עד 10 מפות.",
+      "בנייה מחדש של מסלול וחיפוש מקומות דורשים אינטרנט.",
+    ]],
+    ["שיתוף", ["בהגדרות יש כפתור „📤 שיתוף האפליקציה”: שלח את הקישור לחברים בוואטסאפ, בטלגרם או ב-SMS."]],
+  ],
+};
+
+function renderGuide() {
+  const box = $("guide-body");
+  box.replaceChildren();
+  // The address to type on another phone: the one this page was opened from
+  box.append(el("div", "addr", location.origin.replace(/^https?:\/\//, "")));
+  for (const [heading, parts] of GUIDE[lang] ?? GUIDE.en) {
+    const section = el("section");
+    section.append(el("h2", null, heading));
+    for (const part of parts) {
+      if (Array.isArray(part)) {
+        const list = el("ol");
+        for (const item of part) list.append(el("li", null, item));
+        section.append(list);
+      } else {
+        section.append(el("p", null, part));
+      }
+    }
+    box.append(section);
+  }
+  const share = el("button", "btn primary", t("shareButton"));
+  share.type = "button";
+  share.addEventListener("click", shareApp);
+  box.append(share);
+}
+
+// ---------------------------------------------------------------------------
 // Start
 // ---------------------------------------------------------------------------
 
@@ -1222,13 +1719,27 @@ $("city").addEventListener("keydown", (e) => { if (e.key === "Enter") buildPlan(
 $("btn-build").addEventListener("click", buildPlan);
 $("btn-settings").addEventListener("click", () => { renderMapsList(); show("settings"); });
 $("btn-settings-back").addEventListener("click", goBack);
-$("btn-cancel").addEventListener("click", backToForm);
+$("btn-cancel").addEventListener("click", () => (state.rebuilding ? cancelRebuild() : backToForm()));
 $("btn-retry").addEventListener("click", buildPlan);
 $("btn-error-back").addEventListener("click", backToForm);
 $("btn-back").addEventListener("click", goBack);
 $("sheet-close").addEventListener("click", closeSheet);
+$("btn-add").addEventListener("click", openAddSheet);
+$("add-close").addEventListener("click", closeAddSheet);
+$("add-backdrop").addEventListener("click", closeAddSheet);
+$("add-rebuild").addEventListener("click", rebuildFromDraft);
+$("add-q").addEventListener("input", onSearchInput);
+$("add-hours").addEventListener("input", (e) => {
+  draft.hours = Number(e.target.value);
+  renderAddHours();
+  renderRebuildButton();
+});
+$("btn-guide").addEventListener("click", () => { renderGuide(); show("guide"); });
+$("btn-guide-back").addEventListener("click", () => history.back());
+$("btn-share").addEventListener("click", shareApp);
+$("btn-share-form").addEventListener("click", shareApp);
 $("sheet-backdrop").addEventListener("click", closeSheet);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); closeAddSheet(); } });
 
 // After a page reload the browser may still hold one of our entries: drop it
 if (history.state?.view) history.replaceState(null, "");

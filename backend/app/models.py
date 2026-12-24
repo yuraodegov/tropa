@@ -1,5 +1,21 @@
 """Request/response schemas shared by the API and the Android client."""
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+
+class Place(BaseModel):
+    id: str          # OSM id, e.g. "node/123" — the only key the LLM may use
+    name: str
+    category: str    # sight | museum | viewpoint | park | restaurant | cafe | shop
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    tags: dict[str, str] = Field(default_factory=dict)
+    popularity: int = 0  # Wikipedia language editions with an article (Wikidata sitelinks)
+
+
+class PinnedPlace(BaseModel):
+    """A place the traveller added by hand: it must be on that day, whatever its rating."""
+    day: int = Field(ge=1, le=5)
+    place: Place
 
 
 class PlanRequest(BaseModel):
@@ -13,16 +29,23 @@ class PlanRequest(BaseModel):
     # Optional place you come from and go back to: a cruise port, a hotel outside town
     start: str | None = Field(default=None, max_length=120, examples=["Civitavecchia"])
     return_to_start: bool = True
+    # Rebuild of an existing plan: places added by hand (kept first) and stops removed
+    pinned: list[PinnedPlace] = Field(default_factory=list, max_length=20)
+    excluded: list[str] = Field(default_factory=list, max_length=50)
 
-
-class Place(BaseModel):
-    id: str          # OSM id, e.g. "node/123" — the only key the LLM may use
-    name: str
-    category: str    # sight | museum | viewpoint | park | restaurant | cafe
-    lat: float
-    lon: float
-    tags: dict[str, str] = Field(default_factory=dict)
-    popularity: int = 0  # Wikipedia language editions with an article (Wikidata sitelinks)
+    @model_validator(mode="after")
+    def _fit_pins(self) -> "PlanRequest":
+        # Fewer days than before (or a typo): a pin for day 4 of 2 goes to the last day.
+        # One place pinned twice keeps its first day only.
+        seen: set[str] = set()
+        fitted: list[PinnedPlace] = []
+        for pin in self.pinned:
+            if pin.place.id in seen:
+                continue
+            seen.add(pin.place.id)
+            fitted.append(pin if pin.day <= self.days else pin.model_copy(update={"day": self.days}))
+        self.pinned = fitted
+        return self
 
 
 class Stop(BaseModel):
@@ -61,3 +84,12 @@ class PlanResponse(BaseModel):
     # Soft problems the app should mention, e.g. "food_unavailable"
     warnings: list[str] = Field(default_factory=list)
     transfer: Transfer | None = None
+    # What the plan was built from (hours before transfers): the app rebuilds from it
+    request: PlanRequest | None = None
+
+
+class SearchHit(BaseModel):
+    """One answer of /search-place: a place to add plus a line that tells it apart."""
+    place: Place
+    subtitle: str = ""      # street / district for map search results
+    source: str             # "city" = one of the city's known places, "map" = map search

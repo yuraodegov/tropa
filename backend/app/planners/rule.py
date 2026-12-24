@@ -13,6 +13,10 @@ Steps:
 
 Only "food" selected (no sight interests) = a food walk instead: breakfast,
 lunch, dessert and dinner in a dense food area, at most one sight in between.
+
+Places the traveller added by hand ("pinned") go into their day before anything
+else and stay there even when the day runs over its hours; the rest of the day is
+filled around them in rating order, within the time that is left.
 """
 import math
 
@@ -28,7 +32,9 @@ DAY_CANDIDATES = 60
 DAY_RADIUS_M = 1200
 MIN_SIGHTS_PER_DAY = 3
 # Minutes spent at a place (rough averages, enough to judge "does it fit the day")
-VISIT_MIN = {"museum": 90, "sight": 30, "viewpoint": 15, "park": 30}
+VISIT_MIN = {"museum": 90, "sight": 30, "viewpoint": 15, "park": 30,
+             # Only pinned places can be food or shops inside the sights route
+             "restaurant": 60, "cafe": 20, "shop": 30}
 MEAL_MIN = {"breakfast": 30, "lunch": 60, "cafe": 20, "dessert": 20, "dinner": 75}
 MEAL_DETOUR_MIN = 8  # a meal is rarely exactly on the way
 ALL_MEALS = ("breakfast", "lunch", "cafe", "dinner")
@@ -75,6 +81,7 @@ NOTES = {
         "dinner": "Ужин в конце дня.",
         "title": "День {n}: {a} и окрестности",
         "cuisine": "Кухня: {c}.",
+        "pinned": "Ты добавил это место сам.",
     },
     "en": {
         "sight": "",
@@ -89,6 +96,7 @@ NOTES = {
         "dinner": "Dinner to end the day.",
         "title": "Day {n}: {a} and around",
         "cuisine": "Cuisine: {c}.",
+        "pinned": "You added this place.",
     },
     "he": {
         "sight": "",
@@ -103,6 +111,7 @@ NOTES = {
         "dinner": "ארוחת ערב בסוף היום.",
         "title": "יום {n}: {a} והסביבה",
         "cuisine": "מטבח: {c}.",
+        "pinned": "הוספת את המקום הזה בעצמך.",
     },
 }
 
@@ -194,16 +203,28 @@ def meals_for_hours(hours: float) -> list[str]:
     return []
 
 
-def choose_seeds(ranked: list[Place], days: int) -> list[Place]:
-    """One seed per day: the best sight far enough from the previous seeds."""
-    seeds: list[Place] = []
-    for _ in range(days):
-        free = [p for p in ranked if p not in seeds]
+def choose_seeds(ranked: list[Place], days: int,
+                 fixed: dict[int, Place] | None = None) -> list[Place]:
+    """One seed per day: the best sight far enough from the other seeds.
+
+    `fixed` = day index -> seed chosen in advance (a day with pinned places is
+    centred on them); the other days keep away from those seeds too.
+    """
+    seeds: list[Place | None] = [None] * days
+    for d, place in (fixed or {}).items():
+        if 0 <= d < days:
+            seeds[d] = place
+    for d in range(days):
+        if seeds[d] is not None:
+            continue
+        taken = [s for s in seeds if s is not None]
+        free = [p for p in ranked if all(p.id != s.id for s in taken)]
         if not free:
             break
-        seeds.append(next((p for p in free
-                           if all(_dist(p, s) >= ANCHOR_MIN_SEP_M for s in seeds)), free[0]))
-    return seeds
+        seeds[d] = next((p for p in free
+                         if all(_dist(p, s) >= ANCHOR_MIN_SEP_M for s in taken)), free[0])
+    # A city with fewer sights than days: the days without a seed are dropped
+    return [s for s in seeds if s is not None]
 
 
 def route_m(route: list[Place]) -> float:
@@ -272,11 +293,18 @@ def wants_meals(interests: list[str]) -> bool:
 
 
 def plan_sight_days(ranked: list[Place], days: int, hours: float,
-                    with_meals: bool = True) -> list[list[Place]]:
-    """Routes per day, most famous sights first, each day within `hours`."""
+                    with_meals: bool = True,
+                    pinned: dict[int, list[Place]] | None = None) -> list[list[Place]]:
+    """Routes per day, most famous sights first, each day within `hours`.
+
+    `pinned` = day index -> places that must be in that day (added by hand).
+    They are placed first and never dropped; the budget only limits the rest.
+    """
     budget = hours * 60
     meals = meals_for_hours(hours) if with_meals else []
-    seeds = choose_seeds(ranked, days)
+    pinned = {d: ps for d, ps in (pinned or {}).items() if ps and 0 <= d < days}
+    # A day with pins is centred on its first pin, so it grows around the traveller's choice
+    seeds = choose_seeds(ranked, days, {d: ps[0] for d, ps in pinned.items()})
     if not seeds:
         return []
     def closest_seed(place: Place) -> int:
@@ -285,6 +313,12 @@ def plan_sight_days(ranked: list[Place], days: int, hours: float,
     area = {p.id: closest_seed(p) for p in ranked}
     used: set[str] = set()
     routes: list[list[Place]] = [[] for _ in seeds]
+    # Seeds keep day order, so day index d is still routes[d] when every day has a seed;
+    # otherwise map each pinned day to the route of its own seed
+    for d, places in pinned.items():
+        r = next(i for i, s in enumerate(seeds) if s.id == places[0].id)
+        routes[r] = best_route(places)
+        used.update(p.id for p in places)
 
     def fill(d: int, candidates: list[Place]) -> None:
         route = routes[d]
@@ -381,14 +415,16 @@ def _food_note(place: Place, meal: str, text: dict, lang: str) -> str:
 
 
 def sights_day(route: list[Place], food: list[Place], used: set[str],
-               text: dict, lang: str, meals=ALL_MEALS) -> list[dict]:
+               text: dict, lang: str, meals=ALL_MEALS,
+               pinned_ids: frozenset[str] = frozenset()) -> list[dict]:
     """Sights in walking order with meals slotted where the walker will be."""
     slots = meal_slots(len(route), meals)
     stops: list[dict] = []
     for idx in range(-1, len(route)):
         if idx >= 0:
             sight = route[idx]
-            stops.append({"id": sight.id, "note": text.get(sight.category, "")})
+            note = text["pinned"] if sight.id in pinned_ids else text.get(sight.category, "")
+            stops.append({"id": sight.id, "note": note})
         here = route[idx] if idx >= 0 else None
         nxt = route[idx + 1] if idx + 1 < len(route) else None
         for meal in slots.get(idx, []):
@@ -466,13 +502,47 @@ def food_walk_days(req: PlanRequest, food: list[Place], sights: list[Place],
     return raw_days
 
 
+def insert_pins(raw_days: list[dict], pins: dict[int, list[Place]],
+                by_id: dict[str, Place], text: dict) -> list[dict]:
+    """Put pinned places into already built days where they lengthen the walk least.
+
+    Used by the food walk, whose days are built meal by meal, not from a route.
+    """
+    for d, places in pins.items():
+        if d >= len(raw_days):
+            raw_days.append({"day": len(raw_days) + 1, "title": "", "stops": []})
+            d = len(raw_days) - 1
+        stops = raw_days[d]["stops"]
+        for place in places:
+            route = [by_id[s["id"]] for s in stops if s["id"] in by_id]
+            at = cheapest_insertion(route, place).index(place)
+            stops.insert(at, {"id": place.id, "note": text["pinned"]})
+    return raw_days
+
+
+def pins_by_day(req: PlanRequest) -> dict[int, list[Place]]:
+    """Day index (0-based) -> pinned places, in the order they were added."""
+    out: dict[int, list[Place]] = {}
+    for pin in req.pinned:
+        out.setdefault(min(pin.day, req.days) - 1, []).append(pin.place)
+    return out
+
+
 def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
     text = NOTES.get(req.lang, NOTES["en"])
-    sights = [p for p in places if p.category not in FOOD]
-    food = [p for p in places if p.category in FOOD]
+    pins = pins_by_day(req)
+    pinned_ids = frozenset(p.id for ps in pins.values() for p in ps)
+    # Pinned places are placed by hand: keep them out of the automatic picks
+    sights = [p for p in places if p.category not in FOOD and p.id not in pinned_ids]
+    food = [p for p in places if p.category in FOOD and p.id not in pinned_ids]
 
     if is_food_walk(req.interests):
-        return food_walk_days(req, food, sights, text)
+        raw = insert_pins(food_walk_days(req, food, sights, text), pins,
+                          {p.id: p for p in places}, text)
+        for n, day in enumerate(raw):
+            day["day"] = n + 1
+            day["title"] = day["title"] or text["food_title"].format(n=n + 1)
+        return raw
 
     sights = filter_by_interest(sights, req.interests, req.days)
     # Stable sort: equal scores keep input order, so results are reproducible
@@ -483,12 +553,15 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
 
     used: set[str] = set()
     raw_days: list[dict] = []
-    for n, route in enumerate(r for r in plan_sight_days(ranked, req.days, hours, with_meals) if r):
-        # Title names the day's most important sight, not the first stop
-        title_place = max(route, key=lambda p: score(p, req.interests))
+    routes = plan_sight_days(ranked, req.days, hours, with_meals, pins)
+    for n, route in enumerate(r for r in routes if r):
+        # Title names the day's most important sight, not the first stop.
+        # A pinned place with no fame data still wins: it is what the day is about.
+        title_place = max(route, key=lambda p: (p.id in pinned_ids, score(p, req.interests)))
         raw_days.append({"day": n + 1,
                          "title": text["title"].format(n=n + 1, a=title_place.name),
-                         "stops": sights_day(route, food, used, text, req.lang, meals)})
+                         "stops": sights_day(route, food, used, text, req.lang, meals,
+                                             pinned_ids)})
     return raw_days
 
 
