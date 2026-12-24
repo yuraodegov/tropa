@@ -19,7 +19,8 @@ from .models import Day, Step
 log = logging.getLogger("tropa")
 
 ROUTING_URL = os.getenv("WALK_ROUTING_URL", "https://routing.openstreetmap.de/routed-foot")
-TIMEOUT_S = 20
+# Short: if the server refuses Render, the phone fetches the paths itself (app.js)
+TIMEOUT_S = 8
 # OSRM servers accept up to ~100 waypoints; a day has at most ~15 stops
 MAX_STOPS = 50
 # Path points closer than this to the simplified line are dropped: ~3 m on the map,

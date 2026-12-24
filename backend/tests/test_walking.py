@@ -140,3 +140,14 @@ def test_routing_down_keeps_the_plan_with_a_warning(client, monkeypatch):
     body = client.post("/plan", json={"city": "Rome", "days": 1, "hours": 4}).json()
     assert "paths_unavailable" in body["warnings"]
     assert all(s["path"] == [] for s in body["days"][0]["stops"])
+
+
+def test_after_one_refusal_the_other_days_are_not_asked(client, monkeypatch):
+    calls = []
+
+    async def down(http, day):
+        calls.append(day.day)
+        raise PathsUnavailable("routing -> HTTP 429")
+    monkeypatch.setattr(main, "fetch_day_legs", down)
+    body = client.post("/plan", json={"city": "Rome", "days": 2, "hours": 3}).json()
+    assert len(body["days"]) == 2 and calls == [1]

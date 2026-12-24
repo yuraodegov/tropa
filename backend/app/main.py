@@ -423,7 +423,8 @@ async def with_walking_paths(days: list) -> tuple[list, bool]:
     out = []
     async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}) as http:
         for day in days:
-            if len(day.stops) < 2:
+            # After one refusal do not wait for the others: the phone fills the gaps itself
+            if not ok or len(day.stops) < 2:
                 out.append(day)
                 continue
             key = day_key(day)

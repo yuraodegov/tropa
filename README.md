@@ -56,6 +56,16 @@ simplified to ~3 m) and `steps` (turn type, modifier, street, point) from the pr
 Routing down: straight lines as before, warning `paths_unavailable`. `WALK_PATHS=0` turns
 the lookup off (tests do).
 
+Free routing servers often refuse cloud IPs (Render), so the **phone fills the gaps**:
+when a plan without paths is opened online (refused on the server, or saved before paths
+existed), `app.js` asks the same OSRM server itself and saves the paths into the plan.
+While guiding online it also draws a **live path** (blue) from where you stand to the next
+stop and asks again when you leave it (at most every 20 s) — re-routing like Google Maps.
+Offline the saved paths and the direction to the stop guide you.
+
+Tap the map (or ⛶) for a **full-screen map**; guiding always runs full screen with a turn
+bar on top and a thin stop bar at the bottom.
+
 In the city "🧭 Guide me" uses only what is on the phone — the saved plan, the offline map
 and the GPS (no internet needed for any of them):
 - the blue dot follows you; the panel says the next turn ("In 80 m — turn left onto …"),

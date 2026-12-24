@@ -67,7 +67,7 @@ const STRINGS = {
     city: "Город", days: "Дней: {n}", interests: "Интересы",
     i_history: "История", i_art: "Искусство", i_food: "Еда", i_nature: "Природа", i_views: "Виды",
     i_shopping: "Шопинг",
-    navStart: "🧭 Вести по маршруту", navStop: "Остановить", navSkip: "Следующая остановка",
+    navStart: "🧭 Вести по маршруту", fullScreen: "Карта на весь экран", navStop: "Остановить", navSkip: "Следующая остановка",
     navTo: "Остановка {n}: {name}", navLeft: "Осталось {dist} · ~{min} мин",
     navStraight: "До «{name}»: {dist} по прямой, на {dir}",
     navOff: "Ты в стороне от маршрута. Иди на {dir}, до «{name}» {dist}",
@@ -161,7 +161,7 @@ const STRINGS = {
     city: "City", days: "Days: {n}", interests: "Interests",
     i_history: "History", i_art: "Art", i_food: "Food", i_nature: "Nature", i_views: "Views",
     i_shopping: "Shopping",
-    navStart: "🧭 Guide me", navStop: "Stop", navSkip: "Next stop",
+    navStart: "🧭 Guide me", fullScreen: "Full-screen map", navStop: "Stop", navSkip: "Next stop",
     navTo: "Stop {n}: {name}", navLeft: "{dist} left · ~{min} min",
     navStraight: "To “{name}”: {dist} in a straight line, heading {dir}",
     navOff: "You're off the route. Head {dir}, “{name}” is {dist} away",
@@ -257,7 +257,7 @@ const STRINGS = {
     city: "עיר", days: "ימים: {n}", interests: "תחומי עניין",
     i_history: "היסטוריה", i_art: "אמנות", i_food: "אוכל", i_nature: "טבע", i_views: "נופים",
     i_shopping: "קניות",
-    navStart: "🧭 נווט במסלול", navStop: "עצור", navSkip: "העצירה הבאה",
+    navStart: "🧭 נווט במסלול", fullScreen: "מפה במסך מלא", navStop: "עצור", navSkip: "העצירה הבאה",
     navTo: "עצירה {n}: {name}", navLeft: "נשארו {dist} · כ-{min} דק׳",
     navStraight: "עד „{name}”: {dist} בקו ישר, לכיוון {dir}",
     navOff: "יצאת מהמסלול. לך לכיוון {dir}, עד „{name}” {dist}",
@@ -967,6 +967,7 @@ async function buildPlan() {
 
 function openPlan(plan, id) {
   stopNav();
+  setFull(false);
   state.plan = plan;
   state.planId = id;
   state.rebuildError = "";
@@ -976,6 +977,7 @@ function openPlan(plan, id) {
   show("plan");
   renderTabs();
   renderDay();
+  fillMissingPaths();
 }
 
 function currentDay() {
@@ -1176,12 +1178,19 @@ function ensureMap() {
   map.on("load", () => {
     map.addSource("route", { type: "geojson", data: emptyCollection() });
     map.addSource("paths", { type: "geojson", data: emptyCollection() });
+    map.addSource("live", { type: "geojson", data: emptyCollection() });
     map.addSource("stops", { type: "geojson", data: emptyCollection() });
     // Solid = the real walking path along the streets (saved with the plan)
     map.addLayer({
       id: "path-line", type: "line", source: "paths",
       layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": COLOR_SIGHT, "line-width": 5, "line-opacity": 0.85 },
+    });
+    // Blue = the live path from where you stand to the next stop (online, while guiding)
+    map.addLayer({
+      id: "live-line", type: "line", source: "live",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#1E88E5", "line-width": 6, "line-opacity": 0.9 },
     });
     // Dashed = approximate: straight lines between stops, not streets
     map.addLayer({
@@ -1207,6 +1216,11 @@ function ensureMap() {
       if (i === undefined) return;
       focusStop(Number(i), { flyMap: false, scrollList: true });
       openSheet(currentDay().stops[Number(i)]);
+    });
+    // A tap on the map (not on a stop) opens it over the whole screen
+    map.on("click", (e) => {
+      if ($("view-plan").classList.contains("full")) return;
+      if (!map.queryRenderedFeatures(e.point, { layers: ["stop-circles"] }).length) setFull(true);
     });
     map.on("mouseenter", "stop-circles", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "stop-circles", () => { map.getCanvas().style.cursor = ""; });
@@ -1268,7 +1282,7 @@ const ARRIVE_M = 30;      // this close to a stop = arrived
 const OFF_ROUTE_M = 45;   // farther than this from the path = off the route
 const STEP_AHEAD_M = 5;   // a turn just passed is not "next"
 
-const nav = { on: false, index: 0, wake: null, done: false };
+const nav = { on: false, index: 0, wake: null, done: false, live: null, liveAt: 0, liveBusy: false };
 let geoControl = null;
 let geoTracking = false;  // the blue dot is on and the map follows it
 const pathInfo = new WeakMap();   // stop -> { pts, cum, steps: [{step, at}] }
@@ -1343,6 +1357,125 @@ function setNavText(main, sub, deg) {
   arrow.textContent = deg === null ? "📍" : "➤";
 }
 
+// --- Street paths from the phone itself --------------------------------------
+// The server asks OSRM when it builds a plan, but free services often refuse cloud
+// servers like Render. A phone is not refused, so the phone fills what is missing
+// (also in plans saved before paths existed) and, while online, draws a live path from
+// where you stand to the next stop, rebuilt when you leave it — like Google Maps.
+
+const OSRM_FOOT = "https://routing.openstreetmap.de/routed-foot/route/v1/foot/";
+const LIVE_EVERY_MS = 20000;   // at most one live path request per 20 s
+
+/** OSRM answer -> legs [{m, path, steps}], same rules as backend/app/walking.py. */
+function parseOsrm(data, legsExpected) {
+  if (data?.code !== "Ok" || !data.routes?.length) throw new Error(data?.code || "no route");
+  const legs = data.routes[0].legs ?? [];
+  if (legs.length !== legsExpected) throw new Error("legs");
+  const r5 = (x) => Math.round(x * 1e5) / 1e5;
+  return legs.map((leg) => {
+    const path = [];
+    const steps = [];
+    for (const st of leg.steps ?? []) {
+      const line = st.geometry?.coordinates ?? [];
+      const joint = path.length && line.length && path.at(-1)[0] === line[0][0] && path.at(-1)[1] === line[0][1];
+      for (const c of joint ? line.slice(1) : line) path.push([r5(c[0]), r5(c[1])]);
+      const m = st.maneuver ?? {};
+      if (m.location?.length === 2 && m.type !== "depart" && m.type !== "new name") {
+        steps.push({ type: m.type, modifier: m.modifier ?? "", name: st.name ?? "",
+          lon: r5(m.location[0]), lat: r5(m.location[1]) });
+      }
+    }
+    return { m: Math.round(leg.distance ?? 0), path, steps };
+  });
+}
+
+async function osrmLegs(points, signal) {
+  const coords = points.map((p) => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(";");
+  const params = new URLSearchParams({ overview: "false", steps: "true", geometries: "geojson" });
+  const resp = await fetch(`${OSRM_FOOT}${coords}?${params}`, { signal });
+  return parseOsrm(await resp.json(), points.length - 1);
+}
+
+/** Days of the plan on screen without street paths get them from the phone, then saved. */
+async function fillMissingPaths() {
+  const plan = state.plan;
+  const id = state.planId;
+  if (!plan || !navigator.onLine) return;
+  let changed = false;
+  for (const day of plan.days) {
+    if (day.stops.length < 2 || day.stops.every((s, i) => i === 0 || s.path?.length >= 2)) continue;
+    try {
+      const legs = await osrmLegs(day.stops.map((s) => s.place));
+      // New stop objects: cached path geometry (pathInfo) belongs to the old ones
+      day.stops = day.stops.map((s, i) => (i === 0 ? s : {
+        ...s, path: legs[i - 1].path, steps: legs[i - 1].steps, walk_from_prev_m: legs[i - 1].m,
+        walk_from_prev_min: Math.max(1, Math.round(legs[i - 1].m / WALK_SPEED_M_PER_MIN)),
+      }));
+      day.total_walk_km = Math.round(day.stops.reduce((a, s) => a + s.walk_from_prev_m, 0) / 100) / 10;
+      changed = true;
+    } catch {
+      return; // routing unreachable: keep the straight lines, try again next time
+    }
+  }
+  if (!changed) return;
+  plan.warnings = (plan.warnings ?? []).filter((w) => w !== "paths_unavailable");
+  if (id) store.update(id, plan);
+  if (state.plan === plan) { renderList(); updateMap(false); updateNav(); }
+}
+
+function setLiveLine(path) {
+  const src = mapReady && map.getSource("live");
+  if (!src) return;
+  src.setData(path?.length >= 2 ? {
+    type: "Feature", geometry: { type: "LineString", coordinates: path }, properties: {},
+  } : emptyCollection());
+}
+
+/** Live path from my position to the current target (online only, throttled). */
+async function fetchLivePath(force = false) {
+  if (!nav.on || nav.liveBusy || !state.myPos || !navigator.onLine) return;
+  if (!force && Date.now() - nav.liveAt < LIVE_EVERY_MS) return;
+  const index = nav.index;
+  const target = currentDay()?.stops[index];
+  if (!target) return;
+  nav.liveBusy = true;
+  nav.liveAt = Date.now();
+  try {
+    const [leg] = await osrmLegs([state.myPos, target.place]);
+    if (!nav.on || nav.index !== index) return; // moved on meanwhile
+    nav.live = { index, stop: { place: target.place, path: leg.path, steps: leg.steps } };
+    setLiveLine(leg.path);
+    updateNav();
+  } catch { /* offline or refused: the saved path / direction still guide */ } finally {
+    nav.liveBusy = false;
+  }
+}
+
+/** Guidance along a path (`leg` = {place, path, steps}); false when you are off it. */
+function guideAlong(leg, target, head) {
+  const { lat, lon } = state.myPos;
+  const info = legInfo(leg);
+  const here = project(info, lon, lat);
+  if (here.off > OFF_ROUTE_M) return false;
+  const total = info.cum[info.cum.length - 1];
+  const left = Math.max(0, total - here.along);
+  const next = info.steps.find((s) => s.at > here.along + STEP_AHEAD_M);
+  const min = Math.max(1, Math.round(left / WALK_SPEED_M_PER_MIN));
+  let main = head;
+  if (next) {
+    const ahead = next.at - here.along;
+    const what = turnText(next.step, target);
+    main = ahead < 15 ? t("navNow", { what }) : t("navIn", { dist: roundDistance(ahead), what });
+  }
+  // Arrow: towards a point ~25 m ahead on the path (the way to walk now)
+  const aheadAt = Math.min(here.along + 25, total);
+  const i = Math.max(1, info.cum.findIndex((c) => c >= aheadAt));
+  const [plon, plat] = leg.path[Math.min(i, leg.path.length - 1)];
+  setNavText(main, `${head} · ${t("navLeft", { dist: roundDistance(left), min })}`,
+    bearing(lat, lon, plat, plon));
+  return true;
+}
+
 function updateNav() {
   if (!nav.on) return;
   const day = currentDay();
@@ -1351,40 +1484,19 @@ function updateNav() {
   const target = day.stops[nav.index];
   const { lat, lon } = state.myPos;
   const straightM = haversineM(lat, lon, target.place.lat, target.place.lon);
-
   if (straightM <= ARRIVE_M) { arrive(target); return; }
 
   const head = t("navTo", { n: nav.index + 1, name: target.place.name });
+  // 1) live path from here (online), 2) the saved path from the previous stop
+  if (nav.live?.index === nav.index && guideAlong(nav.live.stop, target, head)) return;
+  if (nav.index > 0 && target.path?.length >= 2 && guideAlong(target, target, head)) return;
+
+  // Off every path (or none yet): ask for a new live path, meanwhile direction + distance
+  fetchLivePath();
   const toStop = bearing(lat, lon, target.place.lat, target.place.lon);
-  // The saved path leads from the previous stop to this one
-  if (nav.index > 0 && target.path?.length >= 2) {
-    const info = legInfo(target);
-    const here = project(info, lon, lat);
-    if (here.off <= OFF_ROUTE_M) {
-      const left = Math.max(0, info.cum[info.cum.length - 1] - here.along);
-      const next = info.steps.find((s) => s.at > here.along + STEP_AHEAD_M);
-      const min = Math.max(1, Math.round(left / WALK_SPEED_M_PER_MIN));
-      let main = head;
-      if (next) {
-        const ahead = next.at - here.along;
-        const what = turnText(next.step, target);
-        main = ahead < 15 ? t("navNow", { what }) : t("navIn", { dist: roundDistance(ahead), what });
-      }
-      // Arrow: towards a point ~25 m ahead on the path (the way to walk now)
-      const aheadAt = Math.min(here.along + 25, info.cum[info.cum.length - 1]);
-      const i = Math.max(1, info.cum.findIndex((c) => c >= aheadAt));
-      const [plon, plat] = target.path[Math.min(i, target.path.length - 1)];
-      setNavText(main, `${head} · ${t("navLeft", { dist: roundDistance(left), min })}`,
-        bearing(lat, lon, plat, plon));
-      return;
-    }
-    setNavText(t("navOff", { dir: compassWord(toStop), name: target.place.name,
-      dist: roundDistance(straightM) }), head, toStop);
-    return;
-  }
-  // First stop of the day (you start anywhere) or a plan without paths: direction + distance
-  setNavText(t("navStraight", { name: target.place.name, dist: roundDistance(straightM),
-    dir: compassWord(toStop) }), head, toStop);
+  const onAPath = nav.live?.index === nav.index || (nav.index > 0 && target.path?.length >= 2);
+  setNavText(t(onAPath ? "navOff" : "navStraight", { dir: compassWord(toStop),
+    name: target.place.name, dist: roundDistance(straightM) }), head, toStop);
 }
 
 function arrive(stop) {
@@ -1395,11 +1507,14 @@ function arrive(stop) {
 
 function nextNavStop() {
   const day = currentDay();
+  nav.live = null;
+  setLiveLine(null);
   if (nav.index + 1 >= day.stops.length) {
     nav.done = true;
   } else {
     nav.index += 1;
     focusStop(nav.index, { flyMap: false, scrollList: true });
+    fetchLivePath(true);
   }
   updateNav();
 }
@@ -1410,28 +1525,46 @@ async function keepScreenOn() {
   } catch { /* not supported or refused: the screen may dim, guidance still works */ }
 }
 
+/** Map over the whole screen: header, day tabs and the list step aside. */
+function setFull(on) {
+  $("view-plan").classList.toggle("full", on);
+  $("btn-full").textContent = on ? "⤡" : "⛶";
+  requestAnimationFrame(() => map?.resize());
+}
+
 function startNav() {
   if (!currentDay()) return;
   nav.on = true;
   nav.done = false;
+  nav.live = null;
+  nav.liveAt = 0;
   nav.index = state.focused ?? 0;
   $("btn-nav").hidden = true;
   $("here-banner").hidden = true;
-  $("nav-panel").hidden = false;
-  focusStop(nav.index, { flyMap: false, scrollList: true });
+  $("nav-top").hidden = false;
+  $("nav-bottom").hidden = false;
+  $("view-plan").classList.add("navigating");
+  setFull(true);
+  focusStop(nav.index, { flyMap: false, scrollList: false });
   // A tap is needed for the location prompt: this click is it. Already tracking = keep it.
   if (geoControl && !geoTracking) geoControl.trigger();
   keepScreenOn();
   updateNav();
+  fetchLivePath(true);
 }
 
 function stopNav() {
   if (!nav.on) return;
   nav.on = false;
+  nav.live = null;
+  setLiveLine(null);
   nav.wake?.release?.().catch(() => {});
   nav.wake = null;
-  $("nav-panel").hidden = true;
+  $("nav-top").hidden = true;
+  $("nav-bottom").hidden = true;
   $("btn-nav").hidden = false;
+  $("view-plan").classList.remove("navigating");
+  setFull(false);
   updateHereBanner();
 }
 
@@ -1963,6 +2096,7 @@ $("btn-add").addEventListener("click", openAddSheet);
 $("btn-nav").addEventListener("click", startNav);
 $("btn-nav-stop").addEventListener("click", stopNav);
 $("btn-nav-skip").addEventListener("click", nextNavStop);
+$("btn-full").addEventListener("click", () => setFull(!$("view-plan").classList.contains("full")));
 $("add-close").addEventListener("click", closeAddSheet);
 $("add-backdrop").addEventListener("click", closeAddSheet);
 $("add-rebuild").addEventListener("click", rebuildFromDraft);
