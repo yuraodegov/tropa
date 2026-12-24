@@ -67,6 +67,21 @@ const STRINGS = {
     city: "Город", days: "Дней: {n}", interests: "Интересы",
     i_history: "История", i_art: "Искусство", i_food: "Еда", i_nature: "Природа", i_views: "Виды",
     i_shopping: "Шопинг",
+    navStart: "🧭 Вести по маршруту", navStop: "Остановить", navSkip: "Следующая остановка",
+    navTo: "Остановка {n}: {name}", navLeft: "Осталось {dist} · ~{min} мин",
+    navStraight: "До «{name}»: {dist} по прямой, на {dir}",
+    navOff: "Ты в стороне от маршрута. Иди на {dir}, до «{name}» {dist}",
+    navWait: "Ищу GPS… На улице, под открытым небом, найдётся быстрее.",
+    navNoGps: "Нет доступа к геопозиции. На iPhone: Настройки → Конфиденциальность → Службы геолокации → Сайты Safari → «При использовании».",
+    navArrived: "Ты на месте: {name}", navDone: "Все остановки дня пройдены 🎉",
+    navIn: "Через {dist} — {what}", navNow: "Сейчас — {what}", navOnto: "{turn} на {street}",
+    navArrive: "«{name}»",
+    tr_left: "налево", tr_right: "направо", "tr_slight left": "левее", "tr_slight right": "правее",
+    "tr_sharp left": "резко налево", "tr_sharp right": "резко направо", tr_straight: "прямо",
+    tr_uturn: "развернись", tr_roundabout: "круговое движение", tr_continue: "прямо",
+    dir_n: "север", dir_ne: "северо-восток", dir_e: "восток", dir_se: "юго-восток",
+    dir_s: "юг", dir_sw: "юго-запад", dir_w: "запад", dir_nw: "северо-запад",
+    w_paths: "Пути по улицам сейчас не загрузились: линии на карте прямые, а время в пути примерное. Перестрой маршрут, когда будет интернет.",
     k_mall: "Торговый центр", k_department: "Универмаг", k_market: "Рынок",
     k_street: "Торговая улица", k_souvenir: "Сувениры",
     openGmapsShop: "Фото, отзывы, часы — Google Maps ↗",
@@ -146,6 +161,22 @@ const STRINGS = {
     city: "City", days: "Days: {n}", interests: "Interests",
     i_history: "History", i_art: "Art", i_food: "Food", i_nature: "Nature", i_views: "Views",
     i_shopping: "Shopping",
+    navStart: "🧭 Guide me", navStop: "Stop", navSkip: "Next stop",
+    navTo: "Stop {n}: {name}", navLeft: "{dist} left · ~{min} min",
+    navStraight: "To “{name}”: {dist} in a straight line, heading {dir}",
+    navOff: "You're off the route. Head {dir}, “{name}” is {dist} away",
+    navWait: "Looking for GPS… It's faster outdoors under open sky.",
+    navNoGps: "No access to your location. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → “While Using the App”.",
+    navArrived: "You're there: {name}", navDone: "All stops of the day done 🎉",
+    navIn: "In {dist} — {what}", navNow: "Now — {what}", navOnto: "{turn} onto {street}",
+    navArrive: "“{name}”",
+    tr_left: "turn left", tr_right: "turn right", "tr_slight left": "bear left",
+    "tr_slight right": "bear right", "tr_sharp left": "sharp left", "tr_sharp right": "sharp right",
+    tr_straight: "go straight", tr_uturn: "turn around", tr_roundabout: "take the roundabout",
+    tr_continue: "go straight",
+    dir_n: "north", dir_ne: "north-east", dir_e: "east", dir_se: "south-east",
+    dir_s: "south", dir_sw: "south-west", dir_w: "west", dir_nw: "north-west",
+    w_paths: "Street paths didn't load right now: the lines on the map are straight and walking times are estimates. Rebuild the route when you have internet.",
     k_mall: "Shopping mall", k_department: "Department store", k_market: "Market",
     k_street: "Shopping street", k_souvenir: "Souvenirs",
     openGmapsShop: "Photos, reviews, hours — Google Maps ↗",
@@ -226,6 +257,22 @@ const STRINGS = {
     city: "עיר", days: "ימים: {n}", interests: "תחומי עניין",
     i_history: "היסטוריה", i_art: "אמנות", i_food: "אוכל", i_nature: "טבע", i_views: "נופים",
     i_shopping: "קניות",
+    navStart: "🧭 נווט במסלול", navStop: "עצור", navSkip: "העצירה הבאה",
+    navTo: "עצירה {n}: {name}", navLeft: "נשארו {dist} · כ-{min} דק׳",
+    navStraight: "עד „{name}”: {dist} בקו ישר, לכיוון {dir}",
+    navOff: "יצאת מהמסלול. לך לכיוון {dir}, עד „{name}” {dist}",
+    navWait: "מחפש GPS… בחוץ, תחת שמיים פתוחים, זה מהיר יותר.",
+    navNoGps: "אין גישה למיקום. ב-iPhone: הגדרות ← פרטיות ואבטחה ← שירותי מיקום ← אתרי Safari ← „בזמן השימוש”.",
+    navArrived: "הגעת: {name}", navDone: "כל עצירות היום הושלמו 🎉",
+    navIn: "בעוד {dist} — {what}", navNow: "עכשיו — {what}", navOnto: "{turn} לרחוב {street}",
+    navArrive: "„{name}”",
+    tr_left: "פנה שמאלה", tr_right: "פנה ימינה", "tr_slight left": "שמור שמאלה",
+    "tr_slight right": "שמור ימינה", "tr_sharp left": "פנייה חדה שמאלה",
+    "tr_sharp right": "פנייה חדה ימינה", tr_straight: "המשך ישר", tr_uturn: "הסתובב",
+    tr_roundabout: "היכנס לכיכר", tr_continue: "המשך ישר",
+    dir_n: "צפון", dir_ne: "צפון-מזרח", dir_e: "מזרח", dir_se: "דרום-מזרח",
+    dir_s: "דרום", dir_sw: "דרום-מערב", dir_w: "מערב", dir_nw: "צפון-מערב",
+    w_paths: "המסלולים ברחובות לא נטענו כרגע: הקווים במפה ישרים וזמני ההליכה משוערים. בנה את המסלול מחדש כשיהיה אינטרנט.",
     k_mall: "קניון", k_department: "חנות כלבו", k_market: "שוק",
     k_street: "רחוב קניות", k_souvenir: "מזכרות",
     openGmapsShop: "תמונות, ביקורות, שעות — Google Maps ↗",
@@ -302,7 +349,7 @@ const ERROR_KEYS = {
 // Server warning codes (plan still built, something is missing) -> text keys
 const WARNING_KEYS = {
   food_unavailable: "w_food", sights_unavailable: "w_sights", pinned_over_time: "w_pinned",
-  shops_unavailable: "w_shops",
+  shops_unavailable: "w_shops", paths_unavailable: "w_paths",
 };
 
 function detectLang() {
@@ -472,6 +519,7 @@ window.addEventListener("popstate", () => {
 });
 
 function backToForm() {
+  stopNav();
   closeSheet();
   closeAddSheet();
   state.rebuilding = false;
@@ -918,6 +966,7 @@ async function buildPlan() {
 // ---------------------------------------------------------------------------
 
 function openPlan(plan, id) {
+  stopNav();
   state.plan = plan;
   state.planId = id;
   state.rebuildError = "";
@@ -940,6 +989,7 @@ function renderTabs() {
   state.plan.days.forEach((d, i) => {
     const tab = el("button", "tab" + (i === state.dayIndex ? " on" : ""), t("dayTab", { n: d.day }));
     tab.addEventListener("click", () => {
+      stopNav();
       state.dayIndex = i;
       state.focused = null;
       renderTabs();
@@ -1110,14 +1160,29 @@ function ensureMap() {
     showAccuracyCircle: true,
   });
   map.addControl(geo, "top-right");
+  geoControl = geo;
+  geo.on("trackuserlocationstart", () => { geoTracking = true; });
+  geo.on("trackuserlocationend", () => { geoTracking = false; });
   geo.on("geolocate", (e) => {
     state.myPos = { lat: e.coords.latitude, lon: e.coords.longitude };
     updateHereBanner();
+    updateNav();
+  });
+  geo.on("error", (e) => {
+    // 1 = PERMISSION_DENIED: say where to allow it; other errors: still looking
+    if (nav.on) setNavText(e.code === 1 ? t("navNoGps") : t("navWait"), "", null);
   });
 
   map.on("load", () => {
     map.addSource("route", { type: "geojson", data: emptyCollection() });
+    map.addSource("paths", { type: "geojson", data: emptyCollection() });
     map.addSource("stops", { type: "geojson", data: emptyCollection() });
+    // Solid = the real walking path along the streets (saved with the plan)
+    map.addLayer({
+      id: "path-line", type: "line", source: "paths",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": COLOR_SIGHT, "line-width": 5, "line-opacity": 0.85 },
+    });
     // Dashed = approximate: straight lines between stops, not streets
     map.addLayer({
       id: "route-line", type: "line", source: "route",
@@ -1172,15 +1237,208 @@ function updateMap(fit) {
       properties: { i, n: String(i + 1), color: stopColor(s.place) },
     })),
   });
-  map.getSource("route").setData(coords.length < 2 ? emptyCollection() : {
-    type: "Feature", geometry: { type: "LineString", coordinates: coords }, properties: {},
+  // Legs with a saved street path are drawn solid, the others as dashed straight lines
+  const real = [];
+  const straight = [];
+  day.stops.forEach((s, i) => {
+    if (i === 0) return;
+    if (s.path?.length >= 2) real.push(s.path);
+    else straight.push([coords[i - 1], coords[i]]);
   });
+  const lines = (list) => (list.length ? {
+    type: "Feature", geometry: { type: "MultiLineString", coordinates: list }, properties: {},
+  } : emptyCollection());
+  map.getSource("route").setData(lines(straight));
+  map.getSource("paths").setData(lines(real));
 
   if (fit && coords.length) {
     const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
     map.fitBounds(bounds, { padding: 50, maxZoom: 16, duration: 600 });
   }
 }
+
+
+// ---------------------------------------------------------------------------
+// Walk guidance. Everything it needs is already on the phone: the street paths and
+// turns saved with the plan, the offline map and the GPS (which needs no internet).
+// No re-routing offline: off the path it shows the direction and distance instead.
+// ---------------------------------------------------------------------------
+
+const ARRIVE_M = 30;      // this close to a stop = arrived
+const OFF_ROUTE_M = 45;   // farther than this from the path = off the route
+const STEP_AHEAD_M = 5;   // a turn just passed is not "next"
+
+const nav = { on: false, index: 0, wake: null, done: false };
+let geoControl = null;
+let geoTracking = false;  // the blue dot is on and the map follows it
+const pathInfo = new WeakMap();   // stop -> { pts, cum, steps: [{step, at}] }
+
+/** Meters on a flat local projection around lat0 (good enough inside a city). */
+function toXY(lon, lat, lat0) {
+  return [lon * 111320 * Math.cos((lat0 * Math.PI) / 180), lat * 111320];
+}
+
+/** Path of a leg in meters with cumulative lengths, and where each turn sits on it. */
+function legInfo(stop) {
+  if (pathInfo.has(stop)) return pathInfo.get(stop);
+  const lat0 = stop.place.lat;
+  const pts = stop.path.map(([lon, lat]) => toXY(lon, lat, lat0));
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) {
+    cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  }
+  const info = { lat0, pts, cum, steps: [] };
+  info.steps = (stop.steps ?? []).map((step) => ({ step, at: project(info, step.lon, step.lat).along }));
+  pathInfo.set(stop, info);
+  return info;
+}
+
+/** Closest point of the path: how far from it (off) and how far along it (along). */
+function project(info, lon, lat) {
+  const [px, py] = toXY(lon, lat, info.lat0);
+  let best = { off: Infinity, along: 0 };
+  for (let i = 1; i < info.pts.length; i++) {
+    const [ax, ay] = info.pts[i - 1];
+    const [bx, by] = info.pts[i];
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    const k = len2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+    const off = Math.hypot(px - (ax + k * dx), py - (ay + k * dy));
+    if (off < best.off) best = { off, along: info.cum[i - 1] + k * Math.sqrt(len2) };
+  }
+  return best;
+}
+
+function bearing(lat1, lon1, lat2, lon2) {
+  const r = Math.PI / 180;
+  const y = Math.sin((lon2 - lon1) * r) * Math.cos(lat2 * r);
+  const x = Math.cos(lat1 * r) * Math.sin(lat2 * r)
+    - Math.sin(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lon2 - lon1) * r);
+  return ((Math.atan2(y, x) / r) + 360) % 360;
+}
+
+function compassWord(deg) {
+  return t(`dir_${["n", "ne", "e", "se", "s", "sw", "w", "nw"][Math.round(deg / 45) % 8]}`);
+}
+
+/** "turn left onto Via del Corso", "“Pantheon”" for the arrival. */
+function turnText(step, target) {
+  if (step.type === "arrive") return t("navArrive", { name: target.place.name });
+  const key = step.type === "roundabout" || step.type === "rotary" ? "tr_roundabout"
+    : `tr_${step.modifier || "continue"}`;
+  const turn = STRINGS.en[key] ? t(key) : t("tr_continue");
+  return step.name ? t("navOnto", { turn, street: step.name }) : turn;
+}
+
+function roundDistance(m) {
+  return formatDistance(m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50);
+}
+
+/** The arrow points where to go on the north-up map; null hides the rotation. */
+function setNavText(main, sub, deg) {
+  $("nav-main").textContent = main;
+  $("nav-sub").textContent = sub;
+  const arrow = $("nav-arrow");
+  arrow.style.transform = deg === null ? "none" : `rotate(${deg - 90}deg)`; // "➤" points east
+  arrow.textContent = deg === null ? "📍" : "➤";
+}
+
+function updateNav() {
+  if (!nav.on) return;
+  const day = currentDay();
+  if (nav.done || !day) { setNavText(t("navDone"), "", null); return; }
+  if (!state.myPos) { setNavText(t("navWait"), "", null); return; }
+  const target = day.stops[nav.index];
+  const { lat, lon } = state.myPos;
+  const straightM = haversineM(lat, lon, target.place.lat, target.place.lon);
+
+  if (straightM <= ARRIVE_M) { arrive(target); return; }
+
+  const head = t("navTo", { n: nav.index + 1, name: target.place.name });
+  const toStop = bearing(lat, lon, target.place.lat, target.place.lon);
+  // The saved path leads from the previous stop to this one
+  if (nav.index > 0 && target.path?.length >= 2) {
+    const info = legInfo(target);
+    const here = project(info, lon, lat);
+    if (here.off <= OFF_ROUTE_M) {
+      const left = Math.max(0, info.cum[info.cum.length - 1] - here.along);
+      const next = info.steps.find((s) => s.at > here.along + STEP_AHEAD_M);
+      const min = Math.max(1, Math.round(left / WALK_SPEED_M_PER_MIN));
+      let main = head;
+      if (next) {
+        const ahead = next.at - here.along;
+        const what = turnText(next.step, target);
+        main = ahead < 15 ? t("navNow", { what }) : t("navIn", { dist: roundDistance(ahead), what });
+      }
+      // Arrow: towards a point ~25 m ahead on the path (the way to walk now)
+      const aheadAt = Math.min(here.along + 25, info.cum[info.cum.length - 1]);
+      const i = Math.max(1, info.cum.findIndex((c) => c >= aheadAt));
+      const [plon, plat] = target.path[Math.min(i, target.path.length - 1)];
+      setNavText(main, `${head} · ${t("navLeft", { dist: roundDistance(left), min })}`,
+        bearing(lat, lon, plat, plon));
+      return;
+    }
+    setNavText(t("navOff", { dir: compassWord(toStop), name: target.place.name,
+      dist: roundDistance(straightM) }), head, toStop);
+    return;
+  }
+  // First stop of the day (you start anywhere) or a plan without paths: direction + distance
+  setNavText(t("navStraight", { name: target.place.name, dist: roundDistance(straightM),
+    dir: compassWord(toStop) }), head, toStop);
+}
+
+function arrive(stop) {
+  toast(t("navArrived", { name: stop.place.name }));
+  navigator.vibrate?.(200);
+  nextNavStop();
+}
+
+function nextNavStop() {
+  const day = currentDay();
+  if (nav.index + 1 >= day.stops.length) {
+    nav.done = true;
+  } else {
+    nav.index += 1;
+    focusStop(nav.index, { flyMap: false, scrollList: true });
+  }
+  updateNav();
+}
+
+async function keepScreenOn() {
+  try {
+    nav.wake = await navigator.wakeLock?.request("screen");
+  } catch { /* not supported or refused: the screen may dim, guidance still works */ }
+}
+
+function startNav() {
+  if (!currentDay()) return;
+  nav.on = true;
+  nav.done = false;
+  nav.index = state.focused ?? 0;
+  $("btn-nav").hidden = true;
+  $("here-banner").hidden = true;
+  $("nav-panel").hidden = false;
+  focusStop(nav.index, { flyMap: false, scrollList: true });
+  // A tap is needed for the location prompt: this click is it. Already tracking = keep it.
+  if (geoControl && !geoTracking) geoControl.trigger();
+  keepScreenOn();
+  updateNav();
+}
+
+function stopNav() {
+  if (!nav.on) return;
+  nav.on = false;
+  nav.wake?.release?.().catch(() => {});
+  nav.wake = null;
+  $("nav-panel").hidden = true;
+  $("btn-nav").hidden = false;
+  updateHereBanner();
+}
+
+// The screen lock is dropped when the app goes to the background: take it again on return
+document.addEventListener("visibilitychange", () => {
+  if (nav.on && document.visibilityState === "visible") keepScreenOn();
+});
 
 // ---------------------------------------------------------------------------
 // "Where am I": distance from my position to the selected (or first) stop
@@ -1189,7 +1447,7 @@ function updateMap(fit) {
 function updateHereBanner() {
   const banner = $("here-banner");
   const day = currentDay();
-  if (!state.myPos || !day) { banner.hidden = true; return; }
+  if (!state.myPos || !day || nav.on) { banner.hidden = true; return; }
   const stop = day.stops[state.focused ?? 0];
   const { meters, minutes } = walkEstimate(state.myPos.lat, state.myPos.lon, stop.place.lat, stop.place.lon);
   // Far away (e.g. cruise port outside the city): walking time is meaningless, suggest transit
@@ -1702,6 +1960,9 @@ $("btn-error-back").addEventListener("click", backToForm);
 $("btn-back").addEventListener("click", goBack);
 $("sheet-close").addEventListener("click", closeSheet);
 $("btn-add").addEventListener("click", openAddSheet);
+$("btn-nav").addEventListener("click", startNav);
+$("btn-nav-stop").addEventListener("click", stopNav);
+$("btn-nav-skip").addEventListener("click", nextNavStop);
 $("add-close").addEventListener("click", closeAddSheet);
 $("add-backdrop").addEventListener("click", closeAddSheet);
 $("add-rebuild").addEventListener("click", rebuildFromDraft);

@@ -21,7 +21,7 @@
   <!-- MapLibre GL JS: web version of the same map engine the Android app uses -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <!-- ?v= changes with every release: a new file name, so no browser serves an old copy -->
-  <link rel="stylesheet" href="/style.css?v=14">
+  <link rel="stylesheet" href="/style.css?v=15">
 </head>
 <body>
   <!-- Texts come from STRINGS in app.js: data-i18n="key" fills textContent -->
@@ -169,6 +169,19 @@
       <div class="map-wrap">
         <div id="map"></div>
         <!-- Distance from my position to the selected stop; filled by geolocation -->
+        <!-- Walk guidance: works offline from the saved plan (paths + turns) and the phone's GPS -->
+        <button id="btn-nav" class="btn primary nav-start" data-i18n="navStart"></button>
+        <div id="nav-panel" class="nav" hidden>
+          <div id="nav-arrow" class="nav-arrow" aria-hidden="true">➤</div>
+          <div class="grow">
+            <div id="nav-main" class="nav-main"></div>
+            <div id="nav-sub" class="nav-sub"></div>
+          </div>
+          <div class="nav-actions">
+            <button id="btn-nav-skip" class="icon-btn" data-i18n-label="navSkip">⏭</button>
+            <button id="btn-nav-stop" class="icon-btn" data-i18n-label="navStop">✕</button>
+          </div>
+        </div>
         <div id="here-banner" class="here" hidden>
           <span id="here-text"></span>
           <a id="here-link" target="_blank" rel="noopener" data-i18n="howToGet"></a>
@@ -234,7 +247,7 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="/guide.js?v=14"></script>
-  <script src="/app.js?v=14"></script>
+  <script src="/guide.js?v=15"></script>
+  <script src="/app.js?v=15"></script>
 </body>
 </html>

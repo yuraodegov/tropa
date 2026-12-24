@@ -25,6 +25,7 @@ from .places import (OVERPASS_URLS, RADIUS_M, CityNotFound, GeocoderUnavailable,
 from .planners import PlannerError, make_planner
 from .planners.rule import best_route, day_minutes, wants_shopping
 from .shopping import ShopsUnavailable, fetch_shops
+from .walking import PathsUnavailable, apply_legs, day_key, fetch_day_legs
 from .transfer import StartTooFar, drive_estimate, one_way_minutes, walk_hours
 
 load_dotenv()
@@ -156,8 +157,9 @@ async def plan(req: PlanRequest) -> PlanResponse:
     if not days:
         raise api_error(502, "empty_plan", f"{planner.name}: returned an empty itinerary")
     log.info("plan[%s]: %d days (%.1fs total)", planner.name, len(days), time.monotonic() - t0)
-    if pins_over_time(req):
-        warnings = [*warnings, "pinned_over_time"]
+    days, paths_ok = await with_walking_paths(days)
+    warnings = [*warnings, *(["paths_unavailable"] if not paths_ok else []),
+                *(["pinned_over_time"] if pins_over_time(req) else [])]
 
     return PlanResponse(city=req.city, center_lat=lat, center_lon=lon,
                         days=days, candidates_count=len(places), warnings=warnings,
@@ -404,6 +406,40 @@ async def load_places(http: httpx.AsyncClient, city: str,
         if cached:
             return [Place(**p) for p in cached], "cache", []
         return await _fetch_and_cache(http, key, city, lat, lon)
+
+
+WALK_TTL_S = 30 * 24 * 3600  # streets between two points rarely change
+
+
+async def with_walking_paths(days: list) -> tuple[list, bool]:
+    """Real walking paths and turns between the stops (see walking.py).
+
+    Returns (days, ok); ok=False when some day got no paths (the plan is still fine:
+    straight lines and estimated minutes). WALK_PATHS=0 switches the lookup off.
+    """
+    if os.getenv("WALK_PATHS", "1") == "0":
+        return days, True
+    ok = True
+    out = []
+    async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}) as http:
+        for day in days:
+            if len(day.stops) < 2:
+                out.append(day)
+                continue
+            key = day_key(day)
+            legs = cache_get(key, ttl_s=WALK_TTL_S)
+            if legs is None:
+                try:
+                    legs = [{**leg, "steps": [s.model_dump() for s in leg["steps"]]}
+                            for leg in await fetch_day_legs(http, day)]
+                except PathsUnavailable as e:
+                    log.warning("walking paths: %s", e)
+                    ok = False
+                    out.append(day)
+                    continue
+                cache_put(key, legs)
+            out.append(apply_legs(day, legs))
+    return out, ok
 
 
 async def with_shops(http: httpx.AsyncClient, places: list[Place], warnings: list[str],

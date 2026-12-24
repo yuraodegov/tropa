@@ -40,7 +40,8 @@ const GUIDE = {
       { icon: "📥", title: "Без интернета", lead: "Скачай карту дома, по Wi-Fi.", screens: [
         ["offline", [[1, "На экране маршрута нажми «Скачать карту». Когда готово, будет «Карта есть офлайн»."]]],
         ["saved", [[1, "Готовые маршруты лежат внизу главного экрана, в «Моих маршрутах»."]]],
-      ], tips: ["Хранится до 10 карт. Искать места и перестраивать маршрут можно только с интернетом."] },
+      ], tips: ["Хранится до 10 карт. Искать места и перестраивать маршрут можно только с интернетом.",
+        "«🧭 Вести по маршруту» на карте ведёт по улицам и без интернета: GPS работает сам, а путь и повороты сохранены в маршруте. Свернул не туда — покажет направление и расстояние до остановки."] },
       { icon: "⚙️", title: "Настройки и друзья", lead: "Шестерёнка ⚙ на главном экране.", screens: [
         ["settings", [[1, "Отправь ссылку в WhatsApp, Telegram или SMS."], [2, "Выбери язык. Ниже — тема, цвет и размер текста."]]],
       ] },
@@ -82,7 +83,8 @@ const GUIDE = {
       { icon: "📥", title: "Without internet", lead: "Download the map at home, on Wi-Fi.", screens: [
         ["offline", [[1, "On the route screen tap “Download map”. When it's ready you'll see “Map available offline”."]]],
         ["saved", [[1, "Finished routes are at the bottom of the main screen, under “My routes”."]]],
-      ], tips: ["Up to 10 maps are kept. Searching for places and rebuilding a route need the internet."] },
+      ], tips: ["Up to 10 maps are kept. Searching for places and rebuilding a route need the internet.",
+        "“🧭 Guide me” on the map leads you along the streets even without internet: GPS works on its own, and the path and turns are saved with the route. Took a wrong turn? It shows the direction and distance to the stop."] },
       { icon: "⚙️", title: "Settings and friends", lead: "The ⚙ gear on the main screen.", screens: [
         ["settings", [[1, "Send the link via WhatsApp, Telegram or SMS."], [2, "Choose a language. Theme, colour and text size are below."]]],
       ] },
@@ -124,7 +126,8 @@ const GUIDE = {
       { icon: "📥", title: "בלי אינטרנט", lead: "הורד את המפה בבית, ב-Wi-Fi.", screens: [
         ["offline", [[1, "במסך המסלול הקש „הורד מפה”. בסיום יופיע „המפה זמינה אופליין”."]]],
         ["saved", [[1, "המסלולים המוכנים נמצאים בתחתית המסך הראשי, ב„המסלולים שלי”."]]],
-      ], tips: ["נשמרות עד 10 מפות. חיפוש מקומות ובנייה מחדש דורשים אינטרנט."] },
+      ], tips: ["נשמרות עד 10 מפות. חיפוש מקומות ובנייה מחדש דורשים אינטרנט.",
+        "„🧭 נווט במסלול” במפה מוביל ברחובות גם בלי אינטרנט: ה-GPS עובד לבד, והדרך והפניות שמורות במסלול. פנית לא נכון? יוצגו הכיוון והמרחק לעצירה."] },
       { icon: "⚙️", title: "הגדרות וחברים", lead: "גלגל השיניים ⚙ במסך הראשי.", screens: [
         ["settings", [[1, "שלח את הקישור בוואטסאפ, בטלגרם או ב-SMS."], [2, "בחר שפה. למטה: ערכת נושא, צבע וגודל טקסט."]]],
       ] },

@@ -45,6 +45,26 @@ estimated and taken out of the time in the city.
 9. **Validate and measure.** Unknown ids are dropped, walking distances and minutes
    are computed by code.
 
+### Walk guidance (works offline)
+
+When a plan is built, every day gets **real walking paths and turns** between its stops
+(`backend/app/walking.py`): one request per day with all stops as waypoints to the
+community FOSSGIS OSRM server, foot profile (`WALK_ROUTING_URL`, default
+`https://routing.openstreetmap.de/routed-foot`). Each stop stores `path` ([[lon, lat], …],
+simplified to ~3 m) and `steps` (turn type, modifier, street, point) from the previous stop;
+`walk_from_prev_m/min` become the real distance. Cached 30 days per set of stops.
+Routing down: straight lines as before, warning `paths_unavailable`. `WALK_PATHS=0` turns
+the lookup off (tests do).
+
+In the city "🧭 Guide me" uses only what is on the phone — the saved plan, the offline map
+and the GPS (no internet needed for any of them):
+- the blue dot follows you; the panel says the next turn ("In 80 m — turn left onto …"),
+  what is left to the stop and the minutes; the arrow points along the path ahead;
+- within 30 m of a stop: "You're there", next stop; ⏭ skips a stop;
+- more than 45 m off the path: direction (N/NE/…) and distance to the stop — no re-routing
+  offline, that needs a routing engine on the phone (OsmAnd, Organic Maps);
+- the screen is kept on (Wake Lock) while guiding.
+
 ### Shopping
 
 The "Shopping" interest asks for places to shop, fetched only for such plans and cached on
@@ -104,6 +124,7 @@ Backend: Python FastAPI (backend/app)
    ├── wikidata_sights.py  sights + fame + names (Wikidata SPARQL)
    ├── geoapify_food.py    restaurants and cafes (Geoapify Places API)
    ├── shopping.py         malls, markets, souvenirs, shopping streets (Geoapify/Overpass)
+   ├── walking.py          street paths + turns between stops (OSRM foot), for offline guidance
    ├── transfer.py         start point → city: OSRM drive time, time left
    ├── placeinfo.py        photo + description for the place card (Wikipedia)
    ├── cache.py            Redis if REDIS_URL is set, else JSON files
@@ -122,6 +143,7 @@ Backend: Python FastAPI (backend/app)
 | Sights    | Wikidata SPARQL                 | Free; fame = Wikipedia editions; names in 3 languages |
 | Food      | Geoapify → Overpass             | OSM data; Overpass alone is overloaded in the evening |
 | Shops     | Geoapify → Overpass             | Same key; shopping streets found from shop density   |
+| Walk paths| FOSSGIS OSRM (foot)             | Free; paths + turns saved in the plan for offline use |
 | Transfer  | OSRM public server              | Free driving time; Google Maps link for transit       |
 | Planner   | rule → Gemini → Claude          | Free first; switch with `PLANNER`                     |
 | Backend   | Python FastAPI                  | Small, async, easy to test                            |
