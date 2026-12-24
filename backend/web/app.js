@@ -31,9 +31,10 @@ const WALK_SPEED_M_PER_MIN = 80;
 
 const COLOR_SIGHT = "#2E7D32";
 const COLOR_FOOD = "#E65100";
+const COLOR_SHOP = "#8E24AA";
 
 // key = word the backend understands (INTEREST_CATEGORIES in rule.py)
-const INTERESTS = ["history", "art", "food", "nature", "views"];
+const INTERESTS = ["history", "art", "food", "nature", "views", "shopping"];
 const CATEGORY_EMOJI = {
   sight: "🏛", museum: "🖼", viewpoint: "🔭", park: "🌳", restaurant: "🍝", cafe: "☕",
   shop: "🛍",
@@ -65,6 +66,11 @@ const STRINGS = {
     dlNeedNet: "нужен интернет", tagMap: "📥 карта",
     city: "Город", days: "Дней: {n}", interests: "Интересы",
     i_history: "История", i_art: "Искусство", i_food: "Еда", i_nature: "Природа", i_views: "Виды",
+    i_shopping: "Шопинг",
+    k_mall: "Торговый центр", k_department: "Универмаг", k_market: "Рынок",
+    k_street: "Торговая улица", k_souvenir: "Сувениры",
+    openGmapsShop: "Фото, отзывы, часы — Google Maps ↗",
+    w_shops: "Магазины и рынки сейчас не загрузились, поэтому в маршруте их нет. Попробуй построить его ещё раз позже.",
     cityHours: "Время в городе: {n} ч", start: "Откуда едешь (необязательно)",
     startPh: "Например: Civitavecchia",
     hoursHint: "Сколько часов у тебя на город за день. Под это время подбираются места и еда: на 5 часов — обед и кофе, на 8+ — ещё завтрак и ужин.",
@@ -139,6 +145,11 @@ const STRINGS = {
     dlNeedNet: "no internet", tagMap: "📥 map",
     city: "City", days: "Days: {n}", interests: "Interests",
     i_history: "History", i_art: "Art", i_food: "Food", i_nature: "Nature", i_views: "Views",
+    i_shopping: "Shopping",
+    k_mall: "Shopping mall", k_department: "Department store", k_market: "Market",
+    k_street: "Shopping street", k_souvenir: "Souvenirs",
+    openGmapsShop: "Photos, reviews, hours — Google Maps ↗",
+    w_shops: "Shops and markets didn't load right now, so this route has none. Try building it again later.",
     cityHours: "Time in the city: {n} h", start: "Coming from (optional)",
     startPh: "E.g. Civitavecchia",
     hoursHint: "How many hours you have for the city per day. Places and meals are picked to fit: 5 hours gets lunch and coffee, 8+ adds breakfast and dinner.",
@@ -214,6 +225,11 @@ const STRINGS = {
     dlNeedNet: "אין אינטרנט", tagMap: "📥 מפה",
     city: "עיר", days: "ימים: {n}", interests: "תחומי עניין",
     i_history: "היסטוריה", i_art: "אמנות", i_food: "אוכל", i_nature: "טבע", i_views: "נופים",
+    i_shopping: "קניות",
+    k_mall: "קניון", k_department: "חנות כלבו", k_market: "שוק",
+    k_street: "רחוב קניות", k_souvenir: "מזכרות",
+    openGmapsShop: "תמונות, ביקורות, שעות — Google Maps ↗",
+    w_shops: "החנויות והשווקים לא נטענו כרגע, ולכן אין אותם במסלול. נסה לבנות אותו שוב מאוחר יותר.",
     cityHours: "זמן בעיר: {n} שע׳", start: "יוצאים מ־ (לא חובה)",
     startPh: "למשל: Civitavecchia",
     hoursHint: "כמה שעות יש לך לעיר ביום. המקומות והארוחות נבחרים לפי הזמן: ל-5 שעות ארוחת צהריים וקפה, ל-8 ומעלה גם בוקר וערב.",
@@ -286,6 +302,7 @@ const ERROR_KEYS = {
 // Server warning codes (plan still built, something is missing) -> text keys
 const WARNING_KEYS = {
   food_unavailable: "w_food", sights_unavailable: "w_sights", pinned_over_time: "w_pinned",
+  shops_unavailable: "w_shops",
 };
 
 function detectLang() {
@@ -346,6 +363,20 @@ function el(tag, className, text) {
 }
 
 const isFood = (place) => place.category === "restaurant" || place.category === "cafe";
+const isShop = (place) => place.category === "shop";
+
+/** "Market", "Shopping street"... for shops the server classified; the category otherwise. */
+function categoryLabel(place) {
+  const kind = place.tags?.shop_kind;
+  if (place.category === "shop" && kind && STRINGS.en[`k_${kind}`]) return t(`k_${kind}`);
+  return t(`c_${CATEGORY_EMOJI[place.category] ? place.category : "sight"}`);
+}
+
+/** Marker / badge colour: green sights, orange food, purple shops. */
+function stopColor(place) {
+  if (isFood(place)) return COLOR_FOOD;
+  return isShop(place) ? COLOR_SHOP : COLOR_SIGHT;
+}
 
 function haversineM(lat1, lon1, lat2, lon2) {
   const R = 6371000, rad = Math.PI / 180;
@@ -950,13 +981,14 @@ function renderList() {
     const category = CATEGORY_EMOJI[stop.place.category] ? stop.place.category : "sight";
     const card = el("div", "card" + (i === state.focused ? " on" : ""));
     card.id = `stop-${i}`;
-    card.append(el("div", "badge" + (isFood(stop.place) ? " food" : ""), String(i + 1)));
+    const badgeKind = isFood(stop.place) ? " food" : (isShop(stop.place) ? " shop" : "");
+    card.append(el("div", "badge" + badgeKind, String(i + 1)));
 
     const body = el("div");
     const name = el("div", "name", `${CATEGORY_EMOJI[category]} ${stop.place.name}`);
     if (isPinned(stop.place.id)) name.append(el("span", "pin", " 📌"));
     body.append(name);
-    body.append(el("div", "cat", t(`c_${category}`)));
+    body.append(el("div", "cat", categoryLabel(stop.place)));
     if (stop.note) body.append(el("div", "note", stop.note));
     const go = el("a", "go", t("gmaps"));
     go.href = directionsUrl(stop.place);
@@ -1137,7 +1169,7 @@ function updateMap(fit) {
     features: day.stops.map((s, i) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: coords[i] },
-      properties: { i, n: String(i + 1), color: isFood(s.place) ? COLOR_FOOD : COLOR_SIGHT },
+      properties: { i, n: String(i + 1), color: stopColor(s.place) },
     })),
   });
   map.getSource("route").setData(coords.length < 2 ? emptyCollection() : {
@@ -1206,7 +1238,7 @@ function openSheet(stop) {
   const category = CATEGORY_EMOJI[place.category] ? place.category : "sight";
 
   $("sheet-name").textContent = `${CATEGORY_EMOJI[category]} ${place.name}`;
-  $("sheet-cat").textContent = t(`c_${category}`);
+  $("sheet-cat").textContent = categoryLabel(place);
   $("sheet-note").textContent = stop.note || "";
   $("sheet-note").hidden = !stop.note;
   $("sheet-img").hidden = true;
@@ -1227,6 +1259,7 @@ function openSheet(stop) {
   const site = safeUrl(place.tags?.website);
   if (site) links.append(linkButton(t("website"), site));
   if (isFood(place)) links.append(linkButton(t("openGmaps"), gmapsSearchUrl(place)));
+  if (isShop(place)) links.append(linkButton(t("openGmapsShop"), gmapsSearchUrl(place)));
 
   // Remove this stop and rebuild (needs the server; the button says what it does)
   const remove = el("button", "btn danger small", t("removeStop"));
@@ -1249,7 +1282,7 @@ function openSheet(stop) {
     });
   } else {
     // Restaurants and cafes rarely have Wikipedia pages: Google Maps link covers them
-    extract.textContent = isFood(place) ? "" : t("noInfo");
+    extract.textContent = isFood(place) || isShop(place) ? "" : t("noInfo");
     extract.className = "extract muted";
   }
 
@@ -1524,7 +1557,7 @@ function renderResults(hits) {
     row.dataset.id = place.id;
     const text = el("div", "grow");
     text.append(el("div", "name", `${CATEGORY_EMOJI[category]} ${place.name}`));
-    const sub = [t(`c_${category}`), hit.source === "city" ? t("addCityPlace") : hit.subtitle]
+    const sub = [categoryLabel(place), hit.source === "city" ? t("addCityPlace") : hit.subtitle]
       .filter(Boolean).join(" · ");
     text.append(el("div", "sub", sub));
     row.append(text, el("span", "plus", "+"));

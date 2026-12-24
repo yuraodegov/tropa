@@ -191,6 +191,7 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
   font-weight: 700; color: #fff; background: var(--primary-dark);
 }
 .badge.food { background: #e65100; }
+.badge.shop { background: #8e24aa; }
 .card .name { font-weight: 600; }
 .card .cat { font-size: 13px; color: var(--muted); }
 .card .note { font-size: 14px; margin-top: 2px; }

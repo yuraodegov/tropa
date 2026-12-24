@@ -19,10 +19,12 @@ from .geo import haversine_m
 from .models import Place, PlanRequest, PlanResponse, SearchHit, Transfer
 from .seed import find_by_name, find_by_point, load_seeds, seed_places
 from .placeinfo import QID_RE, InfoUnavailable, NoInfo, fetch_place_info
-from .places import (CityNotFound, GeocoderUnavailable, PlacesUnavailable, RegionTooLarge,
-                     fetch_city_places, geocode_city, search_map)
+from .places import (OVERPASS_URLS, RADIUS_M, CityNotFound, GeocoderUnavailable,
+                     PlacesUnavailable, RegionTooLarge, fetch_city_places, geocode_city,
+                     search_map)
 from .planners import PlannerError, make_planner
-from .planners.rule import best_route, day_minutes
+from .planners.rule import best_route, day_minutes, wants_shopping
+from .shopping import ShopsUnavailable, fetch_shops
 from .transfer import StartTooFar, drive_estimate, one_way_minutes, walk_hours
 
 load_dotenv()
@@ -135,6 +137,8 @@ async def plan(req: PlanRequest) -> PlanResponse:
         places, source, warnings = await load_places(http, req.city, lat, lon)
         log.info("places: %d candidates [%s] (%.1fs)", len(places), source,
                  time.monotonic() - t0)
+        if wants_shopping(req.interests):
+            places, warnings = await with_shops(http, places, warnings, lat, lon)
 
     if len(places) < 5:
         raise api_error(422, "too_few_places", "Too few places found for this city")
@@ -400,6 +404,45 @@ async def load_places(http: httpx.AsyncClient, city: str,
         if cached:
             return [Place(**p) for p in cached], "cache", []
         return await _fetch_and_cache(http, key, city, lat, lon)
+
+
+async def with_shops(http: httpx.AsyncClient, places: list[Place], warnings: list[str],
+                     lat: float, lon: float) -> tuple[list[Place], list[str]]:
+    """Candidates plus places to shop; a warning when there are none (service down)."""
+    shops = await load_shops(http, lat, lon)
+    log.info("shops: %d", len(shops))
+    if not shops:
+        return places, [*warnings, "shops_unavailable"]
+    return [*places, *shops], warnings
+
+
+SHOPS_CACHE_VERSION = "v1"
+
+
+async def load_shops(http: httpx.AsyncClient, lat: float, lon: float) -> list[Place]:
+    """Places to shop near a city center, cached on their own for 7 days.
+
+    Asked only for plans with "shopping". A failure gives an empty list (the plan
+    is still built, with a warning) and is not cached, so the next plan tries again.
+    """
+    key = f"shops_{SHOPS_CACHE_VERSION}_{lat:.3f}_{lon:.3f}"
+    cached = cache_get(key)
+    if cached is not None:
+        return [Place(**p) for p in cached]
+    lock = _city_locks.setdefault(key, asyncio.Lock())
+    async with lock:
+        cached = cache_get(key)
+        if cached is not None:
+            return [Place(**p) for p in cached]
+        try:
+            shops = await fetch_shops(http, lat, lon, RADIUS_M,
+                                      os.getenv("GEOAPIFY_API_KEY", ""), OVERPASS_URLS[0])
+        except ShopsUnavailable as e:
+            log.warning("shops unavailable: %s", e)
+            stale = cache_get(key, ttl_s=FOREVER_S)
+            return [Place(**p) for p in stale] if stale else []
+        cache_put(key, [p.model_dump() for p in shops])
+        return shops
 
 
 # Grows by one small Lock per city ever asked: fine for this app's scale

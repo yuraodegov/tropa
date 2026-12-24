@@ -45,6 +45,24 @@ estimated and taken out of the time in the city.
 9. **Validate and measure.** Unknown ids are dropped, walking distances and minutes
    are computed by code.
 
+### Shopping
+
+The "Shopping" interest asks for places to shop, fetched only for such plans and cached on
+their own (`shops_v1_<lat>_<lon>`, 7 days; `backend/app/shopping.py`):
+
+- **Stops**: malls, department stores, markets, souvenir shops — Geoapify
+  (`commercial.shopping_mall`, `.department_store`, `.marketplace`, `.gift_and_souvenir`),
+  Overpass (`shop=mall|department_store|gift`, `amenity=marketplace`) as the fallback.
+- **Shopping streets**: no reliable class for them in Wikidata or OSM, so they come from the
+  data: the streets with at least 8 clothing, shoe, jewellery and souvenir shops (Geoapify
+  gives every shop its street); the point is the middle of the busy part.
+- **With other interests**: 1 shopping stop a day (4–7 h) or 2 of different kinds (7 h+),
+  inserted where they add the least walking (≤ 1.5 km off the way); their time is kept free
+  when the day is filled with sights.
+- **Shopping alone** (Food allowed): a shopping walk — the best shopping area of the day,
+  up to 5 shops around it, one famous sight nearby, meals only with Food.
+- Shops down: the plan is built anyway, with the warning `shops_unavailable`.
+
 ### Your own places: pin, remove, rebuild
 
 On the plan screen "＋ Place" opens a search (`GET /search-place?q=&city=&lat=&lon=&lang=`):
@@ -85,6 +103,7 @@ Backend: Python FastAPI (backend/app)
    ├── places.py           geocoding; combines the place sources, fallbacks
    ├── wikidata_sights.py  sights + fame + names (Wikidata SPARQL)
    ├── geoapify_food.py    restaurants and cafes (Geoapify Places API)
+   ├── shopping.py         malls, markets, souvenirs, shopping streets (Geoapify/Overpass)
    ├── transfer.py         start point → city: OSRM drive time, time left
    ├── placeinfo.py        photo + description for the place card (Wikipedia)
    ├── cache.py            Redis if REDIS_URL is set, else JSON files
@@ -102,6 +121,7 @@ Backend: Python FastAPI (backend/app)
 |-----------|---------------------------------|-------------------------------------------------------|
 | Sights    | Wikidata SPARQL                 | Free; fame = Wikipedia editions; names in 3 languages |
 | Food      | Geoapify → Overpass             | OSM data; Overpass alone is overloaded in the evening |
+| Shops     | Geoapify → Overpass             | Same key; shopping streets found from shop density   |
 | Transfer  | OSRM public server              | Free driving time; Google Maps link for transit       |
 | Planner   | rule → Gemini → Claude          | Free first; switch with `PLANNER`                     |
 | Backend   | Python FastAPI                  | Small, async, easy to test                            |
