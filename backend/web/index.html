@@ -21,7 +21,7 @@
   <!-- MapLibre GL JS: web version of the same map engine the Android app uses -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <!-- ?v= changes with every release: a new file name, so no browser serves an old copy -->
-  <link rel="stylesheet" href="/style.css?v=11">
+  <link rel="stylesheet" href="/style.css?v=12">
 </head>
 <body>
   <!-- Texts come from STRINGS in app.js: data-i18n="key" fills textContent -->
@@ -74,6 +74,8 @@
         <h2 data-i18n="saved"></h2>
         <div id="saved-list" class="saved"></div>
       </div>
+
+      <button id="btn-share-form" class="btn text share-link" data-i18n="shareButton"></button>
     </main>
   </section>
 
@@ -84,6 +86,20 @@
       <h1 data-i18n="settings"></h1>
     </header>
     <main class="page">
+      <!-- How to install and use the app; opens its own screen -->
+      <section class="box">
+        <h3 data-i18n="guideTitle"></h3>
+        <p class="hint" data-i18n="guideHint"></p>
+        <button id="btn-guide" class="btn outline" data-i18n="guideOpen"></button>
+      </section>
+
+      <!-- Send the app's link to friends: the phone's share menu, or copy on a computer -->
+      <section class="box">
+        <h3 data-i18n="shareTitle"></h3>
+        <p class="hint" data-i18n="shareHint"></p>
+        <button id="btn-share" class="btn primary" data-i18n="shareButton"></button>
+      </section>
+
       <div class="field">
         <span data-i18n="language"></span>
         <div id="lang-options" class="options"></div>
@@ -112,6 +128,15 @@
     </main>
   </section>
 
+  <!-- Guide: install on the phone + how to use; texts from GUIDE in app.js -->
+  <section id="view-guide" class="view" hidden>
+    <header class="bar">
+      <button id="btn-guide-back" class="icon-btn back" data-i18n-label="back">←</button>
+      <h1 data-i18n="guideTitle"></h1>
+    </header>
+    <main id="guide-body" class="page guide"></main>
+  </section>
+
   <!-- Loading -->
   <section id="view-loading" class="view center" hidden>
     <div class="spinner"></div>
@@ -135,6 +160,9 @@
     <header class="bar">
       <button id="btn-back" class="icon-btn back" data-i18n-label="back">←</button>
       <h1 id="plan-title"></h1>
+      <span class="grow"></span>
+      <!-- Add a place / change hours, then rebuild the route -->
+      <button id="btn-add" class="btn primary add-btn" data-i18n="addShort"></button>
     </header>
     <nav id="day-tabs" class="tabs"></nav>
     <div class="plan-body">
@@ -168,7 +196,44 @@
     </article>
   </div>
 
+  <!-- Add a place: pick a day, find a place, rebuild. Same bottom-sheet look as the card -->
+  <div id="add-sheet" class="sheet" hidden>
+    <div id="add-backdrop" class="sheet-backdrop"></div>
+    <article class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <button id="add-close" class="icon-btn sheet-close" data-i18n-label="close">✕</button>
+      <div class="sheet-body add-body">
+        <h2 id="add-title" data-i18n="addTitle"></h2>
+        <p class="hint" data-i18n="addHint"></p>
+
+        <div id="add-days-field" class="field">
+          <span data-i18n="addWhichDay"></span>
+          <div id="add-days" class="chips"></div>
+        </div>
+
+        <div class="field">
+          <input id="add-q" type="search" autocomplete="off" enterkeyhint="search"
+                 data-i18n-ph="addSearchPh">
+          <div id="add-status" class="hint" hidden></div>
+          <div id="add-results" class="results"></div>
+        </div>
+
+        <div id="add-pins-field" class="field" hidden>
+          <span data-i18n="addPinned"></span>
+          <div id="add-pins" class="saved"></div>
+        </div>
+
+        <!-- Hours per day: changing them alone is also a reason to rebuild -->
+        <label class="field">
+          <span id="add-hours-label"></span>
+          <input id="add-hours" type="range" min="2" max="14" step="1" value="8">
+        </label>
+
+        <button id="add-rebuild" class="btn primary" data-i18n="rebuild" disabled></button>
+      </div>
+    </article>
+  </div>
+
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="/app.js?v=11"></script>
+  <script src="/app.js?v=12"></script>
 </body>
 </html>

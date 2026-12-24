@@ -1,6 +1,6 @@
 // Service worker: keeps the app shell on the phone, so the site opens
 // (and shows saved plans) even without internet. API calls always go to the network.
-const CACHE = "tropa-shell-v11"; // bump the number after changing shell files
+const CACHE = "tropa-shell-v12"; // bump the number after changing shell files
 // Offline maps live in their own caches "tropa-map-<plan id>" (filled by app.js);
 // they survive app updates and are removed only by the user or the 10-map limit.
 // The map reads them itself (the "tropa://" handler in app.js).
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const isShell = url.origin === location.origin && SHELL.includes(url.pathname);
   const isMapLib = event.request.url.startsWith(CDN_PREFIX);
-  // Everything else (/plan, /health, /map-proxy) goes straight to the network
+  // Everything else (/plan, /search-place, /map-proxy) goes straight to the network
   if (!isShell && !isMapLib) return;
   // Network first: fresh code when online, cached copy when offline
   event.respondWith(

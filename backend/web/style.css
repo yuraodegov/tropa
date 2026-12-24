@@ -6,12 +6,12 @@
   --surface-2: #243026;
   --text: #e4ece3;
   --muted: #9fb09d;
-  --border: var(--border);
-  --line: var(--line);
+  --border: #34433a;
+  --line: #27332b;
   --overlay: rgba(18, 24, 20, .92);
   --notice-bg: #3a2f12;
   --notice-text: #f3d98a;
-  --chip-on: var(--chip-on);
+  --chip-on: #24502a;
   --primary: #66bb6a;
   --primary-dark: #2e7d32;
   --food: #ef8a3c;
@@ -283,3 +283,55 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 .progress { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; width: 100%; }
 .progress > div { height: 100%; background: var(--primary); width: 0; transition: width .2s; }
 .saved-item .tag { font-size: 12px; color: var(--primary); margin-inline-start: 6px; }
+
+/* ---- Settings cards (guide, share) ---- */
+.box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+}
+.box h3 { margin: 0; font-size: 17px; }
+.box .hint { margin: 0; }
+.share-link { margin-top: -6px; }
+
+/* ---- Guide screen ---- */
+.guide section { display: flex; flex-direction: column; gap: 6px; }
+.guide h2 { margin: 6px 0 0; }
+.guide p, .guide li { margin: 0; line-height: 1.5; }
+.guide ol, .guide ul { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 4px; }
+.guide .addr {
+  font-weight: 600; color: var(--primary); word-break: break-all; background: var(--surface);
+  border-radius: 10px; padding: 10px 12px;
+}
+
+/* ---- Add a place ---- */
+.add-btn { width: auto; padding: 8px 16px; font-size: 15px; white-space: nowrap; }
+.add-body { display: flex; flex-direction: column; gap: 14px; padding-bottom: 4px; }
+.add-body .hint { margin: 0; }
+.add-body input[type=search] {
+  font: inherit; color: var(--text); background: var(--bg); width: 100%;
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; outline: none;
+}
+.add-body input[type=search]:focus { border-color: var(--primary); }
+.add-body input[type=range] { accent-color: var(--primary); width: 100%; }
+.results { display: flex; flex-direction: column; gap: 6px; }
+.result {
+  display: flex; align-items: center; gap: 10px; text-align: start; width: 100%;
+  font: inherit; color: var(--text); background: var(--bg); cursor: pointer;
+  border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+}
+.result .grow { min-width: 0; }
+.result .name { font-weight: 600; }
+.result .sub { font-size: 13px; color: var(--muted); font-weight: 400; }
+.result .plus { font-size: 22px; color: var(--primary); font-weight: 700; }
+.result.on { border-color: var(--primary); background: var(--chip-on); }
+.add-body .saved-item { background: var(--bg); cursor: default; }
+.pin { color: var(--primary); }
+.btn.danger { background: transparent; color: #e57373; border-color: var(--border); }
+
+/* Short message at the bottom ("Link copied") */
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 60;
+  bottom: calc(24px + var(--safe-bottom)); max-width: calc(100% - 32px);
+  background: var(--text); color: var(--bg); border-radius: 12px; padding: 10px 16px;
+  font-size: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+}
