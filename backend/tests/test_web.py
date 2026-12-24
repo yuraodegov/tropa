@@ -1,4 +1,6 @@
 """The web client is served by the same app, without breaking the API."""
+import re
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -61,3 +63,16 @@ def test_settings_have_look_options_and_offline_maps():
     # Start point comes first, the city has no preset value
     assert html.index('id="start"') < html.index('id="city"')
     assert 'value="Rome"' not in html
+
+
+def test_guide_has_every_picture_in_every_language():
+    script = client.get("/guide.js")
+    assert script.status_code == 200 and script.headers["cache-control"] == "no-cache"
+    # ["ios1", [[1, "..."]]] -> the picture must exist for each language
+    names = set(re.findall(r'^\s*\["(\w+)", \[\[', script.text, re.MULTILINE))
+    assert len(names) == 17
+    for lang in ("ru", "en", "he"):
+        for name in names:
+            resp = client.get(f"/guide/{lang}/{name}.jpg")
+            assert resp.status_code == 200, f"{lang}/{name}"
+            assert resp.headers["content-type"] == "image/jpeg"

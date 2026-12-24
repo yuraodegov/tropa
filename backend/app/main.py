@@ -440,7 +440,8 @@ mimetypes.add_type("application/manifest+json", ".webmanifest")
 # App shell files: the browser must ask the server every time ("no-cache" still
 # lets it reuse its copy when the ETag matches). Without this Safari kept an old
 # app.js next to a new index.html after a deploy, and the page came up blank.
-NO_CACHE_PATHS = {"/", "/index.html", "/app.js", "/style.css", "/sw.js", "/manifest.webmanifest"}
+NO_CACHE_PATHS = {"/", "/index.html", "/app.js", "/guide.js", "/style.css", "/sw.js",
+                  "/manifest.webmanifest"}
 
 
 @app.middleware("http")

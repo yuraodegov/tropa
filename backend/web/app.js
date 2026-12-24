@@ -10,6 +10,11 @@
 const API_PLAN = "/plan";
 const API_INFO = "/place-info";
 const API_SEARCH = "/search-place";
+// Second search, straight from the phone: cloud servers like Render get refused by the
+// free geocoders, a phone does not. Nominatim forbids search-as-you-type, so it runs
+// only when the user taps the button (or presses Enter), never on every letter.
+const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
+const MAP_SEARCH_KM = 30;
 // OpenFreeMap: free vector tiles from OSM, no key (same style as Android)
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const STORE_KEY = "tropa.plans.v1";
@@ -106,6 +111,7 @@ const STRINGS = {
     addHint: "Найди место по названию: Лувр, Эйфелева башня, рынок, магазин. Добавленные места 📌 всегда останутся в выбранном дне, а остальное подстроится под время.",
     addWhichDay: "В какой день", addSearchPh: "Название места",
     addSearching: "Ищу…", addNothing: "Ничего не нашлось. Попробуй по-английски или на местном языке.",
+    addMapSearch: "🔎 Искать «{q}» на карте", addTryMap: "В списке города нет. Поищи на карте:",
     addOffline: "Для поиска нужен интернет.", addSearchFail: "Поиск сейчас не работает. Попробуй позже.",
     addCityPlace: "Известное место города", addPinned: "Добавлено тобой",
     rebuild: "Перестроить маршрут", rebuildFail: "Маршрут не перестроился: {msg}",
@@ -179,6 +185,7 @@ const STRINGS = {
     addHint: "Find a place by name: the Louvre, the Eiffel Tower, a market, a shop. Places you add 📌 always stay on the day you choose; the rest of the day adjusts to the time.",
     addWhichDay: "Which day", addSearchPh: "Place name",
     addSearching: "Searching…", addNothing: "Nothing found. Try English or the local language.",
+    addMapSearch: "🔎 Search the map for “{q}”", addTryMap: "Not in the city list. Search the map:",
     addOffline: "Search needs the internet.", addSearchFail: "Search isn't working right now. Try again later.",
     addCityPlace: "Well-known place in the city", addPinned: "Added by you",
     rebuild: "Rebuild route", rebuildFail: "The route wasn't rebuilt: {msg}",
@@ -253,6 +260,7 @@ const STRINGS = {
     addHint: "חפש מקום לפי שם: הלובר, מגדל אייפל, שוק, חנות. מקומות שהוספת 📌 תמיד יישארו ביום שבחרת, ושאר היום יותאם לזמן.",
     addWhichDay: "באיזה יום", addSearchPh: "שם המקום",
     addSearching: "מחפש…", addNothing: "לא נמצא דבר. נסה באנגלית או בשפה המקומית.",
+    addMapSearch: "🔎 חיפוש „{q}” במפה", addTryMap: "לא נמצא ברשימת העיר. אפשר לחפש במפה:",
     addOffline: "לחיפוש צריך אינטרנט.", addSearchFail: "החיפוש לא עובד כרגע. נסה שוב מאוחר יותר.",
     addCityPlace: "מקום מוכר בעיר", addPinned: "הוספת בעצמך",
     rebuild: "בנה מסלול מחדש", rebuildFail: "המסלול לא נבנה מחדש: {msg}",
@@ -1424,6 +1432,80 @@ async function searchPlaces(q) {
     const hits = await resp.json();
     if (searchAbort !== abort) return; // a newer search is running
     renderResults(hits);
+    setSearchStatus(hits.length ? "" : t("addTryMap"));
+    offerMapSearch(q);
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    if (!navigator.onLine) { setSearchStatus(t("addOffline")); return; }
+    // The server's search is down: the phone can still ask the map itself
+    renderResults([]);
+    setSearchStatus(t("addTryMap"));
+    offerMapSearch(q);
+  }
+}
+
+/** Button under the results: look for the same text on the whole map. */
+function offerMapSearch(q) {
+  const btn = el("button", "btn outline map-search", t("addMapSearch", { q }));
+  btn.type = "button";
+  btn.addEventListener("click", () => searchOnMap(q));
+  $("add-results").append(btn);
+}
+
+/** OpenStreetMap class/type -> our category (same idea as search_category in places.py). */
+function osmCategory(cls, type) {
+  if (cls === "tourism" && (type === "museum" || type === "gallery")) return "museum";
+  if (cls === "tourism" && type === "viewpoint") return "viewpoint";
+  if (cls === "leisure" && (type === "park" || type === "garden")) return "park";
+  if (cls === "amenity" && (type === "cafe" || type === "ice_cream")) return "cafe";
+  if (cls === "amenity" && ["restaurant", "fast_food", "pub", "bar"].includes(type)) return "restaurant";
+  return cls === "shop" ? "shop" : "sight";
+}
+
+/** Nominatim answer -> the same hits /search-place returns; copies of one place merged. */
+function nominatimHits(rows) {
+  const hits = [];
+  // A place with a Wikidata id first: its card gets a photo and a description
+  const sorted = [...rows].sort((a, b) => !!b.extratags?.wikidata - !!a.extratags?.wikidata);
+  for (const r of sorted) {
+    const lat = Number(r.lat), lon = Number(r.lon);
+    if (!r.name || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    if (hits.some((h) => h.place.name.toLowerCase() === r.name.toLowerCase()
+        && haversineM(h.place.lat, h.place.lon, lat, lon) < 400)) continue;
+    const tags = {};
+    for (const key of ["wikidata", "opening_hours", "website", "cuisine"]) {
+      if (r.extratags?.[key]) tags[key] = r.extratags[key];
+    }
+    hits.push({
+      place: {
+        id: `osm/${(r.osm_type || "?")[0].toUpperCase()}${r.osm_id}`, name: r.name,
+        category: osmCategory(r.category, r.type), lat, lon, tags, popularity: 0,
+      },
+      subtitle: (r.display_name || "").split(", ").slice(1, 3).join(", "), source: "map",
+    });
+  }
+  return hits;
+}
+
+async function searchOnMap(q) {
+  if (!navigator.onLine) { setSearchStatus(t("addOffline")); return; }
+  searchAbort?.abort();
+  const abort = new AbortController();
+  searchAbort = abort;
+  setSearchStatus(t("addSearching"));
+  const { center_lat: lat, center_lon: lon } = state.plan;
+  const dLat = MAP_SEARCH_KM / 111;
+  const dLon = dLat / Math.cos((lat * Math.PI) / 180);
+  const params = new URLSearchParams({
+    q, format: "jsonv2", limit: 8, extratags: 1, "accept-language": `${lang},en`,
+    viewbox: [lon - dLon, lat + dLat, lon + dLon, lat - dLat].join(","), bounded: 1,
+  });
+  try {
+    const resp = await fetch(`${NOMINATIM_URL}?${params}`, { signal: abort.signal });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const hits = nominatimHits(await resp.json());
+    if (searchAbort !== abort) return;
+    renderResults(hits);
     setSearchStatus(hits.length ? "" : t("addNothing"));
   } catch (err) {
     if (err.name === "AbortError") return;
@@ -1569,144 +1651,6 @@ function toast(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Guide: how to install the web app on a phone and how to use it.
-// [heading, [paragraphs]]; a paragraph that is an array is a numbered list.
-// ---------------------------------------------------------------------------
-
-const GUIDE = {
-  ru: [
-    ["Что это", ["«Тропа» строит пешеходный маршрут по городу на нужное число дней: самые известные места, кафе и рестораны по пути, порядок без лишней ходьбы. Всё бесплатно, регистрация не нужна."]],
-    ["Установить на iPhone", [[
-      "Открой адрес приложения в Safari (именно в Safari).",
-      "Нажми кнопку «Поделиться» — квадрат со стрелкой вверх внизу экрана.",
-      "Пролистай вниз и выбери «На экран „Домой“», затем «Добавить».",
-      "На экране появится значок «Тропа». Открывай приложение с него: оно запускается на весь экран, как обычное.",
-    ]]],
-    ["Установить на Android", [[
-      "Открой адрес приложения в Chrome.",
-      "Нажми меню ⋮ в правом верхнем углу.",
-      "Выбери «Установить приложение» или «Добавить на главный экран».",
-      "Значок «Тропа» появится среди приложений.",
-    ]]],
-    ["Построить маршрут", [
-      "Впиши город, выбери число дней и сколько часов в день у тебя на город. Интересы можно не выбирать — тогда будут самые известные места и еда по пути.",
-      "Если едешь из порта, с вокзала или из отеля за городом, впиши это место: дорога туда и обратно вычтется из времени.",
-      "Первый маршрут по новому городу строится 1–3 минуты: бесплатный сервер просыпается и собирает места. Готовый маршрут сохраняется в «Мои маршруты».",
-    ]],
-    ["Добавить своё место", [[
-      "На экране маршрута нажми «＋ Место».",
-      "Выбери день и найди место по названию: Лувр, Колизей, рынок, магазин.",
-      "Нажми на место, чтобы добавить его (можно несколько). Здесь же можно поменять часы на день.",
-      "Нажми «Перестроить маршрут». Твои места 📌 останутся в выбранном дне, остальное подберётся под оставшееся время.",
-    ], "Убрать место из маршрута: открой его карточку и нажми «Убрать из маршрута»."]],
-    ["В городе", [
-      "Карта показывает остановки дня по номерам. Кнопка с прицелом на карте включает твоё местоположение, а внизу видно, сколько идти до выбранной остановки.",
-      "«Маршрут в Google Maps» открывает навигацию до места. Нажми на остановку — откроется фото и описание из Википедии.",
-    ]],
-    ["Без интернета", [
-      "Сохранённые маршруты открываются без интернета. Кнопка «📥 Скачать карту» на экране маршрута сохраняет карту района на телефоне: можно хранить до 10 карт.",
-      "Перестроить маршрут или искать места можно только с интернетом.",
-    ]],
-    ["Поделиться", ["В настройках есть кнопка «📤 Поделиться приложением»: отправь ссылку друзьям в WhatsApp, Telegram или SMS."]],
-  ],
-  en: [
-    ["What it is", ["Tropa plans a walking route through a city for the days you have: the most famous places, cafés and restaurants on the way, in an order without extra walking. Free, no sign-up."]],
-    ["Install on iPhone", [[
-      "Open the app's address in Safari (it has to be Safari).",
-      "Tap the Share button — the square with an arrow at the bottom of the screen.",
-      "Scroll down, choose “Add to Home Screen”, then “Add”.",
-      "A Tropa icon appears on your home screen. Open the app from it: it runs full screen like any other app.",
-    ]]],
-    ["Install on Android", [[
-      "Open the app's address in Chrome.",
-      "Tap the ⋮ menu in the top corner.",
-      "Choose “Install app” or “Add to Home screen”.",
-      "The Tropa icon appears with your apps.",
-    ]]],
-    ["Build a route", [
-      "Enter a city, pick the number of days and how many hours a day you have. Interests are optional — without them you get the most famous places and food on the way.",
-      "Coming from a port, a station or a hotel out of town? Enter it: the trip there and back is taken out of your time.",
-      "The first route for a new city takes 1–3 minutes: the free server wakes up and collects places. Finished routes are saved under “My routes”.",
-    ]],
-    ["Add your own place", [[
-      "On the route screen tap “＋ Place”.",
-      "Pick a day and find a place by name: the Louvre, the Colosseum, a market, a shop.",
-      "Tap a place to add it (you can add several). You can change the hours per day here too.",
-      "Tap “Rebuild route”. Your places 📌 stay on the chosen day; the rest is fitted into the time left.",
-    ], "To remove a stop, open its card and tap “Remove from route”."]],
-    ["In the city", [
-      "The map shows the day's stops by number. The target button on the map turns on your location, and the bar at the bottom shows how far the selected stop is.",
-      "“Directions in Google Maps” opens navigation to the place. Tap a stop to see a photo and a Wikipedia description.",
-    ]],
-    ["Without internet", [
-      "Saved routes open without internet. “📥 Download map” on the route screen keeps the area's map on your phone: up to 10 maps.",
-      "Rebuilding a route and searching for places need the internet.",
-    ]],
-    ["Share", ["Settings has a “📤 Share the app” button: send the link to friends via WhatsApp, Telegram or SMS."]],
-  ],
-  he: [
-    ["מה זה", ["Tropa בונה מסלול הליכה בעיר למספר הימים שיש לך: המקומות המפורסמים ביותר, בתי קפה ומסעדות בדרך, בסדר בלי הליכה מיותרת. בחינם, בלי הרשמה."]],
-    ["התקנה ב-iPhone", [[
-      "פתח את כתובת האפליקציה ב-Safari (דווקא ב-Safari).",
-      "הקש על כפתור השיתוף — הריבוע עם החץ למעלה בתחתית המסך.",
-      "גלול למטה, בחר „הוסף למסך הבית” ואז „הוסף”.",
-      "הסמל של Tropa יופיע במסך הבית. פתח את האפליקציה ממנו: היא נפתחת במסך מלא כמו כל אפליקציה.",
-    ]]],
-    ["התקנה ב-Android", [[
-      "פתח את כתובת האפליקציה ב-Chrome.",
-      "הקש על התפריט ⋮ בפינה העליונה.",
-      "בחר „התקנת אפליקציה” או „הוספה למסך הבית”.",
-      "הסמל של Tropa יופיע בין האפליקציות.",
-    ]]],
-    ["בניית מסלול", [
-      "הזן עיר, בחר מספר ימים וכמה שעות ביום יש לך לעיר. תחומי עניין לא חובה — בלעדיהם יוצגו המקומות המפורסמים ואוכל בדרך.",
-      "יוצאים מנמל, מתחנה או ממלון מחוץ לעיר? הזן את המקום: הנסיעה הלוך וחזור תורד מהזמן.",
-      "המסלול הראשון בעיר חדשה נבנה תוך 1–3 דקות: השרת החינמי מתעורר ואוסף מקומות. מסלולים מוכנים נשמרים ב„המסלולים שלי”.",
-    ]],
-    ["הוספת מקום משלך", [[
-      "במסך המסלול הקש „＋ מקום”.",
-      "בחר יום וחפש מקום לפי שם: הלובר, הקולוסיאום, שוק, חנות.",
-      "הקש על מקום כדי להוסיף אותו (אפשר כמה). כאן אפשר גם לשנות את השעות ביום.",
-      "הקש „בנה מסלול מחדש”. המקומות שלך 📌 יישארו ביום שבחרת, והשאר יותאם לזמן שנותר.",
-    ], "כדי להסיר עצירה, פתח את הכרטיס שלה והקש „הסר מהמסלול”."]],
-    ["בעיר", [
-      "המפה מציגה את עצירות היום לפי מספרים. כפתור המיקום במפה מפעיל את המיקום שלך, והפס למטה מראה כמה ללכת עד העצירה שנבחרה.",
-      "„ניווט ב-Google Maps” פותח ניווט אל המקום. הקש על עצירה כדי לראות תמונה ותיאור מוויקיפדיה.",
-    ]],
-    ["בלי אינטרנט", [
-      "מסלולים שמורים נפתחים בלי אינטרנט. „📥 הורד מפה” במסך המסלול שומר את מפת האזור בטלפון: עד 10 מפות.",
-      "בנייה מחדש של מסלול וחיפוש מקומות דורשים אינטרנט.",
-    ]],
-    ["שיתוף", ["בהגדרות יש כפתור „📤 שיתוף האפליקציה”: שלח את הקישור לחברים בוואטסאפ, בטלגרם או ב-SMS."]],
-  ],
-};
-
-function renderGuide() {
-  const box = $("guide-body");
-  box.replaceChildren();
-  // The address to type on another phone: the one this page was opened from
-  box.append(el("div", "addr", location.origin.replace(/^https?:\/\//, "")));
-  for (const [heading, parts] of GUIDE[lang] ?? GUIDE.en) {
-    const section = el("section");
-    section.append(el("h2", null, heading));
-    for (const part of parts) {
-      if (Array.isArray(part)) {
-        const list = el("ol");
-        for (const item of part) list.append(el("li", null, item));
-        section.append(list);
-      } else {
-        section.append(el("p", null, part));
-      }
-    }
-    box.append(section);
-  }
-  const share = el("button", "btn primary", t("shareButton"));
-  share.type = "button";
-  share.addEventListener("click", shareApp);
-  box.append(share);
-}
-
-// ---------------------------------------------------------------------------
 // Start
 // ---------------------------------------------------------------------------
 
@@ -1729,12 +1673,18 @@ $("add-close").addEventListener("click", closeAddSheet);
 $("add-backdrop").addEventListener("click", closeAddSheet);
 $("add-rebuild").addEventListener("click", rebuildFromDraft);
 $("add-q").addEventListener("input", onSearchInput);
+$("add-q").addEventListener("keydown", (e) => {
+  const q = e.target.value.trim();
+  if (e.key !== "Enter" || q.length < 2) return;
+  clearTimeout(searchTimer);
+  searchOnMap(q);
+});
 $("add-hours").addEventListener("input", (e) => {
   draft.hours = Number(e.target.value);
   renderAddHours();
   renderRebuildButton();
 });
-$("btn-guide").addEventListener("click", () => { renderGuide(); show("guide"); });
+$("btn-guide").addEventListener("click", () => { renderGuide(); show("guide"); window.scrollTo(0, 0); });
 $("btn-guide-back").addEventListener("click", () => history.back());
 $("btn-share").addEventListener("click", shareApp);
 $("btn-share-form").addEventListener("click", shareApp);

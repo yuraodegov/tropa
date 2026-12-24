@@ -21,7 +21,7 @@
   <!-- MapLibre GL JS: web version of the same map engine the Android app uses -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
   <!-- ?v= changes with every release: a new file name, so no browser serves an old copy -->
-  <link rel="stylesheet" href="/style.css?v=12">
+  <link rel="stylesheet" href="/style.css?v=13">
 </head>
 <body>
   <!-- Texts come from STRINGS in app.js: data-i18n="key" fills textContent -->
@@ -128,7 +128,7 @@
     </main>
   </section>
 
-  <!-- Guide: install on the phone + how to use; texts from GUIDE in app.js -->
+  <!-- Guide: install on the phone + how to use; texts and pictures from guide.js -->
   <section id="view-guide" class="view" hidden>
     <header class="bar">
       <button id="btn-guide-back" class="icon-btn back" data-i18n-label="back">←</button>
@@ -234,6 +234,7 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="/app.js?v=12"></script>
+  <script src="/guide.js?v=13"></script>
+  <script src="/app.js?v=13"></script>
 </body>
 </html>
