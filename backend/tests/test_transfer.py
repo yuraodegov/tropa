@@ -51,7 +51,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setenv("CACHE_DIR", str(tmp_path))
     monkeypatch.setenv("PLANNER", "rule")
 
-    async def geo(http, name, any_place=False):
+    async def geo(http, name, any_place=False, near=None):
         return (CIVITAVECCHIA if any_place else ROME) + (name,)
 
     async def places(http, lat, lon):

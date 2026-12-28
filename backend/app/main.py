@@ -16,14 +16,15 @@ from fastapi.staticfiles import StaticFiles
 
 from .cache import FOREVER_S, cache_get, cache_put
 from .geo import haversine_m
-from .models import Place, PlanRequest, PlanResponse, SearchHit, Transfer
+from .geo import walk_estimate
+from .models import Day, Place, PlanRequest, PlanResponse, SearchHit, Stop, Transfer
 from .seed import find_by_name, find_by_point, load_seeds, seed_places
 from .placeinfo import QID_RE, InfoUnavailable, NoInfo, fetch_place_info
 from .places import (OVERPASS_URLS, RADIUS_M, CityNotFound, GeocoderUnavailable,
                      PlacesUnavailable, RegionTooLarge, fetch_city_places, geocode_city,
                      search_map)
 from .planners import PlannerError, make_planner
-from .planners.rule import best_route, day_minutes, wants_shopping
+from .planners.rule import NOTES, best_route, day_minutes, wants_shopping
 from .shopping import ShopsUnavailable, fetch_shops
 from .walking import PathsUnavailable, apply_legs, day_key, fetch_day_legs
 from .transfer import StartTooFar, drive_estimate, one_way_minutes, walk_hours
@@ -129,11 +130,8 @@ async def plan(req: PlanRequest) -> PlanResponse:
         log.info("geocode %s -> %.4f,%.4f%s (%.1fs)", req.city, lat, lon,
                  " [cache]" if cached_geo else "", time.monotonic() - t0)
 
-        transfer = None
-        if req.start and req.start.strip():
-            # Before the slow places fetch: a typo in the port name fails fast
-            transfer = await get_transfer(http, req, lat, lon)
-            req = req.model_copy(update={"hours": transfer.walk_hours})
+        # Before the slow places fetch: a typo in the start name fails fast
+        req, transfer, base = await start_point(http, req, lat, lon)
 
         places, source, warnings = await load_places(http, req.city, lat, lon)
         log.info("places: %d candidates [%s] (%.1fs)", len(places), source,
@@ -148,7 +146,7 @@ async def plan(req: PlanRequest) -> PlanResponse:
     # Copies: the cached list stays language-neutral for other requests.
     places = [p.model_copy(update={"name": p.tags.get(f"name:{req.lang}") or p.name})
               for p in places]
-    places = with_pins(places, req)
+    places = [*with_pins(places, req), *base]
 
     try:
         days = await planner.plan(req, places)
@@ -157,6 +155,7 @@ async def plan(req: PlanRequest) -> PlanResponse:
     if not days:
         raise api_error(502, "empty_plan", f"{planner.name}: returned an empty itinerary")
     log.info("plan[%s]: %d days (%.1fs total)", planner.name, len(days), time.monotonic() - t0)
+    days = with_base(days, base, req.lang)
     days, paths_ok = await with_walking_paths(days)
     warnings = [*warnings, *(["paths_unavailable"] if not paths_ok else []),
                 *(["pinned_over_time"] if pins_over_time(req) else [])]
@@ -200,23 +199,79 @@ def pins_over_time(req: PlanRequest) -> bool:
 MIN_WALK_HOURS = 1.5
 
 
-async def get_transfer(http: httpx.AsyncClient, req: PlanRequest,
-                       city_lat: float, city_lon: float) -> Transfer:
-    """Geocode the start point, estimate the drive, work out the hours left."""
-    start = req.start.strip()
-    geo_key = f"geo_any_v1_{start}"
+# A start point this close to the center is where you stay (a hotel in town): the walk
+# starts and ends there. Farther away (a cruise port, a hotel out of town) it is a
+# transfer by car or train, taken out of the time in the city.
+BASE_MAX_M = 4000
+
+
+async def start_point(http: httpx.AsyncClient, req: PlanRequest, lat: float,
+                      lon: float) -> tuple[PlanRequest, Transfer | None, list[Place]]:
+    """(request with the hours left, transfer or None, base places: [] or [start, end?])."""
+    if not (req.start and req.start.strip()):
+        return req, None, []
+    s_lat, s_lon = await locate_start(http, req.start.strip(), lat, lon)
+    if haversine_m(lat, lon, s_lat, s_lon) > BASE_MAX_M:
+        transfer = await get_transfer(http, req, lat, lon, s_lat, s_lon)
+        return req.model_copy(update={"hours": transfer.walk_hours}), transfer, []
+    name = req.start.strip()
+    base = [Place(id="base/start", name=name, category="start", lat=s_lat, lon=s_lon)]
+    if req.return_to_start:
+        base.append(Place(id="base/end", name=name, category="start", lat=s_lat, lon=s_lon))
+    # Walking to the center and back comes out of the day's time
+    _, minutes = walk_estimate(s_lat, s_lon, lat, lon)
+    spent_h = minutes * (2 if req.return_to_start else 1) / 60
+    log.info("base %s: %.1f km from the center", name, haversine_m(lat, lon, s_lat, s_lon) / 1000)
+    return req.model_copy(update={"hours": max(MIN_WALK_HOURS, req.hours - spent_h)}), None, base
+
+
+async def locate_start(http: httpx.AsyncClient, start: str, lat: float,
+                       lon: float) -> tuple[float, float]:
+    """Coordinates of the start point, looked up near the city first."""
+    geo_key = f"geo_any_v2_{start}_{lat:.1f}_{lon:.1f}"
     cached = cache_get(geo_key)
     if cached:
-        s_lat, s_lon = cached
-    else:
-        try:
-            s_lat, s_lon, _ = await geocode_city(http, start, any_place=True)
-        except CityNotFound:
-            raise api_error(404, "start_not_found", f"Start point not found: {start}") from None
-        except GeocoderUnavailable as e:
-            raise api_error(503, "geocoder_down", f"Geocoding service unavailable: {e}") from e
-        cache_put(geo_key, [s_lat, s_lon])
+        return cached[0], cached[1]
+    try:
+        s_lat, s_lon, _ = await geocode_city(http, start, any_place=True, near=(lat, lon))
+    except CityNotFound:
+        raise api_error(404, "start_not_found", f"Start point not found: {start}") from None
+    except GeocoderUnavailable as e:
+        raise api_error(503, "geocoder_down", f"Geocoding service unavailable: {e}") from e
+    cache_put(geo_key, [s_lat, s_lon])
+    return s_lat, s_lon
 
+
+def with_base(days: list[Day], base: list[Place], lang: str) -> list[Day]:
+    """Every day starts at the base (and ends there, if asked). The rule planner already
+    puts it there; LLM planners do not know about it, so it is added here."""
+    if not base:
+        return days
+    text = NOTES.get(lang, NOTES["en"])
+    start, end = base[0], (base[1] if len(base) > 1 else None)
+    out = []
+    for day in days:
+        stops = list(day.stops)
+        if stops and stops[0].place.id != start.id:
+            stops.insert(0, Stop(place=start, note=text["base_start"]))
+        if end and stops[-1].place.id != end.id:
+            stops.append(Stop(place=end, note=text["base_end"]))
+        # Walks to and from the base are new: estimate them (real paths come next)
+        for i in range(1, len(stops)):
+            if stops[i].walk_from_prev_m == 0:
+                a, b = stops[i - 1].place, stops[i].place
+                m, minutes = walk_estimate(a.lat, a.lon, b.lat, b.lon)
+                stops[i] = stops[i].model_copy(update={"walk_from_prev_m": m,
+                                                       "walk_from_prev_min": minutes})
+        total = sum(st.walk_from_prev_m for st in stops)
+        out.append(day.model_copy(update={"stops": stops, "total_walk_km": round(total / 1000, 1)}))
+    return out
+
+
+async def get_transfer(http: httpx.AsyncClient, req: PlanRequest, city_lat: float,
+                       city_lon: float, s_lat: float, s_lon: float) -> Transfer:
+    """Estimate the drive from the start point, work out the hours left."""
+    start = req.start.strip()
     drive_key = f"drive_v1_{s_lat:.3f}_{s_lon:.3f}_{city_lat:.3f}_{city_lon:.3f}"
     cached = cache_get(drive_key, ttl_s=30 * 24 * 3600)
     if cached:
@@ -349,6 +404,34 @@ async def search_place(q: str, city: str, lat: float, lon: float,
             continue
         hits.append(SearchHit(place=place, subtitle=subtitle, source="map"))
     return hits
+
+
+# Short map links (maps.app.goo.gl/..., maps.apple/p/...) hide the place in a redirect.
+# A browser cannot follow it (no CORS), so the server does and returns where it ends.
+LINK_HOSTS = {"maps.app.goo.gl", "goo.gl", "g.co", "maps.google.com", "www.google.com",
+              "google.com", "maps.apple.com", "maps.apple"}
+
+
+@app.get("/resolve-link")
+async def resolve_link(u: str) -> dict:
+    """Final URL of a short map link; the app reads the coordinates from it."""
+    try:
+        url = httpx.URL(u.strip())
+    except (httpx.InvalidURL, ValueError) as e:
+        raise api_error(422, "bad_link", "Not a link") from e
+    if url.scheme not in ("http", "https") or url.host not in LINK_HOSTS:
+        raise api_error(422, "bad_link", "Only Google Maps and Apple Maps links")
+    async with httpx.AsyncClient(headers={"User-Agent": "Mozilla/5.0 (compatible; Tropa)"},
+                                 follow_redirects=True, max_redirects=6, timeout=10) as http:
+        try:
+            resp = await http.get(url)
+        except httpx.HTTPError as e:
+            raise api_error(503, "link_down", f"Link not reachable: {type(e).__name__}") from e
+    final = resp.url
+    # In Europe Google stops at a cookie consent page; the place is in "continue"
+    if final.host == "consent.google.com" and final.params.get("continue"):
+        return {"url": final.params["continue"]}
+    return {"url": str(final)}
 
 
 # Offline maps: the web app saves the tiles of a plan's area on the phone.

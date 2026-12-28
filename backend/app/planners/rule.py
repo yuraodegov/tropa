@@ -93,6 +93,8 @@ NOTES = {
         "title": "День {n}: {a} и окрестности",
         "cuisine": "Кухня: {c}.",
         "pinned": "Ты добавил это место сам.",
+        "base_start": "Отсюда начинается день.",
+        "base_end": "Сюда возвращаешься в конце дня.",
         # Empty = the app's category label ("Market") already says it all
         "shop_mall": "",
         "shop_department": "",
@@ -115,6 +117,8 @@ NOTES = {
         "title": "Day {n}: {a} and around",
         "cuisine": "Cuisine: {c}.",
         "pinned": "You added this place.",
+        "base_start": "The day starts here.",
+        "base_end": "Back here at the end of the day.",
         "shop_mall": "",
         "shop_department": "",
         "shop_market": "",
@@ -136,6 +140,8 @@ NOTES = {
         "title": "יום {n}: {a} והסביבה",
         "cuisine": "מטבח: {c}.",
         "pinned": "הוספת את המקום הזה בעצמך.",
+        "base_start": "כאן מתחיל היום.",
+        "base_end": "חוזרים לכאן בסוף היום.",
         "shop_mall": "",
         "shop_department": "",
         "shop_market": "",
@@ -671,7 +677,9 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
     pinned_ids = frozenset(p.id for ps in pins.values() for p in ps)
     # Pinned places are placed by hand: keep them out of the automatic picks
     free = [p for p in places if p.id not in pinned_ids]
-    sights = [p for p in free if p.category not in FOOD and p.category != "shop"]
+    sights = [p for p in free if p.category not in FOOD and p.category not in ("shop", "start")]
+    base = next((p for p in places if p.id == "base/start"), None)
+    base_end = next((p for p in places if p.id == "base/end"), None)
     food = [p for p in free if p.category in FOOD]
     shops = [p for p in free if p.category == "shop"] if wants_shopping(req.interests) else []
     hours = req.hours or DEFAULT_HOURS
@@ -706,16 +714,34 @@ def build_raw_days(req: PlanRequest, places: list[Place]) -> list[dict]:
     routes = plan_sight_days(ranked, req.days, hours, with_meals, pins, reserved)
     if n_shops:
         routes = [add_shops(r, shops, used_shops, n_shops) if r else r for r in routes]
+    if base:
+        # Start each day at the end of its walk that is closer to where you stay
+        routes = [r[::-1] if len(r) > 1 and _dist(base, r[-1]) < _dist(base, r[0]) else r
+                  for r in routes]
     for n, route in enumerate(r for r in routes if r):
         # Title names the day's most important sight, not the first stop.
         # A pinned place with no fame data still wins: it is what the day is about.
-        title_place = max(route, key=lambda p: (p.id in pinned_ids, p.category != "shop",
+        # A point the traveller marked by hand ("My point") does not name the day
+        title_place = max(route, key=lambda p: (p.id in pinned_ids and p.category != "custom",
+                                                p.category not in ("shop", "custom"),
                                                 score(p, req.interests)))
         raw_days.append({"day": n + 1,
                          "title": text["title"].format(n=n + 1, a=title_place.name),
-                         "stops": sights_day(route, food, used, text, req.lang, meals,
-                                             pinned_ids)})
+                         "stops": with_base_stops(sights_day(route, food, used, text, req.lang,
+                                                             meals, pinned_ids),
+                                                  base, base_end, text)})
     return raw_days
+
+
+def with_base_stops(stops: list[dict], base: Place | None, base_end: Place | None,
+                    text: dict) -> list[dict]:
+    """The day starts (and ends) where the traveller stays."""
+    if base is None:
+        return stops
+    out = [{"id": base.id, "note": text["base_start"]}, *stops]
+    if base_end is not None:
+        out.append({"id": base_end.id, "note": text["base_end"]})
+    return out
 
 
 class RulePlanner:

@@ -45,6 +45,29 @@ estimated and taken out of the time in the city.
 9. **Validate and measure.** Unknown ids are dropped, walking distances and minutes
    are computed by code.
 
+### Where you stay: a hotel in town
+
+"Coming from" (`start`) is looked up **near the city first** (Nominatim `viewbox` ±0.5°,
+Photon location bias), then anywhere. Then:
+
+- **≤ 4 km from the center** — it is where you stay: every day starts at it (`base/start`,
+  category `start`, 🏨) and, with `return_to_start`, ends there (`base/end`). The rule planner
+  turns each day's walk so it begins at the end closer to the hotel; for LLM planners the
+  stops are added afterwards. Walking to the center and back comes out of the hours.
+- **farther** — a transfer (port, station, hotel out of town), as before.
+
+### Adding a place: any way you have it
+
+"＋ Place" takes a name or an address (city list, then the map), and also:
+- **Google Maps / Apple Maps links** — the place point `!3d…!4d…`, `?q=lat,lon`, `ll=`, `@lat,lon`;
+  short links (`maps.app.goo.gl/…`, `maps.apple/p/…`) are followed by `GET /resolve-link`
+  (only map hosts; Google's cookie-consent page is skipped via its `continue` parameter);
+  a link with only a name searches that name;
+- **coordinates** `37.9715, 23.7257`;
+- **📍 Where I am now** (GPS) and **🗺 Pick on the map** (tap the spot).
+Such points are category `custom` (📍) and never name the day. A website link gets a hint on
+how to copy a map link instead.
+
 ### Walk guidance (works offline)
 
 When a plan is built, every day gets **real walking paths and turns** between its stops

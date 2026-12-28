@@ -32,12 +32,13 @@ const WALK_SPEED_M_PER_MIN = 80;
 const COLOR_SIGHT = "#2E7D32";
 const COLOR_FOOD = "#E65100";
 const COLOR_SHOP = "#8E24AA";
+const COLOR_BASE = "#455A64";
 
 // key = word the backend understands (INTEREST_CATEGORIES in rule.py)
 const INTERESTS = ["history", "art", "food", "nature", "views", "shopping"];
 const CATEGORY_EMOJI = {
   sight: "🏛", museum: "🖼", viewpoint: "🔭", park: "🌳", restaurant: "🍝", cafe: "☕",
-  shop: "🛍",
+  shop: "🛍", start: "🏨", custom: "📍",
 };
 
 // ---------------------------------------------------------------------------
@@ -89,7 +90,7 @@ const STRINGS = {
     cityHours: "Время в городе: {n} ч", start: "Откуда едешь (необязательно)",
     startPh: "Например: Civitavecchia",
     hoursHint: "Сколько часов у тебя на город за день. Под это время подбираются места и еда: на 5 часов — обед и кофе, на 8+ — ещё завтрак и ужин.",
-    startHint: "Порт, вокзал или отель за городом. Дорога туда и обратно посчитается и вычтется из времени в городе. Пусто — гуляешь прямо из центра.", returnBack: "Вернуться обратно к отправлению",
+    startHint: "Гостиница в городе — каждый день начнётся и закончится у неё. Порт, вокзал или отель за городом — дорога туда и обратно вычтется из времени в городе. Пусто — гуляешь прямо из центра.", returnBack: "Вернуться обратно к отправлению",
     t_title: "🚆 Дорога: {from} → {city}", t_drive: "{km} км · на машине ~{min} мин",
     t_plan: "В плане заложено ~{min} мин в одну сторону: запас на поезд, ожидание, пробки.",
     t_back: "Обратно столько же, плюс 30 мин запаса, чтобы не опоздать.",
@@ -129,7 +130,14 @@ const STRINGS = {
     w_food: "Кафе и рестораны сейчас не загрузились, поэтому в маршруте только достопримечательности. Попробуй построить его ещё раз позже.", credit: "Фото и текст: Википедия, лицензия CC BY-SA",
     c_shop: "Магазин",
     addShort: "＋ Место", addTitle: "Добавить место",
-    addHint: "Найди место по названию: Лувр, Эйфелева башня, рынок, магазин. Добавленные места 📌 всегда останутся в выбранном дне, а остальное подстроится под время.",
+    addHint: "Название (Лувр, рынок), адрес, ссылка из Google Maps или Apple Maps, координаты — или кнопки ниже. Добавленные места 📌 всегда останутся в выбранном дне, а остальное подстроится под время.",
+    addHere: "📍 Где я сейчас", addOnMap: "🗺 Указать на карте", c_start: "Старт и финиш", c_custom: "Своя точка",
+    pickHint: "Нажми на карту там, где это место", pointName: "Как назвать это место?",
+    pointDefault: "Моя точка", hereDefault: "Моё место",
+    linkWebsite: "Это ссылка на сайт, а не на карту. Открой место в Google Maps → «Поделиться» → «Копировать ссылку» и вставь сюда.",
+    linkNoPlace: "В этой ссылке нет координат места. Открой место в Google Maps и скопируй ссылку из «Поделиться».",
+    linkFar: "Это место в {km} км от города — далеко для прогулки.",
+    fromLink: "из ссылки", fromCoords: "координаты", noGps: "Не удалось узнать, где ты. Разреши геопозицию для Safari в настройках.",
     addWhichDay: "В какой день", addSearchPh: "Название места",
     addSearching: "Ищу…", addNothing: "Ничего не нашлось. Попробуй по-английски или на местном языке.",
     addMapSearch: "🔎 Искать «{q}» на карте", addTryMap: "В списке города нет. Поищи на карте:",
@@ -184,7 +192,7 @@ const STRINGS = {
     cityHours: "Time in the city: {n} h", start: "Coming from (optional)",
     startPh: "E.g. Civitavecchia",
     hoursHint: "How many hours you have for the city per day. Places and meals are picked to fit: 5 hours gets lunch and coffee, 8+ adds breakfast and dinner.",
-    startHint: "A port, a station or a hotel out of town. The trip there and back is estimated and taken out of the time in the city. Leave empty to start in the center.", returnBack: "Return to the start point",
+    startHint: "A hotel in town: every day starts and ends there. A port, a station or a hotel out of town: the trip there and back is taken out of the time in the city. Leave empty to start in the center.", returnBack: "Return to the start point",
     t_title: "🚆 Transfer: {from} → {city}", t_drive: "{km} km · ~{min} min by car",
     t_plan: "The plan reserves ~{min} min each way: margin for trains, waiting, traffic.",
     t_back: "Same way back, plus 30 min so you are not late.",
@@ -224,7 +232,14 @@ const STRINGS = {
     w_food: "Cafés and restaurants didn't load right now, so this route has sights only. Try building it again later.", credit: "Photo and text: Wikipedia, CC BY-SA",
     c_shop: "Shop",
     addShort: "＋ Place", addTitle: "Add a place",
-    addHint: "Find a place by name: the Louvre, the Eiffel Tower, a market, a shop. Places you add 📌 always stay on the day you choose; the rest of the day adjusts to the time.",
+    addHint: "A name (the Louvre, a market), an address, a Google Maps or Apple Maps link, coordinates — or the buttons below. Places you add 📌 always stay on the day you choose; the rest of the day adjusts to the time.",
+    addHere: "📍 Where I am now", addOnMap: "🗺 Pick on the map", c_start: "Start and finish", c_custom: "My point",
+    pickHint: "Tap the map where the place is", pointName: "What to call this place?",
+    pointDefault: "My point", hereDefault: "My place",
+    linkWebsite: "This is a website link, not a map link. Open the place in Google Maps → Share → Copy link, and paste it here.",
+    linkNoPlace: "This link has no coordinates of a place. Open the place in Google Maps and copy the link from Share.",
+    linkFar: "This place is {km} km from the city — too far for a walk.",
+    fromLink: "from the link", fromCoords: "coordinates", noGps: "Couldn't get your location. Allow location for Safari in Settings.",
     addWhichDay: "Which day", addSearchPh: "Place name",
     addSearching: "Searching…", addNothing: "Nothing found. Try English or the local language.",
     addMapSearch: "🔎 Search the map for “{q}”", addTryMap: "Not in the city list. Search the map:",
@@ -280,7 +295,7 @@ const STRINGS = {
     cityHours: "זמן בעיר: {n} שע׳", start: "יוצאים מ־ (לא חובה)",
     startPh: "למשל: Civitavecchia",
     hoursHint: "כמה שעות יש לך לעיר ביום. המקומות והארוחות נבחרים לפי הזמן: ל-5 שעות ארוחת צהריים וקפה, ל-8 ומעלה גם בוקר וערב.",
-    startHint: "נמל, תחנה או מלון מחוץ לעיר. הנסיעה הלוך וחזור תחושב ותורד מהזמן בעיר. ריק — מתחילים במרכז.", returnBack: "חזרה לנקודת היציאה",
+    startHint: "מלון בעיר — כל יום יתחיל ויסתיים בו. נמל, תחנה או מלון מחוץ לעיר — הנסיעה הלוך וחזור תורד מהזמן בעיר. ריק — מתחילים במרכז.", returnBack: "חזרה לנקודת היציאה",
     t_title: "🚆 נסיעה: {from} ← {city}", t_drive: "{km} ק״מ · כ-{min} דק׳ ברכב",
     t_plan: "בתוכנית שמורות כ-{min} דק׳ לכל כיוון: מרווח לרכבת, המתנה ופקקים.",
     t_back: "חזרה באותו זמן, ועוד 30 דק׳ כדי לא לאחר.",
@@ -320,7 +335,14 @@ const STRINGS = {
     w_food: "בתי הקפה והמסעדות לא נטענו כרגע, ולכן המסלול כולל רק אתרים. נסה לבנות אותו שוב מאוחר יותר.", credit: "תמונה וטקסט: ויקיפדיה, רישיון CC BY-SA",
     c_shop: "חנות",
     addShort: "＋ מקום", addTitle: "הוספת מקום",
-    addHint: "חפש מקום לפי שם: הלובר, מגדל אייפל, שוק, חנות. מקומות שהוספת 📌 תמיד יישארו ביום שבחרת, ושאר היום יותאם לזמן.",
+    addHint: "שם (הלובר, שוק), כתובת, קישור מ-Google Maps או Apple Maps, קואורדינטות — או הכפתורים למטה. מקומות שהוספת 📌 תמיד יישארו ביום שבחרת, ושאר היום יותאם לזמן.",
+    addHere: "📍 איפה אני עכשיו", addOnMap: "🗺 סימון על המפה", c_start: "התחלה וסיום", c_custom: "נקודה שלי",
+    pickHint: "הקש על המפה במקום הנכון", pointName: "איך לקרוא למקום הזה?",
+    pointDefault: "הנקודה שלי", hereDefault: "המקום שלי",
+    linkWebsite: "זה קישור לאתר, לא למפה. פתח את המקום ב-Google Maps ← שיתוף ← העתקת קישור, והדבק כאן.",
+    linkNoPlace: "בקישור הזה אין קואורדינטות של מקום. פתח את המקום ב-Google Maps והעתק את הקישור משיתוף.",
+    linkFar: "המקום הזה נמצא {km} ק״מ מהעיר — רחוק מדי להליכה.",
+    fromLink: "מהקישור", fromCoords: "קואורדינטות", noGps: "לא הצלחנו לקבל את המיקום. אפשר מיקום ל-Safari בהגדרות.",
     addWhichDay: "באיזה יום", addSearchPh: "שם המקום",
     addSearching: "מחפש…", addNothing: "לא נמצא דבר. נסה באנגלית או בשפה המקומית.",
     addMapSearch: "🔎 חיפוש „{q}” במפה", addTryMap: "לא נמצא ברשימת העיר. אפשר לחפש במפה:",
@@ -421,6 +443,7 @@ function categoryLabel(place) {
 
 /** Marker / badge colour: green sights, orange food, purple shops. */
 function stopColor(place) {
+  if (place.category === "start") return COLOR_BASE;
   if (isFood(place)) return COLOR_FOOD;
   return isShop(place) ? COLOR_SHOP : COLOR_SIGHT;
 }
@@ -1033,7 +1056,8 @@ function renderList() {
     const category = CATEGORY_EMOJI[stop.place.category] ? stop.place.category : "sight";
     const card = el("div", "card" + (i === state.focused ? " on" : ""));
     card.id = `stop-${i}`;
-    const badgeKind = isFood(stop.place) ? " food" : (isShop(stop.place) ? " shop" : "");
+    const badgeKind = stop.place.category === "start" ? " start"
+      : isFood(stop.place) ? " food" : (isShop(stop.place) ? " shop" : "");
     card.append(el("div", "badge" + badgeKind, String(i + 1)));
 
     const body = el("div");
@@ -1219,6 +1243,7 @@ function ensureMap() {
     });
     // A tap on the map (not on a stop) opens it over the whole screen
     map.on("click", (e) => {
+      if (picking) { pickedOnMap(e.lngLat); return; }
       if ($("view-plan").classList.contains("full")) return;
       if (!map.queryRenderedFeatures(e.point, { layers: ["stop-circles"] }).length) setFull(true);
     });
@@ -1652,15 +1677,18 @@ function openSheet(stop) {
   if (isFood(place)) links.append(linkButton(t("openGmaps"), gmapsSearchUrl(place)));
   if (isShop(place)) links.append(linkButton(t("openGmapsShop"), gmapsSearchUrl(place)));
 
-  // Remove this stop and rebuild (needs the server; the button says what it does)
-  const remove = el("button", "btn danger small", t("removeStop"));
-  remove.type = "button";
-  remove.addEventListener("click", () => {
-    if (!confirm(t("removeConfirm", { name: place.name }))) return;
-    closeSheet();
-    removeStop(place.id);
-  });
-  links.append(remove);
+  // Remove this stop and rebuild (needs the server; the button says what it does).
+  // The hotel is not a stop to remove: it comes from "Coming from" on the form.
+  if (place.category !== "start") {
+    const remove = el("button", "btn danger small", t("removeStop"));
+    remove.type = "button";
+    remove.addEventListener("click", () => {
+      if (!confirm(t("removeConfirm", { name: place.name }))) return;
+      closeSheet();
+      removeStop(place.id);
+    });
+    links.append(remove);
+  }
 
   const extract = $("sheet-extract");
   const qid = place.tags?.wikidata;
@@ -1673,7 +1701,8 @@ function openSheet(stop) {
     });
   } else {
     // Restaurants and cafes rarely have Wikipedia pages: Google Maps link covers them
-    extract.textContent = isFood(place) || isShop(place) ? "" : t("noInfo");
+    extract.textContent = isFood(place) || isShop(place) || ["start", "custom"].includes(place.category)
+      ? "" : t("noInfo");
     extract.className = "extract muted";
   }
 
@@ -1752,11 +1781,13 @@ const draft = { day: 1, hours: 8, pinned: [] };
 let searchTimer = null;
 let searchAbort = null;
 
-function openAddSheet() {
+function openAddSheet(keepDraft = false) {
   const req = planRequest(state.plan);
-  draft.day = state.dayIndex + 1;
-  draft.hours = req.hours;
-  draft.pinned = (req.pinned ?? []).map((p) => ({ day: p.day, place: p.place }));
+  if (keepDraft !== true) {
+    draft.day = state.dayIndex + 1;
+    draft.hours = req.hours;
+    draft.pinned = (req.pinned ?? []).map((p) => ({ day: p.day, place: p.place }));
+  }
   $("add-q").value = "";
   $("add-results").replaceChildren();
   setSearchStatus("");
@@ -1831,6 +1862,12 @@ function setSearchStatus(text) {
 function onSearchInput() {
   clearTimeout(searchTimer);
   const q = $("add-q").value.trim();
+  // A link or coordinates: read the place from it, no name search
+  if (/^https?:\/\//i.test(q) || parseCoords(q)) {
+    searchAbort?.abort();
+    searchTimer = setTimeout(() => placeFromText(q), 150);
+    return;
+  }
   if (q.length < SEARCH_MIN_CHARS) {
     searchAbort?.abort();
     $("add-results").replaceChildren();
@@ -1866,6 +1903,147 @@ async function searchPlaces(q) {
     setSearchStatus(t("addTryMap"));
     offerMapSearch(q);
   }
+}
+
+
+// --- Places from links, coordinates, my position or a tap on the map ---------
+
+const SHORT_LINK_HOSTS = ["maps.app.goo.gl", "goo.gl", "g.co", "maps.apple"];
+const MAX_POINT_KM = 50;   // farther than this from the city is another trip
+
+/** "37.9715, 23.7257" (also with a space or ";") -> {lat, lon}. */
+function parseCoords(text) {
+  const m = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(text);
+  if (!m) return null;
+  const lat = Number(m[1]), lon = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+}
+
+/** Google Maps / Apple Maps link -> {lat, lon, name?}; null when it holds no place. */
+function parseMapLink(href) {
+  let url;
+  try { url = new URL(href); } catch { return null; }
+  const text = decodeURIComponent(url.href.replace(/\+/g, " "));
+  const name = (/\/maps\/place\/([^/@]+)/.exec(text)?.[1] ?? url.searchParams.get("q") ?? "")
+    .replace(/\+/g, " ").trim();
+  const asName = name && !parseCoords(name) ? name : "";
+  // !3d!4d = the place itself; @lat,lon = only where the map was looking
+  const exact = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(text);
+  if (exact) return { lat: Number(exact[1]), lon: Number(exact[2]), name: asName };
+  for (const key of ["ll", "q", "query", "destination", "daddr", "coordinate", "sll", "center"]) {
+    const c = parseCoords(url.searchParams.get(key) ?? "");
+    if (c) return { ...c, name: key === "q" ? "" : asName };
+  }
+  const at = /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(text);
+  if (at) return { lat: Number(at[1]), lon: Number(at[2]), name: asName };
+  return null;
+}
+
+/** One result row for a point; the user taps it to add, like any search result. */
+function pointHit(lat, lon, name, subtitle) {
+  return {
+    place: { id: `pt/${lat.toFixed(5)},${lon.toFixed(5)}`, name, category: "custom",
+      lat, lon, tags: {}, popularity: 0 },
+    subtitle, source: "map",
+  };
+}
+
+function tooFar(lat, lon) {
+  const km = haversineM(lat, lon, state.plan.center_lat, state.plan.center_lon) / 1000;
+  if (km <= MAX_POINT_KM) return false;
+  setSearchStatus(t("linkFar", { km: Math.round(km) }));
+  $("add-results").replaceChildren();
+  return true;
+}
+
+async function placeFromText(q) {
+  const coords = parseCoords(q);
+  if (coords) {
+    if (tooFar(coords.lat, coords.lon)) return;
+    renderResults([pointHit(coords.lat, coords.lon, t("pointDefault"), t("fromCoords"))]);
+    setSearchStatus("");
+    return;
+  }
+  let href = q;
+  let host = "";
+  try { host = new URL(q).host; } catch { /* not a URL */ }
+  if (SHORT_LINK_HOSTS.includes(host)) {
+    // A short link hides the place behind a redirect: the server follows it
+    setSearchStatus(t("addSearching"));
+    try {
+      const resp = await fetch(`/resolve-link?${new URLSearchParams({ u: q })}`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      href = (await resp.json()).url;
+    } catch {
+      setSearchStatus(navigator.onLine ? t("addSearchFail") : t("addOffline"));
+      return;
+    }
+  }
+  const found = parseMapLink(href);
+  // A map link with only a name in it (…/maps?q=Lithos+Psiri): search that name
+  const named = !found && (/\/maps\/place\/([^/@]+)/.exec(href)?.[1]
+    ?? new URL(href).searchParams.get("q"));
+  if (named) {
+    const name = decodeURIComponent(named).replace(/\+/g, " ").trim();
+    $("add-q").value = name;
+    searchPlaces(name);
+    return;
+  }
+  if (!found) {
+    const isMap = /google\.|apple\.|goo\.gl|maps\./i.test(new URL(href).host);
+    setSearchStatus(t(isMap ? "linkNoPlace" : "linkWebsite"));
+    $("add-results").replaceChildren();
+    return;
+  }
+  if (tooFar(found.lat, found.lon)) return;
+  renderResults([pointHit(found.lat, found.lon, found.name || t("pointDefault"), t("fromLink"))]);
+  setSearchStatus("");
+}
+
+function addPoint(lat, lon, name) {
+  const hit = pointHit(lat, lon, name, "");
+  draft.pinned = draft.pinned.filter((p) => p.place.id !== hit.place.id);
+  draft.pinned.push({ day: draft.day, place: hit.place });
+}
+
+function askName(fallback) {
+  const name = prompt(t("pointName"), fallback);
+  return name === null ? null : (name.trim() || fallback);
+}
+
+function addWhereIAm() {
+  if (!navigator.geolocation) { setSearchStatus(t("noGps")); return; }
+  setSearchStatus(t("navWait"));
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const { latitude: lat, longitude: lon } = pos.coords;
+    if (tooFar(lat, lon)) return;
+    const name = askName(t("hereDefault"));
+    if (name === null) { setSearchStatus(""); return; }
+    addPoint(lat, lon, name);
+    setSearchStatus("");
+    renderPins();
+    renderRebuildButton();
+  }, () => setSearchStatus(t("noGps")), { enableHighAccuracy: true, timeout: 20000 });
+}
+
+let picking = false;
+
+function startPicking() {
+  if (!mapAvailable()) return;
+  closeAddSheet();
+  picking = true;
+  setFull(true);
+  toast(t("pickHint"));
+}
+
+function pickedOnMap(lngLat) {
+  picking = false;
+  const hint = $("toast");
+  if (hint) hint.hidden = true;
+  setFull(false);
+  const name = askName(t("pointDefault"));
+  if (name !== null) addPoint(lngLat.lat, lngLat.lng, name);
+  openAddSheet(true);
 }
 
 /** Button under the results: look for the same text on the whole map. */
@@ -2096,7 +2274,12 @@ $("btn-add").addEventListener("click", openAddSheet);
 $("btn-nav").addEventListener("click", startNav);
 $("btn-nav-stop").addEventListener("click", stopNav);
 $("btn-nav-skip").addEventListener("click", nextNavStop);
-$("btn-full").addEventListener("click", () => setFull(!$("view-plan").classList.contains("full")));
+$("btn-full").addEventListener("click", () => {
+  picking = false;
+  setFull(!$("view-plan").classList.contains("full"));
+});
+$("add-here").addEventListener("click", addWhereIAm);
+$("add-onmap").addEventListener("click", startPicking);
 $("add-close").addEventListener("click", closeAddSheet);
 $("add-backdrop").addEventListener("click", closeAddSheet);
 $("add-rebuild").addEventListener("click", rebuildFromDraft);
