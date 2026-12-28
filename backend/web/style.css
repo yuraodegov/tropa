@@ -434,3 +434,8 @@ h2 { font-size: 18px; margin: 8px 0 4px; }
 /* Guiding: the map buttons move below the turn bar */
 .plan.navigating .full-btn { top: calc(80px + var(--safe-top)); }
 .plan.navigating .maplibregl-ctrl-top-right { margin-top: calc(70px + var(--safe-top)); }
+
+/* Add a place: other ways than a name */
+.add-ways { display: flex; gap: 8px; }
+.add-ways .btn { flex: 1; padding: 10px 8px; font-size: 14px; }
+.badge.start { background: #455a64; }
